@@ -52,17 +52,19 @@ export function setFocusedServiceStore(index: number): void {
 }
 
 /**
- * Wires the master GSAP ScrollTrigger timeline, pointer tracking, drag-to-orbit
- * interaction, and reduced-motion listener to `scrollStore`.
+ * Wires the master GSAP ScrollTrigger timeline, CSS progress variable, pointer tracking,
+ * drag-to-orbit interaction, and reduced-motion listener to `scrollStore`.
  */
 export function useScrollProgress(
   containerRef: RefObject<HTMLElement | null>,
   onExitServiceFocusZone?: () => void
 ): {
   activeScene: number;
+  activeProcessStep: number;
   reducedMotion: boolean;
 } {
   const [activeScene, setActiveScene] = useState(0);
+  const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(getInitialReducedMotion);
 
   useEffect(() => {
@@ -85,6 +87,9 @@ export function useScrollProgress(
 
     Object.assign(scrollStore.cinema, createInitialCinemaState());
     scrollStore.velocity = 0;
+    document.documentElement.style.setProperty('--scroll-progress', '0');
+
+    let lastStep = 0;
 
     const tl = createMasterScrollTimeline(
       el,
@@ -98,6 +103,18 @@ export function useScrollProgress(
       },
       (velocity) => {
         scrollStore.velocity = velocity;
+        const p = scrollStore.cinema.progress;
+        // Imperatively update CSS progress bar variable without triggering React renders
+        document.documentElement.style.setProperty('--scroll-progress', p.toFixed(4));
+
+        // Update discrete active process step (0..4) while inside Scene 07 (0.81..0.93)
+        if (p >= 0.8) {
+          const step = Math.min(4, Math.max(0, Math.floor(((p - 0.81) / 0.12) * 5)));
+          if (step !== lastStep) {
+            lastStep = step;
+            setActiveProcessStep(step);
+          }
+        }
       },
       reducedMotion
     );
@@ -108,7 +125,6 @@ export function useScrollProgress(
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || e.button !== 0 || scrollStore.reducedMotion) return;
       const target = e.target as HTMLElement | null;
-      // Only start drag-to-orbit when clicking open 3D canvas space (never intercept UI controls)
       if (target?.closest('button, a, input, textarea, select, [role="dialog"]')) return;
       scrollStore.isDragging = true;
       lastClientX = e.clientX;
@@ -152,5 +168,5 @@ export function useScrollProgress(
     };
   }, [containerRef, reducedMotion, onExitServiceFocusZone]);
 
-  return { activeScene, reducedMotion };
+  return { activeScene, activeProcessStep, reducedMotion };
 }

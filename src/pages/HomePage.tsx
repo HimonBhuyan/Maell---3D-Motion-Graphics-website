@@ -1,7 +1,11 @@
-import { Suspense, lazy, useCallback, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, AtSign, Film, Mail, MessageCircle, Phone } from 'lucide-react';
 import { SCENE_CHAPTERS } from '../animations/scrollAnimations';
 import { BriefDrawer } from '../components/BriefDrawer';
+import { CinemaHud } from '../components/CinemaHud';
 import { KineticHeading } from '../components/KineticHeading';
 import { MagneticCursor } from '../components/MagneticCursor';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
@@ -19,11 +23,21 @@ import {
 } from '../hooks/useScrollProgress';
 import { useSoundscape } from '../hooks/useSoundscape';
 
+gsap.registerPlugin(ScrollTrigger);
+
 // Dynamically code-split and lazy-load the WebGL stage for fast initial paint
 const ScrollScene = lazy(() => import('../scenes/ScrollScene'));
 
+function updateCardSheen(e: MouseEvent<HTMLElement>): void {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / rect.width) * 100;
+  const y = ((e.clientY - rect.top) / rect.height) * 100;
+  e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+  e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+}
+
 /**
- * Continuous 8-scene scroll-driven 3D motion graphics film for Maello.
+ * Continuous 8-scene scroll-driven 3D multiverse motion film for Maello.
  */
 export function HomePage() {
   useLenis();
@@ -50,12 +64,56 @@ export function HomePage() {
     [soundscape]
   );
 
+  const handleJumpToService = useCallback(
+    (index: number) => {
+      soundscape.playInteraction();
+      smoothScrollTo('#scene-03');
+      window.setTimeout(() => {
+        setFocusedServiceStore(index);
+        setFocusedServiceIdx(index);
+      }, 950);
+    },
+    [soundscape]
+  );
+
   const handleOpenBrief = useCallback((serviceTitle?: string) => {
     setBriefPreselectedService(serviceTitle ?? null);
     setBriefOpen(true);
   }, []);
 
-  const { activeScene } = useScrollProgress(storyRef, handleReleaseServiceFocus);
+  const { activeScene, activeProcessStep, reducedMotion } = useScrollProgress(
+    storyRef,
+    handleReleaseServiceFocus
+  );
+
+  // Reversible subtle depth reveal on editorial glass panels
+  useEffect(() => {
+    const root = storyRef.current;
+    if (!root || reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('[data-panel-reveal]').forEach((panel) => {
+        gsap.fromTo(
+          panel,
+          { y: 28, opacity: 0.25 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: panel,
+              start: 'top 86%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
 
   const coreService = SERVICES[0];
   const contentServices = SERVICES.slice(1, 3);
@@ -81,6 +139,8 @@ export function HomePage() {
         onOpenBrief={() => handleOpenBrief()}
       />
 
+      <CinemaHud activeScene={activeScene} />
+
       <ServiceDetailDrawer
         service={focusedService}
         onClose={handleReleaseServiceFocus}
@@ -100,11 +160,11 @@ export function HomePage() {
 
       {/* Persistent Mobile Quick-Action Bar (WhatsApp + Start a Brief) */}
       {!briefOpen && !focusedService && !selectedMedia && (
-        <div className="fixed inset-x-4 bottom-4 z-30 flex items-center gap-2 rounded-full border border-[#ddb653]/35 bg-[#080a08]/90 p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.75)] backdrop-blur-lg md:hidden">
+        <div className="fixed inset-x-4 bottom-4 z-30 flex items-center gap-2 rounded-full border border-[#ddb653]/35 bg-[#080a08]/92 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.78)] backdrop-blur-xl md:hidden">
           <button
             type="button"
             onClick={() => handleOpenBrief()}
-            className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#ddb653] px-4 text-xs font-bold text-[#080a08]"
+            className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-4 text-xs font-bold text-[#080a08]"
           >
             Start a Brief
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -124,7 +184,7 @@ export function HomePage() {
       {/* Right-edge Cinematic Chapter Rail */}
       <aside
         aria-label="Scene navigation"
-        className="fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 lg:flex"
+        className="fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-3.5 lg:flex"
       >
         {SCENE_CHAPTERS.map((chapter, idx) => {
           const isCurrent = activeScene === idx;
@@ -138,10 +198,10 @@ export function HomePage() {
                 smoothScrollTo(`#${chapter.id}`);
               }}
               data-cursor="EXPLORE"
-              className="group flex cursor-pointer items-center gap-2.5 py-0.5"
+              className="group flex cursor-pointer items-center gap-3 py-0.5 focus:outline-none"
             >
               <span
-                className={`text-[10px] font-semibold tracking-[0.22em] uppercase transition-all ${
+                className={`text-[10px] font-semibold tracking-[0.24em] uppercase transition-all duration-300 ${
                   isCurrent
                     ? 'translate-x-0 text-[#ddb653] opacity-100'
                     : 'translate-x-2 text-[#9ca39c] opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
@@ -150,10 +210,10 @@ export function HomePage() {
                 {chapter.num} · {chapter.label}
               </span>
               <span
-                className={`block rounded-full transition-all ${
+                className={`block rounded-full transition-all duration-300 ${
                   isCurrent
-                    ? 'h-3 w-3 bg-[#ddb653] shadow-[0_0_12px_rgba(221,182,83,0.85)]'
-                    : 'h-2 w-2 bg-white/30 group-hover:bg-[#17a967]'
+                    ? 'h-3 w-3 border border-[#f5e3a4] bg-[#ddb653] shadow-[0_0_16px_rgba(221,182,83,0.9)]'
+                    : 'h-2 w-2 bg-white/25 group-hover:scale-125 group-hover:bg-[#17a967]'
                 }`}
               />
             </button>
@@ -163,32 +223,38 @@ export function HomePage() {
 
       {/* Scrollable 8-Scene Narrative Container */}
       <main ref={storyRef} className="pointer-events-none relative z-10">
-        {/* SCENE 01 — HERO (Scroll dives through liquid-gold orbital emblem) */}
+        {/* SCENE 01 — HERO (Multiverse Nexus + Editorial Contrast Scrim + Brochure Index) */}
         <section
           id="scene-01"
-          className="flex min-h-[145vh] flex-col justify-start px-5 pt-24 sm:px-6 sm:pt-36"
+          className="relative flex min-h-[145vh] flex-col justify-start px-5 pt-24 sm:px-6 sm:pt-32"
         >
-          <div className="pointer-events-auto mx-auto w-full max-w-7xl">
-            <div className="max-w-xl rounded-3xl bg-[#080a08]/45 p-4 backdrop-blur-[2px] sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-              <p className="text-xs font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
-                01 · Digital Marketing Agency
+          {/* Editorial left-side dark scrim ensuring razor-crisp headline contrast over cosmos */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_34%,rgba(8,10,8,0.82)_0%,rgba(8,10,8,0.34)_44%,transparent_72%)]"
+          />
+
+          <div className="pointer-events-auto relative mx-auto w-full max-w-7xl">
+            <div className="max-w-xl">
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.3em] text-[#ddb653] uppercase">
+                Digital Marketing Agency
               </p>
               <KineticHeading
                 as="h1"
                 immediate
-                className="mt-4 text-5xl leading-[1.03] font-bold tracking-tight text-[#f5f5f0] sm:mt-5 sm:text-7xl"
+                className="mt-5 text-5xl leading-[0.98] font-bold tracking-[-0.025em] text-[#f5f5f0] drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)] sm:text-7xl lg:text-[5.2rem]"
                 lines={[{ text: 'Beyond' }, { text: 'the', accentText: 'ordinary.' }]}
               />
-              <p className="mt-5 max-w-md text-base leading-relaxed text-[#c6ccc6] sm:mt-6 sm:text-lg">
+              <p className="mt-6 max-w-md text-base leading-relaxed text-[#d2d8d2] sm:text-lg">
                 Performance marketing, content and brand experiences, built to grow your business.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
                 <button
                   type="button"
                   onClick={() => smoothScrollTo('#scene-02')}
                   data-cursor="EXPLORE"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#17a967] px-6 py-3 text-sm font-semibold text-[#0b0c0b] transition-transform hover:scale-105"
+                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17a967] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_0_32px_rgba(23,169,103,0.32)] transition-all hover:scale-105 hover:bg-[#1ec478] hover:shadow-[0_0_40px_rgba(23,169,103,0.5)]"
                 >
                   Begin 3D Journey
                   <ArrowDown className="h-4 w-4" />
@@ -197,16 +263,37 @@ export function HomePage() {
                   type="button"
                   onClick={() => handleOpenBrief()}
                   data-cursor="BOOK"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#ddb653]/45 bg-[#080a08]/60 px-6 py-3 text-sm font-medium text-[#ddb653] backdrop-blur-md transition-colors hover:bg-[#ddb653]/15"
+                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#ddb653]/50 bg-[#080a08]/65 px-7 py-3 text-sm font-semibold text-[#ddb653] backdrop-blur-md transition-all hover:border-[#ddb653] hover:bg-[#ddb653]/14"
                 >
                   Start a Brief
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-8 text-[11px] tracking-[0.2em] text-[#9ca39c] uppercase sm:mt-10 sm:text-xs">
-                Scroll to fly through the multiverse · Drag space to orbit
-              </p>
+              {/* Page-1 Brochure Service Index Strip — click any discipline to jump & inspect in 3D */}
+              <div className="mt-12 border-t border-white/10 pt-5 sm:mt-16">
+                <p className="maello-eyebrow-rule text-[10px] font-semibold tracking-[0.28em] text-[#ddb653]/90 uppercase">
+                  Service Brochure · Click to Inspect in 3D
+                </p>
+                <div className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
+                  {SERVICES.map((s, idx) => (
+                    <button
+                      key={s.number}
+                      type="button"
+                      onClick={() => handleJumpToService(idx)}
+                      data-cursor="INSPECT"
+                      className="group flex cursor-pointer items-baseline gap-1.5 text-left text-xs text-[#b8c0b8] transition-colors hover:text-[#f5f5f0]"
+                    >
+                      <span className="font-mono text-[11px] font-semibold text-[#ddb653]">
+                        {s.number}
+                      </span>
+                      <span className="truncate underline-offset-4 group-hover:underline">
+                        {s.title}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -214,75 +301,84 @@ export function HomePage() {
         {/* SCENE 02 — INTRODUCTION (Particles assemble into 3D constellation on left) */}
         <section id="scene-02" className="flex min-h-[145vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
-            <div className="pointer-events-auto rounded-3xl border border-white/10 bg-[#0b0c0b]/74 p-7 backdrop-blur-md sm:p-10 lg:col-span-6 lg:col-start-7">
-              <p className="text-xs font-semibold tracking-[0.26em] text-[#ddb653] uppercase">
+            <div
+              data-panel-reveal
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-11 lg:col-span-6 lg:col-start-7"
+            >
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 02 · Who We Are
               </p>
               <KineticHeading
-                className="mt-4 text-3xl leading-tight font-bold text-[#f5f5f0] sm:text-5xl"
+                className="mt-5 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[
                   { text: 'One agency.' },
                   { text: '', accentText: 'Everything' },
                   { text: 'your brand needs.' },
                 ]}
               />
-              <p className="mt-5 text-sm leading-relaxed text-[#c6ccc6] sm:text-base">
+              <p className="mt-5 text-sm leading-relaxed text-[#cfd6cf] sm:text-base">
                 Maello is a full-stack digital marketing agency. We plan, create and run your
                 marketing end to end, so you work with one team instead of five freelancers. Clear
                 process, honest reporting, work that looks and performs beyond the ordinary.
               </p>
               <div className="mt-7 flex flex-wrap gap-2 text-xs font-medium text-[#ddb653]">
-                {SERVICES.map((s) => (
-                  <span
+                {SERVICES.map((s, idx) => (
+                  <button
                     key={s.number}
-                    className="rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3 py-1"
+                    type="button"
+                    onClick={() => handleJumpToService(idx)}
+                    data-cursor="INSPECT"
+                    className="cursor-pointer rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3.5 py-1.5 transition-colors hover:border-[#ddb653] hover:bg-[#113b29]/80"
                   >
                     {s.number} · {s.title}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* SCENE 03 — SERVICES (6 clickable 3D sculptures enter on right & focus on click) */}
+        {/* SCENE 03 — SERVICES (6 realistic clickable 3D agency models on right) */}
         <section id="scene-03" className="flex min-h-[155vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto w-full max-w-7xl">
             <div
-              className={`pointer-events-auto max-w-xl rounded-3xl border border-white/10 bg-[#0b0c0b]/74 p-6 backdrop-blur-md transition-opacity duration-300 sm:p-9 ${
-                focusedService ? 'opacity-25 lg:pointer-events-none' : 'opacity-100'
+              data-panel-reveal
+              className={`maello-glass-panel pointer-events-auto max-w-xl rounded-3xl p-6 transition-opacity duration-300 sm:p-9 ${
+                focusedService ? 'opacity-20 lg:pointer-events-none' : 'opacity-100'
               }`}
             >
-              <p className="text-xs font-semibold tracking-[0.26em] text-[#ddb653] uppercase">
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 03 · Six Disciplines in Motion
               </p>
               <KineticHeading
-                className="mt-3 text-3xl font-bold text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Full-stack craft,', accentText: 'built to convert.' }]}
               />
-              <p className="mt-3 text-xs text-[#9ca39c] sm:text-sm">
-                Click any discipline or floating 3D sculpture to inspect its deliverables up close.
+              <p className="mt-3 text-xs leading-relaxed text-[#a8b2a8] sm:text-sm">
+                Select any service card or floating 3D model to zoom in, spin it 360°, and explore
+                its deliverables.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {SERVICES.map((service, idx) => {
                   const accentBorder =
                     service.variant === 'emerald'
-                      ? 'border-[#17a967]/70 bg-[#17a967]/15'
+                      ? 'border-[#17a967]/70 bg-[#17a967]/14'
                       : service.variant === 'forest'
                         ? 'border-[#17a967]/40 bg-[#113b29]/45'
-                        : 'border-white/10 bg-[#131513]/75';
+                        : 'border-white/10 bg-[#111512]/80';
 
                   return (
                     <button
                       key={service.number}
                       type="button"
                       onClick={() => handleSelectService(idx)}
+                      onMouseMove={updateCardSheen}
                       onMouseEnter={() => setHoveredService(idx)}
                       onMouseLeave={() => setHoveredService(-1)}
                       onTouchStart={() => setHoveredService(idx)}
                       data-cursor="INSPECT"
-                      className={`cursor-pointer rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#ddb653] ${accentBorder}`}
+                      className={`maello-interactive-card cursor-pointer rounded-2xl border p-4 text-left hover:border-[#ddb653] ${accentBorder}`}
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <div className="flex items-baseline gap-2">
@@ -304,31 +400,34 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 04 — PERFORMANCE MARKETING (3D Attribution Network + Glass Metric Labels) */}
+        {/* SCENE 04 — PERFORMANCE MARKETING (3D Volumetric Conduit Network + Glass Labels) */}
         <section id="scene-04" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
-            <div className="pointer-events-auto rounded-3xl border border-[#17a967]/35 bg-[#0b1f16]/80 p-7 backdrop-blur-md sm:p-10 lg:col-span-6">
+            <div
+              data-panel-reveal
+              className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-6"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-full bg-[#ddb653] px-3.5 py-1 text-xs font-bold tracking-[0.18em] text-[#0b0c0b] uppercase">
+                <span className="rounded-full bg-[#ddb653] px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
                   Core Service 01
                 </span>
-                <span className="text-xs font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
+                <span className="text-[11px] font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
                   04 · Attribution Network
                 </span>
               </div>
 
               <KineticHeading
-                className="mt-5 text-3xl leading-tight font-bold text-[#f5f5f0] sm:text-5xl"
+                className="mt-5 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Performance', accentText: 'Marketing' }]}
               />
               <p className="mt-3 text-sm leading-relaxed text-[#d7e2db]">{coreService.longDesc}</p>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-[#080a08]/75 p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#080b09]/80 p-5">
                   <h3 className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
                     What We Do
                   </h3>
-                  <ul className="mt-4 space-y-2 text-xs text-[#f5f5f0]/90">
+                  <ul className="mt-4 space-y-2.5 text-xs text-[#f5f5f0]/90">
                     {coreService.deliverables.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <span className="text-[#17a967]">◆</span>
@@ -338,11 +437,11 @@ export function HomePage() {
                   </ul>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-[#080a08]/75 p-5">
+                <div className="rounded-2xl border border-white/10 bg-[#080b09]/80 p-5">
                   <h3 className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
                     What We Track
                   </h3>
-                  <ul className="mt-4 space-y-2 text-xs text-[#f5f5f0]/90">
+                  <ul className="mt-4 space-y-2.5 text-xs text-[#f5f5f0]/90">
                     {PERFORMANCE_METRICS.map((metric) => (
                       <li key={metric} className="flex items-start gap-2.5">
                         <span className="text-[#ddb653]">◆</span>
@@ -364,7 +463,7 @@ export function HomePage() {
                 ))}
               </div>
 
-              <p className="mt-6 rounded-xl bg-[#ddb653] px-4 py-3 text-xs font-semibold text-[#0b0c0b]">
+              <p className="mt-6 rounded-xl bg-gradient-to-r from-[#ebd07a] to-[#d6aa3e] px-4 py-3 text-xs font-bold text-[#0b0c0b]">
                 {coreService.idealFor}
               </p>
             </div>
@@ -374,12 +473,15 @@ export function HomePage() {
         {/* SCENE 05 — CONTENT & UGC (Video-Ready 3D Media Gallery on left) */}
         <section id="scene-05" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
-            <div className="pointer-events-auto rounded-3xl border border-white/10 bg-[#0b0c0b]/76 p-7 backdrop-blur-md sm:p-10 lg:col-span-6 lg:col-start-7">
-              <p className="text-xs font-semibold tracking-[0.26em] text-[#ddb653] uppercase">
+            <div
+              data-panel-reveal
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-6 lg:col-start-7"
+            >
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 05 · Content and Creators
               </p>
               <KineticHeading
-                className="mt-3 text-3xl font-bold text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Content that gets', accentText: 'noticed.' }]}
               />
 
@@ -387,7 +489,7 @@ export function HomePage() {
                 {contentServices.map((item) => (
                   <div
                     key={item.number}
-                    className="rounded-2xl border border-white/10 bg-[#131513]/80 p-5"
+                    className="rounded-2xl border border-white/10 bg-[#0d110e]/85 p-5"
                   >
                     <div className="flex items-baseline gap-2.5">
                       <span className="font-serif-display text-xl font-bold text-[#ddb653]">
@@ -412,7 +514,7 @@ export function HomePage() {
 
               <div className="mt-5 border-t border-white/10 pt-4">
                 <p className="mb-2.5 text-[11px] font-semibold tracking-[0.2em] text-[#ddb653] uppercase">
-                  Inspect 3D Gallery Formats (Click any plane or chip)
+                  Inspect 3D Gallery Formats
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {GALLERY_ITEMS.slice(0, 4).map((media) => (
@@ -421,7 +523,7 @@ export function HomePage() {
                       type="button"
                       onClick={() => setSelectedMedia(media)}
                       data-cursor="INSPECT"
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#131513] px-3 py-1.5 text-xs text-[#c6ccc6] transition-colors hover:border-[#ddb653] hover:text-[#ddb653]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#121714] px-3.5 py-1.5 text-xs text-[#cfd6cf] transition-colors hover:border-[#ddb653] hover:text-[#ddb653]"
                     >
                       <Film className="h-3 w-3 text-[#17a967]" />
                       {media.label}
@@ -433,15 +535,18 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 06 — WEB, EVENTS & DESIGN (Unfolding Architectural Pavilion on right) */}
+        {/* SCENE 06 — WEB, EVENTS & DESIGN (Etched Dark-Chrome Architectural Pavilion) */}
         <section id="scene-06" className="flex min-h-[145vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
-            <div className="pointer-events-auto rounded-3xl border border-white/10 bg-[#0b0c0b]/76 p-7 backdrop-blur-md sm:p-10 lg:col-span-6">
-              <p className="text-xs font-semibold tracking-[0.26em] text-[#ddb653] uppercase">
+            <div
+              data-panel-reveal
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-6"
+            >
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 06 · Build and Create
               </p>
               <KineticHeading
-                className="mt-3 text-3xl font-bold text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Built to look', accentText: 'unforgettable.' }]}
               />
 
@@ -449,7 +554,7 @@ export function HomePage() {
                 {buildServices.map((item) => (
                   <div
                     key={item.number}
-                    className="rounded-2xl border border-white/10 bg-[#131513]/80 p-5"
+                    className="rounded-2xl border border-white/10 bg-[#0d110e]/85 p-5"
                   >
                     <div className="flex items-baseline gap-2.5">
                       <span className="font-serif-display text-xl font-bold text-[#ddb653]">
@@ -475,49 +580,88 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 07 — HOW WE WORK (5 Sequential 3D Process Portals) */}
+        {/* SCENE 07 — HOW WE WORK (5 Sequential Stargate Portals synced live to steps) */}
         <section id="scene-07" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto w-full max-w-3xl">
-            <div className="pointer-events-auto rounded-3xl border border-white/10 bg-[#0b0c0b]/74 p-7 backdrop-blur-md sm:p-10">
-              <p className="text-xs font-semibold tracking-[0.26em] text-[#ddb653] uppercase">
+            <div
+              data-panel-reveal
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-11"
+            >
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 07 · How We Work
               </p>
               <KineticHeading
-                className="mt-3 text-3xl font-bold text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Simple process.', accentText: 'Clear results.' }]}
               />
 
               <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
-                {WORK_PROCESS.map((step) => (
-                  <div key={step.num} className="grid items-center gap-2 py-4 sm:grid-cols-12">
-                    <span className="font-serif-display text-xl font-bold text-[#ddb653] sm:col-span-2">
-                      {step.num}
-                    </span>
-                    <h3 className="text-base font-bold text-[#f5f5f0] sm:col-span-3">
-                      {step.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-[#b8bfb8] sm:col-span-7">
-                      {step.desc}
-                    </p>
-                  </div>
-                ))}
+                {WORK_PROCESS.map((step, idx) => {
+                  const isActiveStage = activeScene === 6 && activeProcessStep === idx;
+                  return (
+                    <div
+                      key={step.num}
+                      className={`grid items-center gap-2 border-l-2 py-4 pl-4 transition-all duration-300 sm:grid-cols-12 ${
+                        isActiveStage
+                          ? 'border-[#ddb653] bg-[#ddb653]/[0.07]'
+                          : 'border-transparent'
+                      }`}
+                    >
+                      <span
+                        className={`font-serif-display text-xl font-bold transition-colors sm:col-span-2 ${
+                          isActiveStage ? 'text-[#f6de8d]' : 'text-[#ddb653]/75'
+                        }`}
+                      >
+                        {step.num}
+                      </span>
+                      <h3
+                        className={`text-base font-bold transition-colors sm:col-span-3 ${
+                          isActiveStage ? 'text-white' : 'text-[#f5f5f0]/85'
+                        }`}
+                      >
+                        {step.title}
+                      </h3>
+                      <p
+                        className={`text-xs leading-relaxed transition-colors sm:col-span-7 ${
+                          isActiveStage ? 'text-[#e3e9e3]' : 'text-[#a3aca3]'
+                        }`}
+                      >
+                        {step.desc}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
         </section>
 
-        {/* SCENE 08 — CONTACT (Reconstructed Liquid Gold Maello Emblem framed above CTA) */}
+        {/* SCENE 08 — CONTACT (Reconstructed Cosmic Multiverse framed above Champagne Gold Foil CTA) */}
         <section
           id="scene-08"
           className="flex min-h-[125vh] items-end px-5 pb-24 pt-40 sm:px-6 md:pb-14"
         >
-          <div className="pointer-events-auto mx-auto w-full max-w-5xl rounded-3xl bg-[#ddb653]/95 p-7 text-[#0b0c0b] shadow-2xl backdrop-blur-md sm:p-11">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+          <div
+            data-panel-reveal
+            className="maello-gold-foil pointer-events-auto relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12"
+          >
+            {/* Embossed concentric brochure watermark rings in upper-right */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 320 320"
+              className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 opacity-20"
+            >
+              <circle cx="160" cy="160" r="145" fill="none" stroke="#0b0c0b" strokeWidth="1.5" />
+              <circle cx="160" cy="160" r="102" fill="none" stroke="#113b29" strokeWidth="2" />
+              <circle cx="160" cy="160" r="56" fill="#113b29" fillOpacity="0.28" />
+            </svg>
+
+            <div className="relative flex flex-wrap items-start justify-between gap-5">
               <div>
-                <p className="text-xs font-bold tracking-[0.25em] text-[#0b0c0b]/70 uppercase">
+                <p className="text-[11px] font-bold tracking-[0.28em] text-[#0b0c0b]/70 uppercase">
                   08 · Grand Convergence
                 </p>
-                <h2 className="font-serif-display mt-2 max-w-2xl text-3xl leading-tight font-bold sm:text-5xl">
+                <h2 className="font-serif-display mt-2.5 max-w-2xl text-3xl leading-[1.06] font-bold tracking-[-0.02em] sm:text-5xl">
                   Let&apos;s build something beyond the ordinary.
                 </h2>
               </div>
@@ -526,44 +670,44 @@ export function HomePage() {
                 type="button"
                 onClick={() => handleOpenBrief()}
                 data-cursor="BOOK"
-                className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-[#0b0c0b] px-6 py-3 text-sm font-bold text-[#ddb653] transition-transform hover:scale-105"
+                className="inline-flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-full bg-[#0b0c0b] px-7 py-3 text-sm font-bold text-[#ddb653] shadow-xl transition-all hover:scale-105 hover:bg-[#141814]"
               >
                 <MessageCircle className="h-4 w-4 text-[#17a967]" />
                 Start a Brief
               </button>
             </div>
 
-            <div className="mt-7 grid gap-4 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
+            <div className="relative mt-8 grid gap-3 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
               <a
                 href="tel:8755939122"
                 data-cursor="BOOK"
-                className="flex min-h-[40px] items-center gap-2.5 transition-opacity hover:opacity-75"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
               >
                 <Phone className="h-4 w-4 shrink-0" />
-                <span>Phone: 8755939122</span>
+                <span>8755939122</span>
               </a>
               <a
                 href="mailto:maello.growth@gmail.com"
                 data-cursor="BOOK"
-                className="flex min-h-[40px] items-center gap-2.5 transition-opacity hover:opacity-75"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
               >
                 <Mail className="h-4 w-4 shrink-0" />
-                <span>Email: maello.growth@gmail.com</span>
+                <span className="truncate">maello.growth@gmail.com</span>
               </a>
               <a
                 href="https://instagram.com/maello_growth"
                 target="_blank"
                 rel="noreferrer"
                 data-cursor="EXPLORE"
-                className="flex min-h-[40px] items-center gap-2.5 transition-opacity hover:opacity-75"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
               >
                 <AtSign className="h-4 w-4 shrink-0" />
-                <span>Instagram: @maello_growth</span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                <span>@maello_growth</span>
+                <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0" />
               </a>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
+            <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
               <span>Lavi Jurel · Founder, Maello · Full stack marketer</span>
               <button
                 type="button"
