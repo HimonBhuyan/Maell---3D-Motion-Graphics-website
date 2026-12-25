@@ -101,9 +101,9 @@ export function CameraRig() {
 
       targetLook.set(ax, ay, az);
       targetPos.set(
-        isMobile ? ax : ax - 0.85,
-        ay + (isMobile ? 0.45 : 0.18),
-        az + (isMobile ? 3.9 : 3.35)
+        isMobile ? ax : ax - 0.95,
+        ay + (isMobile ? 0.45 : 0.16),
+        az + (isMobile ? 4.35 : 3.85)
       );
     } else {
       const t = THREE.MathUtils.clamp(smoothedProgress.current, 0, 1);

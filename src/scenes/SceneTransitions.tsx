@@ -10,6 +10,14 @@ import {
 import type { GalleryMediaItem } from '../data/galleryData';
 import { setHoveredService, scrollStore } from '../hooks/useScrollProgress';
 import {
+  BrandEventsModel,
+  GraphicDesignModel,
+  PerformanceMarketingModel,
+  SocialMediaModel,
+  UgcVideosModel,
+  WebsiteDevModel,
+} from './ServiceModels';
+import {
   AURA_FRAGMENT,
   AURA_VERTEX,
   CONDUIT_FRAGMENT,
@@ -152,14 +160,18 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
       grp.position.x = THREE.MathUtils.damp(grp.position.x, targetX, 5, dt);
       grp.position.y = THREE.MathUtils.damp(grp.position.y, targetY, 5, dt);
 
-      const spinRate = (isFocused ? 0.45 : isHovered ? 1.15 : 0.34) * motionMult;
-      grp.rotation.y +=
-        delta * spinRate * (i % 2 === 0 ? 1 : -1) + (isFocused ? dragOrbit.x * dt * 2.2 : 0);
+      const spinRate = (isHovered ? 0.65 : 0.24) * motionMult;
+      if (isFocused) {
+        // Face forward cleanly for inspection while allowing full 360° drag-to-orbit
+        const targetFocusY = Math.sin(t * 0.55) * 0.22 * motionMult + dragOrbit.x * 2.4;
+        grp.rotation.y = THREE.MathUtils.damp(grp.rotation.y, targetFocusY, 5.5, dt);
+      } else {
+        grp.rotation.y += delta * spinRate * (i % 2 === 0 ? 1 : -1);
+      }
       grp.rotation.x = THREE.MathUtils.damp(
         grp.rotation.x,
-        Math.sin(t * 0.5 + i) * 0.2 * motionMult +
-          (isHovered || isFocused ? 0.25 : 0) +
-          (isFocused ? dragOrbit.y * 0.8 : 0),
+        (isFocused ? 0.08 : Math.sin(t * 0.5 + i) * 0.14 * motionMult) +
+          (isFocused ? dragOrbit.y * 0.85 : 0),
         5,
         dt
       );
@@ -266,138 +278,12 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
             />
           </mesh>
 
-          {i === 0 && (
-            <>
-              <mesh>
-                <octahedronGeometry args={[0.7, 0]} />
-                <meshStandardMaterial
-                  color={cfg.color}
-                  metalness={0.85}
-                  roughness={0.18}
-                  emissive={cfg.color}
-                  emissiveIntensity={0.28}
-                />
-              </mesh>
-              <mesh rotation={[Math.PI / 3, 0.3, 0]}>
-                <torusGeometry args={[1.0, 0.022, 18, 72]} />
-                <meshStandardMaterial color={cfg.accent} metalness={0.95} roughness={0.15} />
-              </mesh>
-            </>
-          )}
-
-          {i === 1 && (
-            <>
-              <mesh rotation={[0.4, 0, 0]}>
-                <torusGeometry args={[0.65, 0.075, 20, 72]} />
-                <meshStandardMaterial color="#ddb653" metalness={0.92} roughness={0.16} />
-              </mesh>
-              <mesh rotation={[-0.4, Math.PI / 2, 0]}>
-                <torusGeometry args={[0.65, 0.055, 20, 72]} />
-                <meshStandardMaterial
-                  color="#17a967"
-                  metalness={0.85}
-                  roughness={0.22}
-                  emissive="#17a967"
-                  emissiveIntensity={0.22}
-                />
-              </mesh>
-              <mesh>
-                <sphereGeometry args={[0.25, 24, 24]} />
-                <meshStandardMaterial color="#18201c" metalness={0.95} roughness={0.12} />
-              </mesh>
-            </>
-          )}
-
-          {i === 2 && (
-            <>
-              <mesh>
-                <boxGeometry args={[0.88, 1.32, 0.14]} />
-                <meshStandardMaterial color="#171d19" metalness={0.9} roughness={0.2} />
-              </mesh>
-              <mesh position={[0, 0, 0.1]}>
-                <torusGeometry args={[0.36, 0.038, 18, 48]} />
-                <meshStandardMaterial
-                  color="#ddb653"
-                  metalness={0.95}
-                  roughness={0.15}
-                  emissive="#ddb653"
-                  emissiveIntensity={0.3}
-                />
-              </mesh>
-              <mesh position={[0, 0, 0.12]} rotation={[0, 0, -Math.PI / 2]}>
-                <coneGeometry args={[0.16, 0.26, 3]} />
-                <meshStandardMaterial
-                  color="#17a967"
-                  metalness={0.8}
-                  roughness={0.2}
-                  emissive="#17a967"
-                  emissiveIntensity={0.4}
-                />
-              </mesh>
-            </>
-          )}
-
-          {i === 3 && (
-            <>
-              <mesh>
-                <boxGeometry args={[1.0, 1.0, 1.0]} />
-                <meshStandardMaterial
-                  color="#ddb653"
-                  wireframe
-                  emissive="#ddb653"
-                  emissiveIntensity={0.35}
-                />
-              </mesh>
-              <mesh rotation={[Math.PI / 4, Math.PI / 4, 0]}>
-                <boxGeometry args={[0.6, 0.6, 0.6]} />
-                <meshStandardMaterial color="#17a967" metalness={0.88} roughness={0.16} />
-              </mesh>
-            </>
-          )}
-
-          {i === 4 && (
-            <>
-              <mesh>
-                <dodecahedronGeometry args={[0.65, 0]} />
-                <meshStandardMaterial
-                  color="#ddb653"
-                  metalness={0.92}
-                  roughness={0.15}
-                  emissive="#ddb653"
-                  emissiveIntensity={0.22}
-                />
-              </mesh>
-              {[0, 1, 2].map((sat) => {
-                const a = (sat / 3) * Math.PI * 2;
-                return (
-                  <mesh
-                    key={sat}
-                    position={[Math.cos(a) * 1.0, Math.sin(a) * 0.42, Math.sin(a) * 0.78]}
-                  >
-                    <sphereGeometry args={[0.11, 16, 16]} />
-                    <meshStandardMaterial
-                      color="#17a967"
-                      emissive="#17a967"
-                      emissiveIntensity={0.5}
-                    />
-                  </mesh>
-                );
-              })}
-            </>
-          )}
-
-          {i === 5 && (
-            <mesh>
-              <torusKnotGeometry args={[0.52, 0.17, 128, 24]} />
-              <meshStandardMaterial
-                color="#ddb653"
-                metalness={0.94}
-                roughness={0.14}
-                emissive="#113b29"
-                emissiveIntensity={0.35}
-              />
-            </mesh>
-          )}
+          {i === 0 && <PerformanceMarketingModel />}
+          {i === 1 && <SocialMediaModel />}
+          {i === 2 && <UgcVideosModel />}
+          {i === 3 && <WebsiteDevModel />}
+          {i === 4 && <BrandEventsModel />}
+          {i === 5 && <GraphicDesignModel />}
         </group>
       ))}
     </group>
