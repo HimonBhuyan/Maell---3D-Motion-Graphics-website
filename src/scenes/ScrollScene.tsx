@@ -1,0 +1,236 @@
+import { Component, Suspense, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei';
+import { Canvas, useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import type { GalleryMediaItem } from '../data/galleryData';
+import { scrollStore } from '../hooks/useScrollProgress';
+import { AtmosphereController } from './AtmosphereController';
+import { CameraRig } from './CameraRig';
+import { FinaleOrbitalEmblem, OrbitalEmblem } from './OrbitalEmblem';
+import { ParticleSystem } from './ParticleSystem';
+import { PostEffects } from './PostEffects';
+import { SceneTransitions } from './SceneTransitions';
+
+function detectWebGLSupport(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl =
+      canvas.getContext('webgl2') ||
+      canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl');
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Detects mobile or low-power devices so multi-pass post-processing is skipped
+ * in favor of crisp single-pass 60 FPS rendering of all custom GLSL shaders.
+ */
+function detectLowPowerTier(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isSmallScreen = window.innerWidth < 768;
+  const lowCores =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4;
+  return isSmallScreen || lowCores;
+}
+
+/**
+ * Branded ambient backdrop fallback shown if WebGL is unavailable or context is lost.
+ */
+function WebGLFallbackBackdrop() {
+  return (
+    <div
+      aria-label="Maello ambient visual fallback"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#080a08]"
+    >
+      <div className="absolute -top-32 -right-32 h-[540px] w-[540px] rounded-full border border-[#17a967]/30 bg-[#113b29]/25" />
+      <div className="absolute -top-12 -right-12 h-[380px] w-[380px] rounded-full border border-[#ddb653]/40" />
+      <div className="absolute top-16 right-16 h-[180px] w-[180px] rounded-full bg-[#ddb653]/80 blur-[2px]" />
+      <div className="absolute -bottom-40 -left-32 h-[480px] w-[480px] rounded-full border border-[#17a967]/25 bg-[#113b29]/20" />
+    </div>
+  );
+}
+
+interface BoundaryProps {
+  children: ReactNode;
+  fallback: ReactNode;
+}
+
+interface BoundaryState {
+  hasError: boolean;
+}
+
+class WebGLErrorBoundary extends Component<BoundaryProps, BoundaryState> {
+  state: BoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): BoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
+/**
+ * Dynamic lights following the camera along the Z-corridor and shifting intensity
+ * with GSAP scroll cues so every 3D scene receives cinematic key & rim lighting.
+ */
+function DynamicLighting() {
+  const goldLightRef = useRef<THREE.PointLight>(null);
+  const emeraldLightRef = useRef<THREE.PointLight>(null);
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const { goldLight, emeraldLight } = scrollStore.cinema;
+    const cam = state.camera;
+
+    if (goldLightRef.current) {
+      goldLightRef.current.position.set(
+        cam.position.x + 5.5,
+        cam.position.y + 4.2,
+        cam.position.z - 2.5
+      );
+      goldLightRef.current.intensity = THREE.MathUtils.damp(
+        goldLightRef.current.intensity,
+        goldLight * 18,
+        4,
+        dt
+      );
+    }
+
+    if (emeraldLightRef.current) {
+      emeraldLightRef.current.position.set(
+        cam.position.x - 5.5,
+        cam.position.y - 2.6,
+        cam.position.z - 4.5
+      );
+      emeraldLightRef.current.intensity = THREE.MathUtils.damp(
+        emeraldLightRef.current.intensity,
+        emeraldLight * 16,
+        4,
+        dt
+      );
+    }
+  });
+
+  return (
+    <>
+      <ambientLight intensity={0.34} />
+      <directionalLight position={[6, 8, 6]} intensity={1.15} color="#fff4d6" />
+      <pointLight ref={goldLightRef} color="#ddb653" distance={30} decay={2} intensity={24} />
+      <pointLight ref={emeraldLightRef} color="#17a967" distance={30} decay={2} intensity={16} />
+    </>
+  );
+}
+
+export interface ScrollSceneProps {
+  onSelectService?: (index: number) => void;
+  onSelectMedia?: (item: GalleryMediaItem) => void;
+  onCanvasReady?: () => void;
+}
+
+/**
+ * Full-viewport fixed WebGL canvas driving the continuous 8-scene 3D multiverse film,
+ * with automatic mobile/low-power GPU tiering for sustained 60 FPS.
+ */
+export function ScrollScene({ onSelectService, onSelectMedia, onCanvasReady }: ScrollSceneProps) {
+  const [webglAvailable] = useState(detectWebGLSupport);
+  const [lowPowerTier] = useState(detectLowPowerTier);
+  const [contextLost, setContextLost] = useState(false);
+  const [dpr, setDpr] = useState(() => (detectLowPowerTier() ? 1.2 : 1.5));
+
+  if (!webglAvailable || contextLost) {
+    return <WebGLFallbackBackdrop />;
+  }
+
+  return (
+    <WebGLErrorBoundary fallback={<WebGLFallbackBackdrop />}>
+      <div className="fixed inset-0 z-0 h-screen w-screen">
+        <Canvas
+          dpr={dpr}
+          camera={{ position: [0.35, 0.2, 6.4], fov: 42, near: 0.1, far: 150 }}
+          gl={{
+            antialias: true,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.06,
+          }}
+          onCreated={({ gl }) => {
+            onCanvasReady?.();
+            const canvas = gl.domElement;
+            const handleLost = (e: Event) => {
+              e.preventDefault();
+              setContextLost(true);
+            };
+            const handleRestored = () => {
+              setContextLost(false);
+            };
+            canvas.addEventListener('webglcontextlost', handleLost, false);
+            canvas.addEventListener('webglcontextrestored', handleRestored, false);
+          }}
+        >
+          <PerformanceMonitor
+            onDecline={() => setDpr(1)}
+            onIncline={() =>
+              setDpr(Math.min(window.devicePixelRatio || 1.5, lowPowerTier ? 1.25 : 1.75))
+            }
+          />
+
+          <color attach="background" args={['#080a08']} />
+          <fog attach="fog" args={['#080a08', 11, 36]} />
+
+          <AtmosphereController />
+          <DynamicLighting />
+
+          <Environment resolution={256} frames={1}>
+            <Lightformer
+              form="rect"
+              intensity={2.8}
+              color="#ffe9b0"
+              position={[6, 5, 4]}
+              scale={[8, 3, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="ring"
+              intensity={2.0}
+              color="#17a967"
+              position={[-6, -3, 2]}
+              scale={6}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.6}
+              color="#ffffff"
+              position={[0, 8, -4]}
+              scale={[10, 2, 1]}
+              target={[0, 0, 0]}
+            />
+          </Environment>
+
+          <Suspense fallback={null}>
+            <CameraRig />
+            <OrbitalEmblem />
+            <ParticleSystem />
+            <SceneTransitions onSelectService={onSelectService} onSelectMedia={onSelectMedia} />
+            <FinaleOrbitalEmblem />
+            {!lowPowerTier && <PostEffects />}
+          </Suspense>
+        </Canvas>
+      </div>
+    </WebGLErrorBoundary>
+  );
+}
+
+export default ScrollScene;
