@@ -11,6 +11,7 @@ import { MagneticCursor } from '../components/MagneticCursor';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
 import { Navbar } from '../components/Navbar';
 import { OpeningCurtain } from '../components/OpeningCurtain';
+import { ReviewsSection } from '../components/ReviewsSection';
 import { ServiceDetailDrawer } from '../components/ServiceDetailDrawer';
 import { GALLERY_ITEMS } from '../data/galleryData';
 import type { GalleryMediaItem } from '../data/galleryData';
@@ -636,11 +637,13 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 08 — CONTACT (Reconstructed Cosmic Multiverse framed above Champagne Gold Foil CTA) */}
+        {/* SCENE 08 — REVIEWS & CONTACT (Reconstructed Cosmic Multiverse framed above Reviews & Gold Foil CTA) */}
         <section
           id="scene-08"
-          className="flex min-h-[125vh] items-end px-5 pb-24 pt-40 sm:px-6 md:pb-14"
+          className="flex min-h-[155vh] flex-col justify-end px-5 pb-24 pt-48 sm:px-6 md:pb-14"
         >
+          <ReviewsSection />
+
           <div
             data-panel-reveal
             className="maello-gold-foil pointer-events-auto relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12"

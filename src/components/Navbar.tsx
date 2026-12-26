@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { label: 'Performance', target: '#scene-04', index: 3 },
   { label: 'Content', target: '#scene-05', index: 4 },
   { label: 'Process', target: '#scene-07', index: 6 },
+  { label: 'Reviews', target: '#reviews', index: 7 },
 ];
 
 /**
