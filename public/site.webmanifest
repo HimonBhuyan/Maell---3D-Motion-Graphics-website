@@ -1,0 +1,21 @@
+{
+  "name": "Maello — Digital Marketing Agency",
+  "short_name": "Maello",
+  "description": "Beyond the ordinary. Performance marketing, content and brand experiences, built to grow your business.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080A08",
+  "theme_color": "#080A08",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
