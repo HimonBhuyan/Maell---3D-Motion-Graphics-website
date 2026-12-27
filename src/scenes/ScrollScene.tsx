@@ -125,8 +125,9 @@ function DynamicLighting() {
 
   return (
     <>
-      <ambientLight intensity={0.34} />
-      <directionalLight position={[6, 8, 6]} intensity={1.15} color="#fff4d6" />
+      <ambientLight intensity={0.24} />
+      <directionalLight position={[6, 8, 6]} intensity={1.25} color="#fff4d6" />
+      <directionalLight position={[-6, 4.5, -5]} intensity={0.68} color="#cce8da" />
       <pointLight ref={goldLightRef} color="#ddb653" distance={30} decay={2} intensity={24} />
       <pointLight ref={emeraldLightRef} color="#17a967" distance={30} decay={2} intensity={16} />
     </>
@@ -193,36 +194,49 @@ export function ScrollScene({ onSelectService, onSelectMedia, onCanvasReady }: S
           <DynamicLighting />
 
           <Environment resolution={256} frames={1}>
+            {/* Narrow high-contrast studio overhead specular strip for crisp automotive/hardware glare */}
             <Lightformer
               form="rect"
-              intensity={3.2}
-              color="#ffefc6"
-              position={[6, 5, 5]}
-              scale={[8, 3, 1]}
+              intensity={3.5}
+              color="#fff8e8"
+              position={[0, 7.5, 1.5]}
+              scale={[10, 1.35, 1]}
               target={[0, 0, 0]}
             />
+            {/* Warm champagne studio key softbox */}
+            <Lightformer
+              form="rect"
+              intensity={3.6}
+              color="#ffebc0"
+              position={[6.5, 4.5, 5]}
+              scale={[5.5, 3.2, 1]}
+              target={[0, 0, 0]}
+            />
+            {/* Emerald signature rim light ring */}
             <Lightformer
               form="ring"
-              intensity={2.1}
+              intensity={2.4}
               color="#17a967"
-              position={[-6, -3, 2]}
-              scale={6}
+              position={[-6.5, -2.5, 1.5]}
+              scale={5.5}
               target={[0, 0, 0]}
             />
+            {/* Cool crisp photographic rim fill */}
             <Lightformer
               form="rect"
-              intensity={2.2}
-              color="#ffffff"
-              position={[0, 8, -2]}
-              scale={[12, 2.2, 1]}
+              intensity={2.4}
+              color="#e4f5ed"
+              position={[-6, 4, -5]}
+              scale={[3.5, 7, 1]}
               target={[0, 0, 0]}
             />
+            {/* Deep subtle forest floor bounce for rich metallic contrast */}
             <Lightformer
               form="rect"
-              intensity={1.7}
-              color="#f3f7f4"
-              position={[-7, 3, 6]}
-              scale={[4, 8, 1]}
+              intensity={0.24}
+              color="#0c1b14"
+              position={[0, -7, 0]}
+              scale={[14, 14, 1]}
               target={[0, 0, 0]}
             />
           </Environment>

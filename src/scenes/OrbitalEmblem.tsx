@@ -19,6 +19,7 @@ import {
   TIMELINE_FRAGMENT,
   TIMELINE_VERTEX,
 } from '../shaders/multiverseShaders';
+import { getPbrTextures } from '../utils/pbrTextures';
 
 interface PocketRealmConfig {
   orbitRadius: number;
@@ -179,11 +180,12 @@ export function OrbitalEmblem() {
   const mainDiskUniforms = useMemo(() => createAccretionUniforms(0.8, 3.05, 0), []);
   const lensDiskUniforms = useMemo(() => createAccretionUniforms(0.82, 1.92, 1), []);
   const nebulaUniforms = useMemo(() => createNebulaUniforms(0.24), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   const realmUniforms = useMemo(
     () =>
       POCKET_REALMS.map((r, idx) =>
-        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 1.3)
+        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 1.3, [1.42, 0.0, 0.0])
       ),
     []
   );
@@ -550,8 +552,19 @@ export function OrbitalEmblem() {
           </mesh>
           {realm.hasRing && (
             <mesh rotation={[Math.PI / 2.35, 0.3, 0]}>
-              <torusGeometry args={[realm.size * 1.85, 0.006, 12, 48]} />
-              <meshBasicMaterial color="#ddb653" transparent opacity={0.65} />
+              <ringGeometry args={[realm.size * 1.32, realm.size * 2.75, 64]} />
+              <meshStandardMaterial
+                map={pbr.cassiniRingMap}
+                emissiveMap={pbr.cassiniRingMap}
+                emissive="#e8c668"
+                emissiveIntensity={0.48}
+                transparent
+                opacity={0.92}
+                roughness={0.6}
+                metalness={0.22}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
             </mesh>
           )}
         </group>
@@ -613,10 +626,11 @@ export function FinaleOrbitalEmblem() {
   const singularityUniforms = useMemo(() => createSingularityUniforms(), []);
   const diskUniforms = useMemo(() => createAccretionUniforms(0.75, 2.75, 0), []);
   const lensUniforms = useMemo(() => createAccretionUniforms(0.78, 1.8, 1), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
   const realmUniforms = useMemo(
     () =>
       POCKET_REALMS.map((r, idx) =>
-        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 4.2)
+        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 4.2, [0, 1.05, -98.5])
       ),
     []
   );
@@ -867,7 +881,7 @@ export function FinaleOrbitalEmblem() {
           scale={0.3}
         >
           <mesh>
-            <sphereGeometry args={[realm.size * 0.9, 24, 24]} />
+            <sphereGeometry args={[realm.size * 0.9, 28, 28]} />
             <shaderMaterial
               ref={(el) => {
                 realmMatsRef.current[i] = el;
@@ -877,6 +891,23 @@ export function FinaleOrbitalEmblem() {
               uniforms={realmUniforms[i]}
             />
           </mesh>
+          {realm.hasRing && (
+            <mesh rotation={[Math.PI / 2.35, 0.3, 0]}>
+              <ringGeometry args={[realm.size * 1.2, realm.size * 2.48, 56]} />
+              <meshStandardMaterial
+                map={pbr.cassiniRingMap}
+                emissiveMap={pbr.cassiniRingMap}
+                emissive="#e8c668"
+                emissiveIntensity={0.45}
+                transparent
+                opacity={0.9}
+                roughness={0.6}
+                metalness={0.22}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+          )}
         </group>
       ))}
 

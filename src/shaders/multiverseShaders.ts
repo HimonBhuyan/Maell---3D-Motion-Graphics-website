@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 
 /**
- * Shared Ashima/Gustavson 2D Simplex Noise GLSL chunk — completely eliminates
- * rectangular lattice/block artifacts in nebulae, plasma disks, and planetary clouds.
+ * Shared Ashima/Gustavson 2D Simplex Noise GLSL chunk — smooth gradient noise
+ * with zero lattice/block artifacts for nebulae, accretion plasma, and planetary terrain.
  */
 const SIMPLEX_2D_GLSL = /* glsl */ `
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -46,9 +46,9 @@ const SIMPLEX_2D_GLSL = /* glsl */ `
 `;
 
 /**
- * 1. EVENT HORIZON SINGULARITY CORE SHADER
- * Deep pitch-black relativistic void ringed by a razor-thin honey-gold photon sphere
- * and subtle ionized emerald gravitational lensing.
+ * 1. PHOTOREALISTIC GARGANTUA EVENT HORIZON SINGULARITY SHADER
+ * True black gravitational shadow interior separated cleanly from a razor-thin
+ * blazing champagne-gold photon sphere and faint emerald relativistic lensing.
  */
 export const SINGULARITY_VERTEX = /* glsl */ `
   uniform float uTime;
@@ -63,8 +63,8 @@ export const SINGULARITY_VERTEX = /* glsl */ `
     vec3 dir = normalize(position);
     float t = uTime * uMotionScale;
 
-    float subtlePulse = sin(dir.x * 5.0 + t * 0.7) * cos(dir.y * 5.0 - t * 0.6) * 0.014 * uMotionScale;
-    float harmonic = sin(dir.x * 6.0 + t) * cos(dir.y * 6.0 - t * 0.8) * sin(dir.z * 6.0) * 0.16 * uMorph;
+    float subtlePulse = sin(dir.x * 5.0 + t * 0.6) * cos(dir.y * 5.0 - t * 0.5) * 0.008 * uMotionScale;
+    float harmonic = sin(dir.x * 6.0 + t) * cos(dir.y * 6.0 - t * 0.8) * sin(dir.z * 6.0) * 0.14 * uMorph;
     vec3 displaced = position + dir * (subtlePulse + harmonic);
 
     vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
@@ -93,37 +93,34 @@ export const SINGULARITY_FRAGMENT = /* glsl */ `
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
     float t = uTime * uMotionScale;
 
-    // Seamless spherical projection for silky interior spacetime turbulence
     vec2 sphereUv = vec2(atan(vLocalDir.z, vLocalDir.x) * 0.8, vLocalDir.y * 2.2);
-    float swirl = sfbm(sphereUv * 2.2 + vec2(t * 0.18, -t * 0.12));
+    float swirl = sfbm(sphereUv * 2.4 + vec2(t * 0.16, -t * 0.1));
 
-    vec3 trueVoid = vec3(0.008, 0.011, 0.010);
-    vec3 deepEmerald = vec3(0.04, 0.24, 0.16);
-    vec3 emeraldRim = vec3(0.09, 0.68, 0.42);
-    vec3 honeyGold = vec3(0.92, 0.72, 0.29);
-    vec3 champagne = vec3(1.0, 0.91, 0.68);
+    // Pitch-black gravitational shadow interior (like Interstellar / EHT shadow)
+    vec3 trueVoid = vec3(0.003, 0.005, 0.004);
+    vec3 emeraldRim = vec3(0.08, 0.65, 0.40);
+    vec3 honeyGold = vec3(0.95, 0.74, 0.30);
+    vec3 whiteGold = vec3(1.0, 0.94, 0.76);
 
-    // Pitch-black gravitational shadow interior with crisp transition to blazing photon sphere
-    vec3 color = mix(trueVoid, deepEmerald, smoothstep(0.70, 0.96, swirl) * 0.24 * (1.0 - ndotv));
+    // Razor-thin Einstein photon ring concentrated right at the silhouette horizon
+    float photonRing = exp(-pow((ndotv - 0.095) * 18.0, 2.0));
+    float innerShadowCut = smoothstep(0.24, 0.05, ndotv);
+    float emeraldLens = pow(1.0 - ndotv, 4.5);
 
-    // Razor-sharp inner photon ring right at silhouette grazing edge
-    float photonRing = exp(-pow((ndotv - 0.115) * 14.5, 2.0));
-    float emeraldHalo = pow(1.0 - ndotv, 3.8);
+    vec3 color = trueVoid;
+    color += emeraldRim * emeraldLens * (0.58 + swirl * 0.25) * innerShadowCut;
+    color += honeyGold * photonRing * (1.45 + uEnergy * 0.35) * (0.85 + 0.25 * swirl);
+    color += whiteGold * pow(1.0 - ndotv, 11.0) * 0.95;
 
-    color += emeraldRim * emeraldHalo * (0.68 + swirl * 0.3);
-    color += honeyGold * photonRing * (1.28 + uEnergy * 0.38) * (0.85 + 0.25 * swirl);
-    color += champagne * pow(1.0 - ndotv, 9.0) * 0.88;
-
-    // Soft filmic shoulder to prevent flat white clipping
-    color = color / (1.0 + color * 0.35);
+    color = color / (1.0 + color * 0.32);
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
 /**
- * 2. SILKY GASEOUS RELATIVISTIC ACCRETION DISK & GRAVITATIONAL LENSING ARCH SHADER
- * Smooth Simplex FBM Keplerian plasma streams with zero dotted Moiré aliasing
- * and filmic gold-to-emerald temperature rolloff.
+ * 2. PHOTOREALISTIC INTERSTELLAR ACCRETION DISK & DARK DUST-LANE SHADER
+ * Features ISCO inner dark gap, dark cosmic absorption dust lanes, strong asymmetric
+ * Doppler relativistic beaming, and smooth gold-to-emerald temperature rolloff.
  */
 export const ACCRETION_DISK_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -157,60 +154,57 @@ export const ACCRETION_DISK_FRAGMENT = /* glsl */ `
     float angle = atan(vLocalPos.y, vLocalPos.x);
     float t = uTime * uMotionScale;
 
-    // Differential Keplerian orbital shear
-    float keplerSpin = t * (0.55 / (0.4 + rNorm * 1.5));
-    float spiralAngle = angle + rNorm * 5.2 - keplerSpin;
+    // Differential Keplerian orbital rotation
+    float keplerSpin = t * (0.58 / (0.36 + rNorm * 1.6));
+    float spiralAngle = angle + rNorm * 6.0 - keplerSpin;
 
-    // Smooth domain-warped Simplex FBM for silky gaseous plasma filaments (zero grid/stipple)
-    vec2 warpCoord = vec2(cos(spiralAngle), sin(spiralAngle)) * (1.35 + rNorm * 2.4);
-    float warp = sfbm(warpCoord + vec2(t * 0.1, -t * 0.08));
-    float gasA = sfbm(warpCoord * 1.6 + vec2(warp * 1.4, -t * 0.12));
-    float gasB = sfbm(warpCoord * 2.8 - vec2(t * 0.15, warp * 1.1));
+    // Smooth domain-warped Simplex FBM for gaseous cosmic dust lanes
+    vec2 warpCoord = vec2(cos(spiralAngle), sin(spiralAngle)) * (1.4 + rNorm * 2.5);
+    float warp = sfbm(warpCoord + vec2(t * 0.09, -t * 0.07));
+    float gasA = sfbm(warpCoord * 1.7 + vec2(warp * 1.6, -t * 0.11));
+    float gasB = sfbm(warpCoord * 3.1 - vec2(t * 0.14, warp * 1.2));
 
-    // Smooth spiral ribbon density (low enough frequency to never Moiré)
-    float spiralRibbon = 0.5 + 0.5 * sin(angle * 2.0 + rNorm * 11.0 - t * 0.9 + warp * 4.5);
-    float wisps = mix(gasA, spiralRibbon * gasB, 0.45);
-    wisps = smoothstep(0.18, 0.88, wisps);
+    // Fine concentric astrophysical dust lanes + realistic dark absorption bands
+    float lanes = 0.5 + 0.5 * sin(rNorm * 18.0 + angle * 2.0 - t * 0.85 + warp * 5.0);
+    float darkDustLane = 1.0 - smoothstep(0.66, 0.88, gasB) * 0.62 * smoothstep(0.15, 0.75, rNorm);
+    float wisps = smoothstep(0.16, 0.86, mix(gasA, lanes * gasB, 0.5)) * darkDustLane;
 
-    // Smooth inner photon rim & velvety outer dissipation
-    float innerFade = smoothstep(0.0, 0.1, rNorm);
-    float outerFade = pow(1.0 - smoothstep(0.15, 1.0, rNorm), 2.1);
-    float photonEdge = exp(-rNorm * 10.5) * innerFade;
+    // ISCO inner dark separation + razor hot inner rim + velvety outer dissipation
+    float innerFade = smoothstep(0.02, 0.11, rNorm);
+    float outerFade = pow(1.0 - smoothstep(0.16, 1.0, rNorm), 2.2);
+    float photonEdge = exp(-pow((rNorm - 0.085) * 14.0, 2.0)) * innerFade;
 
-    // Optional top/bottom gravitational-lensing arch mask (for the perpendicular halo plane)
-    float archMask = mix(1.0, pow(abs(sin(angle)), 1.35) * 0.85 + 0.15, uArchMode);
+    // Curved Einstein-ring gravitational lensing arch (arcs cleanly over top & under bottom)
+    float archMask = mix(1.0, pow(abs(sin(angle)), 1.65) * 0.92 + 0.08, uArchMode);
 
-    // Subtle relativistic Doppler brightness asymmetry
-    float doppler = 0.78 + 0.34 * cos(angle - 0.65);
+    // Strong asymmetric relativistic Doppler beaming (left approaching side blazing, right side deep amber)
+    float doppler = mix(0.48, 1.38, 0.5 + 0.5 * cos(angle + 2.45));
 
-    vec3 champagne = vec3(1.0, 0.91, 0.68);
-    vec3 honeyGold = vec3(0.89, 0.69, 0.28);
-    vec3 amber = vec3(0.68, 0.47, 0.15);
-    vec3 emeraldGas = vec3(0.08, 0.64, 0.39);
-    vec3 deepForest = vec3(0.03, 0.24, 0.16);
+    vec3 whiteHot = vec3(1.0, 0.95, 0.78);
+    vec3 honeyGold = vec3(0.92, 0.70, 0.27);
+    vec3 burntAmber = vec3(0.58, 0.36, 0.10);
+    vec3 emeraldNebula = vec3(0.07, 0.58, 0.35);
+    vec3 deepForest = vec3(0.02, 0.18, 0.12);
 
-    vec3 col = mix(champagne, honeyGold, smoothstep(0.0, 0.24, rNorm));
-    col = mix(col, amber, smoothstep(0.24, 0.48, rNorm));
-    col = mix(col, emeraldGas, smoothstep(0.42, 0.8, rNorm));
-    col = mix(col, deepForest, smoothstep(0.78, 1.0, rNorm));
+    vec3 col = mix(whiteHot, honeyGold, smoothstep(0.04, 0.22, rNorm));
+    col = mix(col, burntAmber, smoothstep(0.22, 0.46, rNorm));
+    col = mix(col, emeraldNebula, smoothstep(0.42, 0.78, rNorm));
+    col = mix(col, deepForest, smoothstep(0.76, 1.0, rNorm));
 
-    // Interwoven fine golden dust veins inside the emerald outer arms
-    col += honeyGold * smoothstep(0.62, 0.92, gasB) * (1.0 - rNorm * 0.7) * 0.42;
+    col += honeyGold * smoothstep(0.64, 0.9, gasA) * (1.0 - rNorm * 0.65) * 0.38;
 
-    float density = (wisps * outerFade * innerFade * 0.78 + photonEdge * 0.72) * archMask * uIntensity;
-    vec3 shaded = col * (0.65 + wisps * 0.85 + photonEdge * 0.95) * doppler;
+    float density = (wisps * outerFade * innerFade * 0.82 + photonEdge * 0.76) * archMask * uIntensity;
+    vec3 shaded = col * (0.62 + wisps * 0.95 + photonEdge * 1.15) * doppler;
 
-    // Filmic highlight rolloff so overlapping additive disks keep rich gold detail
-    shaded = shaded / (1.0 + shaded * 0.42);
-
-    gl_FragColor = vec4(shaded, clamp(density, 0.0, 0.88));
+    shaded = shaded / (1.0 + shaded * 0.44);
+    gl_FragColor = vec4(shaded, clamp(density, 0.0, 0.9));
   }
 `;
 
 /**
- * 3. PROCEDURAL POCKET-UNIVERSE ATMOSPHERE SHADER
- * Turns orbiting multiverse realms into rich swirled planetary/nebula worlds with
- * realistic day/night terminator lighting and atmospheric Fresnel glow (no glossy marbles!).
+ * 3. PHOTOREALISTIC PROCEDURAL POCKET-UNIVERSE PLANET SHADER
+ * Uses screen-space normal perturbation (dFdx/dFdy) for tangible 3D cloud & terrain relief,
+ * realistic solar crescent terminator, night-side aurora glints, and Rayleigh atmosphere rim.
  */
 export const POCKET_REALM_VERTEX = /* glsl */ `
   varying vec3 vNormal;
@@ -232,6 +226,7 @@ export const POCKET_REALM_FRAGMENT = /* glsl */ `
   uniform vec3 uPrimaryColor;
   uniform vec3 uSecondaryColor;
   uniform vec3 uAtmosphereColor;
+  uniform vec3 uCorePos;
   uniform float uSeed;
 
   varying vec3 vNormal;
@@ -241,27 +236,46 @@ export const POCKET_REALM_FRAGMENT = /* glsl */ `
   ${SIMPLEX_2D_GLSL}
 
   void main() {
-    vec3 N = normalize(vNormal);
+    vec3 baseN = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
-    vec3 L = normalize(vec3(0.0, 0.1, 0.0) - vWorldPos + vec3(0.4, 0.35, 0.6));
+    // Light emanates physically from the central Multiverse Singularity + subtle studio key fill
+    vec3 L = normalize((uCorePos - vWorldPos) + vec3(0.22, 0.28, 0.35));
 
-    float t = uTime * 0.09 * uMotionScale;
-    vec2 uv = vec2(atan(vLocalDir.z, vLocalDir.x) * 1.1, vLocalDir.y * 2.6) + vec2(uSeed * 3.1, uSeed * 1.7);
+    float t = uTime * 0.075 * uMotionScale;
+    vec2 uv = vec2(atan(vLocalDir.z, vLocalDir.x) * 1.15, vLocalDir.y * 2.8) + vec2(uSeed * 3.1, uSeed * 1.7);
 
-    // Swirling planetary cloud bands & cosmic aurora veins
-    float warp = sfbm(uv * 1.8 + vec2(t, 0.0));
-    float bands = sfbm(vec2(uv.x * 1.4 + warp * 1.6, uv.y * 3.2 + sin(uv.x) * 0.4));
-    float veins = smoothstep(0.64, 0.9, sfbm(uv * 3.6 - vec2(t * 1.4, warp)));
+    // Multi-layer gas bands & wispy cyclone cloud deck
+    float warp = sfbm(uv * 1.9 + vec2(t, 0.0));
+    float terrain = sfbm(vec2(uv.x * 1.5 + warp * 1.7, uv.y * 3.4 + sin(uv.x * 1.5) * 0.35));
+    float clouds = smoothstep(0.46, 0.86, sfbm(uv * 3.4 - vec2(t * 1.3, warp * 0.9)));
 
-    // Realistic day/night crescent shading from the central singularity light
+    // Screen-space bump normal perturbation for tangible 3D planetary relief
+    vec3 dPosX = dFdx(vWorldPos);
+    vec3 dPosY = dFdy(vWorldPos);
+    float dHx = dFdx(terrain * 0.7 + clouds * 0.3);
+    float dHy = dFdy(terrain * 0.7 + clouds * 0.3);
+    vec3 N = normalize(baseN - (dPosX * dHx + dPosY * dHy) * 2.8);
+
     float ndotl = dot(N, L);
-    float dayLight = smoothstep(-0.22, 0.85, ndotl);
-    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+    float dayLight = smoothstep(-0.18, 0.88, ndotl);
+    float nightSide = smoothstep(0.15, -0.35, ndotl);
 
-    vec3 surface = mix(uSecondaryColor, uPrimaryColor, bands);
-    vec3 lit = surface * (0.14 + dayLight * 0.92);
-    lit += uAtmosphereColor * veins * 0.48;
-    lit += uAtmosphereColor * fresnel * (0.85 + dayLight * 0.55);
+    // Specular ocean/ice glint on lit hemisphere
+    vec3 H = normalize(L + V);
+    float spec = pow(max(dot(N, H), 0.0), 32.0) * (1.0 - clouds) * dayLight;
+
+    // Realistic Rayleigh atmospheric scattering rim (strongest along lit limb)
+    float fresnel = pow(1.0 - max(dot(baseN, V), 0.0), 3.1);
+    float litRim = fresnel * (0.28 + dayLight * 0.95);
+
+    vec3 surface = mix(uSecondaryColor, uPrimaryColor, terrain);
+    surface = mix(surface, vec3(0.96, 0.93, 0.84), clouds * 0.36);
+
+    vec3 lit = surface * (0.07 + dayLight * 0.96);
+    lit += vec3(1.0, 0.93, 0.76) * spec * 0.45;
+    // Delicate emerald/gold aurora shimmer on the dark night side
+    lit += uAtmosphereColor * smoothstep(0.68, 0.92, clouds) * nightSide * 0.22;
+    lit += uAtmosphereColor * litRim * 0.92;
 
     gl_FragColor = vec4(lit, 1.0);
   }
@@ -269,7 +283,6 @@ export const POCKET_REALM_FRAGMENT = /* glsl */ `
 
 /**
  * 4. SACRED TIMELINE / WORMHOLE FILAMENT SHADER
- * Delicate, gracefully curling cosmic energy arcs pulsing between parallel universes.
  */
 export const TIMELINE_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -293,8 +306,8 @@ export const TIMELINE_FRAGMENT = /* glsl */ `
     float pulse = pow(0.5 + 0.5 * sin(vUv.x * 12.0 - t * 2.1 + uPhase), 5.0);
     float edgeFade = smoothstep(0.0, 0.2, vUv.x) * smoothstep(1.0, 0.72, vUv.x);
 
-    vec3 col = mix(uColorA, uColorB, vUv.x) * (0.45 + pulse * 1.35);
-    float alpha = (0.18 + pulse * 0.48) * edgeFade;
+    vec3 col = mix(uColorA, uColorB, vUv.x) * (0.4 + pulse * 1.25);
+    float alpha = (0.14 + pulse * 0.42) * edgeFade;
 
     gl_FragColor = vec4(col, alpha);
   }
@@ -302,7 +315,6 @@ export const TIMELINE_FRAGMENT = /* glsl */ `
 
 /**
  * 5. SEAMLESS HUBBLE-STYLE VOLUMETRIC COSMIC NEBULA SHADER
- * Powered by 2D Simplex FBM (zero square grid artifacts!) for silky deep-space gas clouds.
  */
 export const NEBULA_VERTEX = /* glsl */ `
   varying vec2 vUv;
@@ -326,7 +338,7 @@ export const NEBULA_FRAGMENT = /* glsl */ `
     float dist = length(centered);
     if (dist > 0.5) discard;
 
-    float t = uTime * 0.035 * uMotionScale;
+    float t = uTime * 0.032 * uMotionScale;
     float warp = sfbm(centered * 3.2 + vec2(t, -t * 0.6));
     float cloudA = sfbm(centered * 4.0 + vec2(warp * 1.35, -t * 0.4));
     float cloudB = sfbm(centered * 6.5 - vec2(t * 0.7, warp * 1.1));
@@ -334,8 +346,8 @@ export const NEBULA_FRAGMENT = /* glsl */ `
     float radialMask = pow(1.0 - smoothstep(0.04, 0.5, dist), 2.3);
     float density = smoothstep(0.32, 0.86, cloudA * 0.68 + cloudB * 0.42) * radialMask;
 
-    vec3 deepEmerald = vec3(0.04, 0.30, 0.20);
-    vec3 antiqueGold = vec3(0.54, 0.38, 0.12);
+    vec3 deepEmerald = vec3(0.04, 0.28, 0.19);
+    vec3 antiqueGold = vec3(0.52, 0.36, 0.11);
     vec3 col = mix(deepEmerald, antiqueGold, smoothstep(0.42, 0.82, cloudB));
 
     gl_FragColor = vec4(col, density * uOpacity);
@@ -355,7 +367,7 @@ export function createAccretionUniforms(innerRadius: number, outerRadius: number
   return {
     uTime: { value: 0 },
     uMotionScale: { value: 1 },
-    uIntensity: { value: archMode > 0.5 ? 0.5 : 0.82 },
+    uIntensity: { value: archMode > 0.5 ? 0.52 : 0.86 },
     uInnerRadius: { value: innerRadius },
     uOuterRadius: { value: outerRadius },
     uArchMode: { value: archMode },
@@ -366,7 +378,8 @@ export function createPocketRealmUniforms(
   primary: string,
   secondary: string,
   atmosphere: string,
-  seed: number
+  seed: number,
+  corePos: [number, number, number] = [1.42, 0.15, 0.2]
 ) {
   return {
     uTime: { value: 0 },
@@ -374,6 +387,7 @@ export function createPocketRealmUniforms(
     uPrimaryColor: { value: new THREE.Color(primary) },
     uSecondaryColor: { value: new THREE.Color(secondary) },
     uAtmosphereColor: { value: new THREE.Color(atmosphere) },
+    uCorePos: { value: new THREE.Vector3(corePos[0], corePos[1], corePos[2]) },
     uSeed: { value: seed },
   };
 }
@@ -388,7 +402,7 @@ export function createTimelineUniforms(colorA: string, colorB: string, phase: nu
   };
 }
 
-export function createNebulaUniforms(opacity = 0.24) {
+export function createNebulaUniforms(opacity = 0.22) {
   return {
     uTime: { value: 0 },
     uMotionScale: { value: 1 },

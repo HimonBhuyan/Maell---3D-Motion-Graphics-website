@@ -3,6 +3,7 @@ import { RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { scrollStore } from '../hooks/useScrollProgress';
+import { getPbrTextures } from '../utils/pbrTextures';
 
 /* ============================================================================
  * HIGH-DPI PROCEDURAL STUDIO TEXTURES (ZERO EXTERNAL BROKEN ASSETS)
@@ -565,6 +566,7 @@ export function PerformanceMarketingModel() {
   const reticleRef = useRef<THREE.Group>(null);
   const barsRef = useRef<(THREE.Mesh | null)[]>([]);
   const displayTex = useMemo(() => createAnalyticsDisplayTexture(), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   const { curveGeo, arrowPos } = useMemo(() => {
     const pts = [
@@ -605,45 +607,90 @@ export function PerformanceMarketingModel() {
 
   return (
     <group>
-      {/* Machined Anodized Display Stand Base */}
+      {/* Machined Anodized Display Stand Base + Pro Cantilever Neck */}
       <RoundedBox args={[1.64, 0.075, 0.72]} radius={0.028} smoothness={4} position={[0, -0.56, 0]}>
         <meshPhysicalMaterial
           color="#111613"
           metalness={0.9}
-          roughness={0.2}
-          clearcoat={0.8}
-          clearcoatRoughness={0.12}
+          roughness={0.24}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+          clearcoat={0.75}
+          clearcoatRoughness={0.14}
         />
       </RoundedBox>
       <RoundedBox args={[1.66, 0.012, 0.74]} radius={0.005} smoothness={2} position={[0, -0.52, 0]}>
-        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} clearcoat={0.7} />
+        <meshPhysicalMaterial
+          color="#ddb653"
+          metalness={0.96}
+          roughness={0.18}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.006}
+          roughnessMap={pbr.brushedRoughness}
+          clearcoat={0.7}
+        />
       </RoundedBox>
+      {/* Apple Pro Display-style Cantilever Aluminum Stand Arm + Rear VESA Hub */}
+      <RoundedBox
+        args={[0.26, 0.62, 0.045]}
+        radius={0.014}
+        smoothness={3}
+        position={[0, -0.24, -0.22]}
+        rotation={[0.14, 0, 0]}
+      >
+        <meshPhysicalMaterial
+          color="#181f1b"
+          metalness={0.94}
+          roughness={0.22}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.006}
+          roughnessMap={pbr.brushedRoughness}
+          clearcoat={0.6}
+        />
+      </RoundedBox>
+      <mesh position={[0, 0.04, -0.18]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.14, 0.14, 0.05, 24]} />
+        <meshPhysicalMaterial
+          color="#ddb653"
+          metalness={0.96}
+          roughness={0.16}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.005}
+        />
+      </mesh>
 
-      {/* Bevelled Studio Analytics Display Bezel + High-DPI Screen */}
+      {/* Bevelled Studio Analytics Display Bezel + Laminated Glass OLED Screen */}
       <RoundedBox
         args={[1.6, 1.12, 0.052]}
         radius={0.036}
         smoothness={4}
         position={[0, 0.06, -0.14]}
       >
-        <meshPhysicalMaterial color="#0f1411" metalness={0.92} roughness={0.18} clearcoat={0.9} />
+        <meshPhysicalMaterial
+          color="#0f1411"
+          metalness={0.92}
+          roughness={0.2}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.005}
+          clearcoat={0.9}
+        />
       </RoundedBox>
       <mesh position={[0, 0.06, -0.111]}>
         <planeGeometry args={[1.5, 1.02]} />
-        <meshBasicMaterial map={displayTex} />
-      </mesh>
-      <mesh position={[0, 0.06, -0.109]}>
-        <planeGeometry args={[1.5, 1.02]} />
         <meshPhysicalMaterial
-          color="#ffffff"
-          transparent
-          opacity={0.05}
-          roughness={0.04}
+          map={displayTex}
+          emissiveMap={displayTex}
+          emissive="#ffffff"
+          emissiveIntensity={0.82}
+          roughness={0.06}
+          metalness={0.08}
           clearcoat={1}
+          clearcoatRoughness={0.04}
+          envMapIntensity={1.45}
         />
       </mesh>
 
-      {/* 5 Pop-Out 3D Bevelled Growth Bars in Front of Display */}
+      {/* 5 Pop-Out 3D Sculpted Frosted-Glass & Metallic Growth Bars */}
       {[0, 1, 2, 3, 4].map((i) => (
         <RoundedBox
           key={i}
@@ -657,12 +704,14 @@ export function PerformanceMarketingModel() {
         >
           <meshPhysicalMaterial
             color={i === 4 ? '#ddb653' : '#17a967'}
-            metalness={0.78}
-            roughness={0.16}
+            metalness={i === 4 ? 0.88 : 0.62}
+            roughness={0.14}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.004}
             clearcoat={1}
-            clearcoatRoughness={0.08}
+            clearcoatRoughness={0.06}
             emissive={i === 4 ? '#ddb653' : '#17a967'}
-            emissiveIntensity={i === 4 ? 0.2 : 0.12}
+            emissiveIntensity={i === 4 ? 0.22 : 0.14}
           />
         </RoundedBox>
       ))}
@@ -673,6 +722,8 @@ export function PerformanceMarketingModel() {
           color="#ddb653"
           metalness={0.96}
           roughness={0.14}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.005}
           clearcoat={0.85}
           emissive="#ddb653"
           emissiveIntensity={0.28}
@@ -711,6 +762,7 @@ export function SocialMediaModel() {
   const orbitRef = useRef<THREE.Group>(null);
   const screenTex = useMemo(() => createSocialFeedTexture(), []);
   const cardTex = useMemo(() => createSocialCardMiniTexture(), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   const heartGeo = useMemo(() => {
     const s = new THREE.Shape();
@@ -747,18 +799,28 @@ export function SocialMediaModel() {
 
   return (
     <group>
-      {/* Flagship Titanium Chassis + Gold Rail + Side Hardware Buttons */}
+      {/* Flagship Titanium Chassis + Brushed Gold Rail + Hardware Buttons + Ports */}
       <RoundedBox args={[0.78, 1.54, 0.085]} radius={0.085} smoothness={5}>
         <meshPhysicalMaterial
           color="#131815"
-          metalness={0.92}
-          roughness={0.18}
-          clearcoat={0.92}
-          clearcoatRoughness={0.06}
+          metalness={0.9}
+          roughness={0.24}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+          clearcoat={0.82}
+          clearcoatRoughness={0.12}
         />
       </RoundedBox>
       <RoundedBox args={[0.796, 1.556, 0.05]} radius={0.088} smoothness={5}>
-        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.15} clearcoat={0.8} />
+        <meshPhysicalMaterial
+          color="#ddb653"
+          metalness={0.96}
+          roughness={0.18}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.007}
+          roughnessMap={pbr.brushedRoughness}
+          clearcoat={0.78}
+        />
       </RoundedBox>
       {/* Side power & volume tactile buttons */}
       <RoundedBox args={[0.02, 0.18, 0.025]} radius={0.008} position={[0.402, 0.22, 0]}>
@@ -770,28 +832,56 @@ export function SocialMediaModel() {
       <RoundedBox args={[0.02, 0.12, 0.025]} radius={0.008} position={[-0.402, 0.12, 0]}>
         <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} />
       </RoundedBox>
+      {/* Top micro speaker ear-slit + bottom machined USB-C port recess */}
+      <RoundedBox args={[0.13, 0.012, 0.01]} radius={0.004} position={[0, 0.742, 0.044]}>
+        <meshStandardMaterial color="#050706" roughness={0.8} metalness={0.2} />
+      </RoundedBox>
+      <RoundedBox args={[0.12, 0.018, 0.026]} radius={0.006} position={[0, -0.774, 0]}>
+        <meshStandardMaterial color="#040504" roughness={0.6} metalness={0.5} />
+      </RoundedBox>
 
-      {/* Live Social Feed Screen + Glossy Glass Layer */}
+      {/* Laminated Reflective OLED Social Feed Screen */}
       <mesh position={[0, 0, 0.045]}>
         <planeGeometry args={[0.7, 1.43]} />
-        <meshBasicMaterial map={screenTex} />
-      </mesh>
-      <mesh position={[0, 0, 0.047]}>
-        <planeGeometry args={[0.7, 1.43]} />
         <meshPhysicalMaterial
-          color="#ffffff"
-          transparent
-          opacity={0.06}
-          roughness={0.03}
+          map={screenTex}
+          emissiveMap={screenTex}
+          emissive="#ffffff"
+          emissiveIntensity={0.84}
+          roughness={0.05}
+          metalness={0.08}
           clearcoat={1}
+          clearcoatRoughness={0.03}
+          envMapIntensity={1.5}
         />
       </mesh>
 
-      {/* Recessed Sapphire Triple-Lens Camera Module */}
+      {/* Recessed Sapphire Triple-Lens Camera Module + True Tone LED Flash + LiDAR */}
       <group position={[-0.17, 0.49, -0.05]}>
         <RoundedBox args={[0.3, 0.3, 0.034]} radius={0.058} smoothness={4}>
-          <meshPhysicalMaterial color="#0b0e0c" metalness={0.85} roughness={0.12} clearcoat={1} />
+          <meshPhysicalMaterial
+            color="#0b0e0c"
+            metalness={0.85}
+            roughness={0.14}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.003}
+            clearcoat={1}
+          />
         </RoundedBox>
+        {/* True Tone LED Flash & LiDAR Scanner */}
+        <mesh position={[0.065, 0.088, -0.019]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.024, 0.024, 0.008, 16]} />
+          <meshStandardMaterial
+            color="#fff4d2"
+            emissive="#f5dc93"
+            emissiveIntensity={0.35}
+            roughness={0.2}
+          />
+        </mesh>
+        <mesh position={[0.065, -0.088, -0.019]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.022, 0.022, 0.008, 16]} />
+          <meshPhysicalMaterial color="#050806" roughness={0.04} metalness={0.6} clearcoat={1} />
+        </mesh>
         {[
           [-0.065, 0.065],
           [-0.065, -0.065],
@@ -800,7 +890,13 @@ export function SocialMediaModel() {
           <group key={idx} position={[cx, cy, -0.02]}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
               <cylinderGeometry args={[0.048, 0.048, 0.024, 24]} />
-              <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+              <meshPhysicalMaterial
+                color="#ddb653"
+                metalness={0.96}
+                roughness={0.14}
+                bumpMap={pbr.brushedBump}
+                bumpScale={0.004}
+              />
             </mesh>
             <mesh position={[0, 0, -0.013]}>
               <sphereGeometry args={[0.032, 20, 20]} />
@@ -815,7 +911,7 @@ export function SocialMediaModel() {
         ))}
       </group>
 
-      {/* Orbiting Social Elements: Extruded Emerald Heart & Real Branded Post Card */}
+      {/* Orbiting Social Elements: Extruded Emerald Heart & Real Glossy Branded Post Card */}
       <group ref={orbitRef}>
         <mesh geometry={heartGeo} position={[0.7, 0.34, 0.24]} rotation={[0, -0.4, 0]}>
           <meshPhysicalMaterial
@@ -833,13 +929,24 @@ export function SocialMediaModel() {
             <meshPhysicalMaterial
               color="#141916"
               metalness={0.88}
-              roughness={0.18}
+              roughness={0.2}
+              bumpMap={pbr.anodizedBump}
+              bumpScale={0.004}
               clearcoat={0.8}
             />
           </RoundedBox>
           <mesh position={[0, 0, 0.015]}>
             <planeGeometry args={[0.4, 0.5]} />
-            <meshBasicMaterial map={cardTex} />
+            <meshPhysicalMaterial
+              map={cardTex}
+              emissiveMap={cardTex}
+              emissive="#ffffff"
+              emissiveIntensity={0.72}
+              roughness={0.09}
+              metalness={0.1}
+              clearcoat={0.95}
+              envMapIntensity={1.3}
+            />
           </mesh>
         </group>
 
@@ -866,6 +973,7 @@ export function UgcVideosModel() {
   const reelTex = useMemo(() => createUgcReelTexture(), []);
   const slateTex = useMemo(() => createClapperTexture(), []);
   const stripeTex = useMemo(() => createClapperStripeTexture(), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   useEffect(() => {
     return () => {
@@ -898,69 +1006,191 @@ export function UgcVideosModel() {
       </mesh>
       <mesh position={[0, 0, -0.036]}>
         <torusGeometry args={[0.79, 0.056, 18, 72]} />
-        <meshPhysicalMaterial color="#131815" metalness={0.88} roughness={0.24} clearcoat={0.6} />
+        <meshPhysicalMaterial
+          color="#131815"
+          metalness={0.88}
+          roughness={0.28}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.005}
+          clearcoat={0.5}
+        />
       </mesh>
-      {/* Studio Stand Stem + Clamp Bracket */}
+      {/* Studio Stand Stem + Clamp Bracket + Gooseneck Bridge */}
       <mesh position={[0, -0.96, -0.02]}>
         <cylinderGeometry args={[0.03, 0.04, 0.42, 20]} />
-        <meshPhysicalMaterial color="#18201c" metalness={0.92} roughness={0.18} clearcoat={0.7} />
+        <meshPhysicalMaterial
+          color="#18201c"
+          metalness={0.92}
+          roughness={0.22}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+          clearcoat={0.65}
+        />
       </mesh>
       <RoundedBox args={[0.14, 0.14, 0.1]} radius={0.02} position={[0, -0.78, 0.01]}>
-        <meshPhysicalMaterial color="#ddb653" metalness={0.94} roughness={0.18} />
+        <meshPhysicalMaterial
+          color="#ddb653"
+          metalness={0.94}
+          roughness={0.18}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.005}
+        />
       </RoundedBox>
+      <mesh position={[0, -0.36, 0.04]} rotation={[0.25, 0, 0]}>
+        <cylinderGeometry args={[0.018, 0.02, 0.68, 12]} />
+        <meshPhysicalMaterial
+          color="#161d19"
+          metalness={0.9}
+          roughness={0.25}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+        />
+      </mesh>
 
-      {/* Vertical 9:16 Creator Smartphone Centered in Ring Light */}
+      {/* Vertical 9:16 Creator Smartphone Clamped in Spring-Loaded Gimbal Jaws */}
       <group position={[0, 0, 0.14]} rotation={[0, -0.14, 0]}>
         <RoundedBox args={[0.56, 1.0, 0.068]} radius={0.055} smoothness={4}>
           <meshPhysicalMaterial
             color="#111613"
             metalness={0.92}
-            roughness={0.16}
+            roughness={0.18}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.003}
             clearcoat={0.92}
           />
         </RoundedBox>
+        {/* Spring-loaded side clamp jaws gripping the smartphone */}
+        <RoundedBox args={[0.64, 0.13, 0.034]} radius={0.014} position={[0, -0.04, -0.036]}>
+          <meshPhysicalMaterial color="#18201c" metalness={0.88} roughness={0.26} />
+        </RoundedBox>
+        {[-0.305, 0.305].map((cx, idx) => (
+          <RoundedBox
+            key={idx}
+            args={[0.042, 0.16, 0.092]}
+            radius={0.012}
+            position={[cx, -0.04, 0]}
+          >
+            <meshPhysicalMaterial
+              color="#ddb653"
+              metalness={0.95}
+              roughness={0.18}
+              bumpMap={pbr.brushedBump}
+              bumpScale={0.005}
+            />
+          </RoundedBox>
+        ))}
         <mesh position={[0, 0, 0.037]}>
           <planeGeometry args={[0.5, 0.93]} />
-          <meshBasicMaterial map={reelTex} />
+          <meshPhysicalMaterial
+            map={reelTex}
+            emissiveMap={reelTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.84}
+            roughness={0.05}
+            metalness={0.08}
+            clearcoat={1}
+            clearcoatRoughness={0.03}
+            envMapIntensity={1.5}
+          />
         </mesh>
       </group>
 
-      {/* Detailed Mirrorless Creator Camera Body + Optical Glass Lens */}
+      {/* Detailed Mirrorless Creator Camera Body + Hot-Shoe + Ribbed Telephoto Lens */}
       <group position={[-0.78, -0.26, 0.22]} rotation={[0.08, 0.48, -0.06]}>
         <RoundedBox args={[0.42, 0.28, 0.22]} radius={0.032} smoothness={3}>
-          <meshPhysicalMaterial color="#141916" metalness={0.86} roughness={0.24} clearcoat={0.6} />
+          <meshPhysicalMaterial
+            color="#141916"
+            metalness={0.82}
+            roughness={0.32}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.007}
+            clearcoat={0.45}
+          />
         </RoundedBox>
-        {/* Viewfinder hump + gold shutter button */}
+        {/* Viewfinder hump + metal hot-shoe mount + knurled gold shutter dial */}
         <RoundedBox args={[0.16, 0.08, 0.16]} radius={0.02} position={[0, 0.17, 0]}>
-          <meshPhysicalMaterial color="#141916" metalness={0.88} roughness={0.22} />
+          <meshPhysicalMaterial
+            color="#141916"
+            metalness={0.88}
+            roughness={0.24}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.004}
+          />
+        </RoundedBox>
+        <RoundedBox args={[0.09, 0.016, 0.085]} radius={0.004} position={[0, 0.214, 0]}>
+          <meshPhysicalMaterial color="#b7c2bc" metalness={0.96} roughness={0.2} />
         </RoundedBox>
         <mesh position={[0.13, 0.15, 0.04]}>
           <cylinderGeometry args={[0.028, 0.028, 0.025, 16]} />
-          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+          <meshPhysicalMaterial
+            color="#ddb653"
+            metalness={0.96}
+            roughness={0.16}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.005}
+          />
         </mesh>
-        {/* Telephoto lens barrel + gold focus ring + optical front glass */}
+        {/* Telephoto lens barrel + knurled rubber grip rings + gold focus ring + optical glass */}
         <mesh position={[0, -0.01, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.11, 0.115, 0.2, 24]} />
-          <meshPhysicalMaterial color="#0f1411" metalness={0.92} roughness={0.18} />
+          <meshPhysicalMaterial
+            color="#0f1411"
+            metalness={0.9}
+            roughness={0.24}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.005}
+          />
         </mesh>
-        <mesh position={[0, -0.01, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
+        {[0.14, 0.165, 0.19].map((lz, idx) => (
+          <mesh key={idx} position={[0, -0.01, lz]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.114, 0.005, 8, 32]} />
+            <meshStandardMaterial color="#090c0a" roughness={0.78} metalness={0.25} />
+          </mesh>
+        ))}
+        <mesh position={[0, -0.01, 0.225]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.112, 0.008, 12, 32]} />
           <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
         </mesh>
         <mesh position={[0, -0.01, 0.27]}>
           <sphereGeometry args={[0.088, 20, 20]} />
-          <meshPhysicalMaterial color="#0b3628" metalness={0.4} roughness={0.02} clearcoat={1} />
+          <meshPhysicalMaterial
+            color="#0b3628"
+            metalness={0.4}
+            roughness={0.02}
+            clearcoat={1}
+            envMapIntensity={1.6}
+          />
         </mesh>
       </group>
 
-      {/* Authentic Striped Cinema Clapperboard */}
+      {/* Authentic Striped Cinema Clapperboard with Brushed Matte Acrylic + Hinge Rivet */}
       <group position={[0.76, -0.32, 0.24]} rotation={[0.08, -0.42, 0.1]}>
         <RoundedBox args={[0.5, 0.36, 0.038]} radius={0.018} smoothness={3}>
-          <meshPhysicalMaterial color="#111613" metalness={0.7} roughness={0.26} clearcoat={0.6} />
+          <meshPhysicalMaterial
+            color="#111613"
+            metalness={0.68}
+            roughness={0.3}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.004}
+            clearcoat={0.55}
+          />
         </RoundedBox>
         <mesh position={[0, 0, 0.021]}>
           <planeGeometry args={[0.47, 0.33]} />
-          <meshBasicMaterial map={slateTex} />
+          <meshStandardMaterial
+            map={slateTex}
+            emissiveMap={slateTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.28}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.003}
+            roughness={0.38}
+            metalness={0.14}
+          />
+        </mesh>
+        <mesh position={[-0.22, 0.18, 0.023]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.018, 0.018, 0.012, 16]} />
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} />
         </mesh>
         <group ref={clapperRef} position={[-0.25, 0.19, 0]}>
           <RoundedBox
@@ -969,7 +1199,14 @@ export function UgcVideosModel() {
             smoothness={2}
             position={[0.25, 0.04, 0]}
           >
-            <meshBasicMaterial map={stripeTex} />
+            <meshStandardMaterial
+              map={stripeTex}
+              emissiveMap={stripeTex}
+              emissive="#ffffff"
+              emissiveIntensity={0.25}
+              roughness={0.36}
+              metalness={0.12}
+            />
           </RoundedBox>
         </group>
       </group>
@@ -987,6 +1224,7 @@ export function WebsiteDevModel() {
   const webTex = useMemo(() => createWebsiteScreenTexture(), []);
   const keyboardTex = useMemo(() => createKeyboardTexture(), []);
   const mobileTex = useMemo(() => createSocialFeedTexture(), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   useEffect(() => {
     return () => {
@@ -1006,7 +1244,7 @@ export function WebsiteDevModel() {
 
   return (
     <group>
-      {/* Sculpted Aluminum Unibody Base Deck */}
+      {/* Sculpted Bead-Blasted Aluminum Unibody Base Deck + Thumb Notch + Speaker Grilles */}
       <RoundedBox
         args={[1.48, 0.052, 0.96]}
         radius={0.022}
@@ -1014,57 +1252,115 @@ export function WebsiteDevModel() {
         position={[0, -0.38, 0.18]}
         rotation={[0.06, 0, 0]}
       >
-        <meshPhysicalMaterial color="#171e1a" metalness={0.92} roughness={0.2} clearcoat={0.7} />
+        <meshPhysicalMaterial
+          color="#171e1a"
+          metalness={0.92}
+          roughness={0.24}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+          clearcoat={0.65}
+        />
       </RoundedBox>
-      {/* Detailed Keycap Grid & Glass Trackpad */}
+      {/* Front machined palm-rest thumb-open notch */}
+      <RoundedBox args={[0.24, 0.024, 0.022]} radius={0.008} position={[0, -0.34, 0.655]}>
+        <meshStandardMaterial color="#080b09" roughness={0.6} metalness={0.5} />
+      </RoundedBox>
+      {/* Flanking precision speaker grille strips */}
+      {[-0.68, 0.68].map((sx, idx) => (
+        <mesh key={idx} position={[sx, -0.351, 0.09]} rotation={[-Math.PI / 2 + 0.06, 0, 0]}>
+          <planeGeometry args={[0.055, 0.44]} />
+          <meshStandardMaterial
+            color="#0b0f0d"
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.008}
+            roughness={0.7}
+            metalness={0.4}
+          />
+        </mesh>
+      ))}
+      {/* Detailed Backlit Keycap Grid & Glass Trackpad */}
       <mesh position={[0, -0.351, 0.18]} rotation={[-Math.PI / 2 + 0.06, 0, 0]}>
-        <planeGeometry args={[1.34, 0.82]} />
-        <meshBasicMaterial map={keyboardTex} />
+        <planeGeometry args={[1.26, 0.82]} />
+        <meshStandardMaterial
+          map={keyboardTex}
+          emissiveMap={keyboardTex}
+          emissive="#ffffff"
+          emissiveIntensity={0.28}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+          roughness={0.42}
+          metalness={0.35}
+        />
       </mesh>
 
-      {/* Precision Hinge + Slim Bevelled Display Lid */}
+      {/* Precision Brushed Gold Hinge + Slim Bevelled Display Lid + Webcam Dot */}
       <mesh position={[0, -0.34, -0.26]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.022, 0.022, 1.12, 16]} />
-        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+        <meshPhysicalMaterial
+          color="#ddb653"
+          metalness={0.96}
+          roughness={0.16}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.005}
+        />
       </mesh>
       <group position={[0, 0.14, -0.26]} rotation={[-0.18, 0, 0]}>
         <RoundedBox args={[1.48, 0.94, 0.034]} radius={0.018} smoothness={4}>
           <meshPhysicalMaterial
             color="#131916"
             metalness={0.94}
-            roughness={0.16}
+            roughness={0.2}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.003}
             clearcoat={0.85}
           />
         </RoundedBox>
+        {/* Top bezel HD webcam optical lens dot */}
+        <mesh position={[0, 0.448, 0.019]}>
+          <circleGeometry args={[0.012, 16]} />
+          <meshPhysicalMaterial color="#0b3628" roughness={0.05} metalness={0.6} clearcoat={1} />
+        </mesh>
         <mesh position={[0, 0, 0.02]}>
           <planeGeometry args={[1.38, 0.86]} />
-          <meshBasicMaterial map={webTex} />
-        </mesh>
-        <mesh position={[0, 0, 0.022]}>
-          <planeGeometry args={[1.38, 0.86]} />
           <meshPhysicalMaterial
-            color="#ffffff"
-            transparent
-            opacity={0.05}
-            roughness={0.03}
+            map={webTex}
+            emissiveMap={webTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.84}
+            roughness={0.05}
+            metalness={0.08}
             clearcoat={1}
+            clearcoatRoughness={0.03}
+            envMapIntensity={1.5}
           />
         </mesh>
       </group>
 
-      {/* Companion Responsive Flagship Smartphone with Real UI Texture */}
+      {/* Companion Responsive Flagship Smartphone with Glossy OLED Screen */}
       <group ref={mobileRef} position={[0.82, 0.08, 0.34]} rotation={[0, -0.45, 0]}>
         <RoundedBox args={[0.38, 0.74, 0.044]} radius={0.04} smoothness={4}>
           <meshPhysicalMaterial
             color="#101512"
             metalness={0.92}
-            roughness={0.16}
+            roughness={0.18}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.003}
             clearcoat={0.92}
           />
         </RoundedBox>
         <mesh position={[0, 0, 0.024]}>
           <planeGeometry args={[0.33, 0.67]} />
-          <meshBasicMaterial map={mobileTex} />
+          <meshPhysicalMaterial
+            map={mobileTex}
+            emissiveMap={mobileTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.82}
+            roughness={0.05}
+            metalness={0.08}
+            clearcoat={1}
+            clearcoatRoughness={0.03}
+            envMapIntensity={1.45}
+          />
         </mesh>
       </group>
     </group>
@@ -1082,6 +1378,7 @@ export function BrandEventsModel() {
   const vipRef = useRef<THREE.Group>(null);
   const ledTex = useMemo(() => createStageLedWallTexture(), []);
   const vipTex = useMemo(() => createVipPassTexture(), []);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   useEffect(() => {
     return () => {
@@ -1107,14 +1404,28 @@ export function BrandEventsModel() {
 
   return (
     <group>
-      {/* Tiered Satin-Obsidian Event Stage */}
+      {/* Tiered Satin-Obsidian Event Stage with Bead-Blasted Slate Surface */}
       <mesh position={[0, -0.58, 0]}>
         <cylinderGeometry args={[1.0, 1.08, 0.12, 48]} />
-        <meshPhysicalMaterial color="#101512" metalness={0.86} roughness={0.22} clearcoat={0.7} />
+        <meshPhysicalMaterial
+          color="#101512"
+          metalness={0.86}
+          roughness={0.28}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.005}
+          clearcoat={0.65}
+        />
       </mesh>
       <mesh position={[0, -0.5, 0]}>
         <cylinderGeometry args={[0.78, 0.82, 0.07, 48]} />
-        <meshPhysicalMaterial color="#17201b" metalness={0.9} roughness={0.18} clearcoat={0.85} />
+        <meshPhysicalMaterial
+          color="#17201b"
+          metalness={0.9}
+          roughness={0.22}
+          bumpMap={pbr.anodizedBump}
+          bumpScale={0.004}
+          clearcoat={0.85}
+        />
       </mesh>
       <mesh position={[0, -0.51, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.0, 0.013, 14, 64]} />
@@ -1130,23 +1441,94 @@ export function BrandEventsModel() {
       {/* Panoramic Branded Stage LED Backdrop Screen */}
       <group position={[0, 0.06, -0.44]}>
         <RoundedBox args={[1.64, 0.78, 0.05]} radius={0.03} smoothness={3}>
-          <meshPhysicalMaterial color="#101512" metalness={0.92} roughness={0.18} clearcoat={0.7} />
+          <meshPhysicalMaterial
+            color="#101512"
+            metalness={0.92}
+            roughness={0.22}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.004}
+            clearcoat={0.7}
+          />
         </RoundedBox>
         <mesh position={[0, 0, 0.028]}>
           <planeGeometry args={[1.56, 0.7]} />
-          <meshBasicMaterial map={ledTex} />
+          <meshPhysicalMaterial
+            map={ledTex}
+            emissiveMap={ledTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.88}
+            roughness={0.14}
+            metalness={0.12}
+            clearcoat={0.8}
+          />
         </mesh>
       </group>
 
-      {/* Architectural Gold Overhead Truss Bar + Moving-Head Fixtures */}
-      <RoundedBox args={[1.72, 0.045, 0.045]} radius={0.01} position={[0, 0.54, -0.28]}>
-        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} clearcoat={0.8} />
+      {/* Architectural Gold Overhead Truss Bar + Dual Side Vertical Truss Towers */}
+      <RoundedBox args={[1.76, 0.045, 0.045]} radius={0.01} position={[0, 0.54, -0.28]}>
+        <meshPhysicalMaterial
+          color="#ddb653"
+          metalness={0.96}
+          roughness={0.18}
+          bumpMap={pbr.brushedBump}
+          bumpScale={0.006}
+          roughnessMap={pbr.brushedRoughness}
+          clearcoat={0.8}
+        />
       </RoundedBox>
+      {[-0.86, 0.86].map((tx, idx) => (
+        <group key={idx} position={[tx, 0.01, -0.32]}>
+          <mesh position={[-0.025, 0, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 1.1, 10]} />
+            <meshPhysicalMaterial
+              color="#222a25"
+              metalness={0.94}
+              roughness={0.22}
+              bumpMap={pbr.brushedBump}
+              bumpScale={0.004}
+            />
+          </mesh>
+          <mesh position={[0.025, 0, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 1.1, 10]} />
+            <meshPhysicalMaterial
+              color="#222a25"
+              metalness={0.94}
+              roughness={0.22}
+              bumpMap={pbr.brushedBump}
+              bumpScale={0.004}
+            />
+          </mesh>
+          {[-0.36, -0.12, 0.12, 0.36].map((ry, rIdx) => (
+            <mesh key={rIdx} position={[0, ry, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.008, 0.008, 0.055, 8]} />
+              <meshPhysicalMaterial color="#ddb653" metalness={0.95} roughness={0.18} />
+            </mesh>
+          ))}
+        </group>
+      ))}
       {[-0.56, 0.56].map((x, idx) => (
-        <mesh key={idx} position={[x, 0.49, -0.22]} rotation={[0.3, 0, 0]}>
-          <cylinderGeometry args={[0.045, 0.055, 0.1, 16]} />
-          <meshPhysicalMaterial color="#171f1b" metalness={0.92} roughness={0.2} />
-        </mesh>
+        <group key={idx} position={[x, 0.49, -0.22]} rotation={[0.3, 0, 0]}>
+          <mesh>
+            <cylinderGeometry args={[0.045, 0.055, 0.1, 16]} />
+            <meshPhysicalMaterial
+              color="#171f1b"
+              metalness={0.92}
+              roughness={0.22}
+              bumpMap={pbr.anodizedBump}
+              bumpScale={0.004}
+            />
+          </mesh>
+          {/* Glowing Fresnel stage spotlight lens cap */}
+          <mesh position={[0, -0.052, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.044, 16]} />
+            <meshStandardMaterial
+              color="#fff6d6"
+              emissive={idx === 0 ? '#ddb653' : '#17a967'}
+              emissiveIntensity={1.2}
+              roughness={0.1}
+            />
+          </mesh>
+        </group>
       ))}
 
       {/* Soft Volumetric Stage Spotlights */}
@@ -1173,14 +1555,35 @@ export function BrandEventsModel() {
         />
       </mesh>
 
-      {/* Printed Metallic VIP Access Pass floating foreground-right */}
+      {/* Printed Brushed Metallic-Foil VIP Access Pass + Top Metal Clip Ring */}
       <group ref={vipRef} position={[0.74, -0.05, 0.36]}>
         <RoundedBox args={[0.36, 0.52, 0.024]} radius={0.026} smoothness={3}>
-          <meshPhysicalMaterial color="#ddb653" metalness={0.94} roughness={0.16} clearcoat={0.9} />
+          <meshPhysicalMaterial
+            color="#ddb653"
+            metalness={0.94}
+            roughness={0.18}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.005}
+            clearcoat={0.9}
+          />
         </RoundedBox>
         <mesh position={[0, 0, 0.014]}>
           <planeGeometry args={[0.33, 0.48]} />
-          <meshBasicMaterial map={vipTex} />
+          <meshPhysicalMaterial
+            map={vipTex}
+            emissiveMap={vipTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.28}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.004}
+            roughness={0.22}
+            metalness={0.68}
+            clearcoat={0.9}
+          />
+        </mesh>
+        <mesh position={[0, 0.28, 0]}>
+          <torusGeometry args={[0.032, 0.007, 10, 24]} />
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
         </mesh>
       </group>
     </group>
@@ -1194,6 +1597,7 @@ export function BrandEventsModel() {
  * ============================================================================ */
 export function GraphicDesignModel() {
   const penRef = useRef<THREE.Group>(null);
+  const pbr = useMemo(() => getPbrTextures(), []);
 
   const swatchSpecs = useMemo(
     () => [
@@ -1238,7 +1642,7 @@ export function GraphicDesignModel() {
 
   return (
     <group>
-      {/* Fanned Pantone-Printed Brand Swatch Deck */}
+      {/* Fanned Uncoated-Cardstock Pantone-Printed Brand Swatch Deck */}
       <group position={[-0.14, -0.26, -0.18]}>
         {swatchSpecs.map((sw, idx) => (
           <group key={sw.name} rotation={[0, 0, sw.rot]} position={[0, 0, sw.z]}>
@@ -1251,54 +1655,105 @@ export function GraphicDesignModel() {
               <meshPhysicalMaterial
                 color="#141815"
                 metalness={0.35}
-                roughness={0.28}
-                clearcoat={0.65}
+                roughness={0.36}
+                bumpMap={pbr.paperBump}
+                bumpScale={0.005}
+                clearcoat={0.4}
               />
             </RoundedBox>
             <mesh position={[0, 0.36, 0.013]}>
               <planeGeometry args={[0.33, 0.84]} />
-              <meshBasicMaterial map={swatchTextures[idx]} />
+              <meshStandardMaterial
+                map={swatchTextures[idx]}
+                emissiveMap={swatchTextures[idx]}
+                emissive="#ffffff"
+                emissiveIntensity={0.22}
+                bumpMap={pbr.paperBump}
+                bumpScale={0.005}
+                roughness={0.76}
+                metalness={0.04}
+              />
             </mesh>
           </group>
         ))}
+        {/* Brushed Gold Brass Binding Screw with Slotted Head */}
         <mesh position={[0, -0.02, 0.11]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.048, 0.048, 0.04, 20]} />
           <meshPhysicalMaterial
             color="#ddb653"
             metalness={0.96}
-            roughness={0.12}
+            roughness={0.14}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.005}
             clearcoat={0.85}
           />
         </mesh>
+        <mesh position={[0, -0.02, 0.132]}>
+          <boxGeometry args={[0.062, 0.009, 0.004]} />
+          <meshStandardMaterial color="#0b0d0c" roughness={0.6} metalness={0.6} />
+        </mesh>
       </group>
 
-      {/* Precision Machined Gold & Obsidian Designer Fountain/Stylus Pen */}
+      {/* Precision Machined Gold & Lacquer Obsidian Fountain/Vector Pen with Split Nib */}
       <group ref={penRef} position={[0.48, 0.24, 0.26]} rotation={[0.14, -0.25, -0.58]}>
         <mesh position={[0, -0.26, 0]} rotation={[Math.PI, 0, 0]}>
           <coneGeometry args={[0.14, 0.42, 4]} />
           <meshPhysicalMaterial
             color="#ddb653"
-            metalness={0.96}
+            metalness={0.97}
             roughness={0.12}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.005}
+            roughnessMap={pbr.brushedRoughness}
             clearcoat={0.92}
           />
         </mesh>
+        {/* Engraved fountain nib breather hole & center slit */}
+        <mesh position={[0, -0.24, 0.068]}>
+          <sphereGeometry args={[0.018, 12, 12]} />
+          <meshStandardMaterial color="#0a0d0b" roughness={0.5} metalness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.35, 0.036]} rotation={[0.31, 0, 0]}>
+          <boxGeometry args={[0.008, 0.22, 0.008]} />
+          <meshStandardMaterial color="#0a0d0b" roughness={0.5} metalness={0.7} />
+        </mesh>
         <mesh position={[0, 0.24, 0]}>
           <cylinderGeometry args={[0.095, 0.115, 0.64, 24]} />
-          <meshPhysicalMaterial color="#0f1411" metalness={0.9} roughness={0.14} clearcoat={0.95} />
+          <meshPhysicalMaterial
+            color="#0f1411"
+            metalness={0.9}
+            roughness={0.14}
+            bumpMap={pbr.anodizedBump}
+            bumpScale={0.002}
+            clearcoat={0.98}
+            clearcoatRoughness={0.04}
+          />
         </mesh>
+        {/* Knurled brushed gold grip collar bands */}
         <mesh position={[0, -0.04, 0]}>
           <cylinderGeometry args={[0.132, 0.132, 0.055, 24]} />
           <meshPhysicalMaterial
             color="#ddb653"
             metalness={0.96}
-            roughness={0.14}
+            roughness={0.16}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.007}
             clearcoat={0.85}
           />
         </mesh>
+        <mesh position={[0, 0.02, 0]}>
+          <cylinderGeometry args={[0.118, 0.118, 0.022, 24]} />
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} />
+        </mesh>
         {/* Pocket Clip */}
         <RoundedBox args={[0.025, 0.38, 0.024]} radius={0.008} position={[0.115, 0.26, 0]}>
-          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+          <meshPhysicalMaterial
+            color="#ddb653"
+            metalness={0.96}
+            roughness={0.14}
+            bumpMap={pbr.brushedBump}
+            bumpScale={0.005}
+          />
         </RoundedBox>
       </group>
 
