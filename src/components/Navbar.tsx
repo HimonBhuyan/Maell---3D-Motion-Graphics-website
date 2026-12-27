@@ -2,10 +2,13 @@ import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { SCENE_CHAPTERS } from '../animations/scrollAnimations';
 import { smoothScrollTo } from '../hooks/useLenis';
 import type { SoundscapeController } from '../hooks/useSoundscape';
+import type { ThemeController } from '../hooks/useTheme';
+import { ThemeSelector } from './ThemeSelector';
 
 interface NavbarProps {
   activeScene: number;
   soundscape: SoundscapeController;
+  themeController: ThemeController;
   onOpenBrief: () => void;
 }
 
@@ -22,11 +25,11 @@ const NAV_ITEMS = [
  * Sticky editorial navigation bar with live gold scroll-progress hairline,
  * active chapter dot indicator, optional soundscape toggle, and Start a Brief CTA.
  */
-export function Navbar({ activeScene, soundscape, onOpenBrief }: NavbarProps) {
+export function Navbar({ activeScene, soundscape, themeController, onOpenBrief }: NavbarProps) {
   const current = SCENE_CHAPTERS[activeScene] ?? SCENE_CHAPTERS[0];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#080a08]/72 backdrop-blur-xl">
+    <header className="maello-navbar fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#080a08]/72 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <button
           type="button"
@@ -79,7 +82,12 @@ export function Navbar({ activeScene, soundscape, onOpenBrief }: NavbarProps) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <ThemeSelector
+            controller={themeController}
+            onSelect={() => soundscape.playInteraction()}
+          />
+
           <button
             type="button"
             onClick={soundscape.toggle}

@@ -23,6 +23,7 @@ import {
   useScrollProgress,
 } from '../hooks/useScrollProgress';
 import { useSoundscape } from '../hooks/useSoundscape';
+import { useTheme } from '../hooks/useTheme';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,6 +44,7 @@ function updateCardSheen(e: MouseEvent<HTMLElement>): void {
 export function HomePage() {
   useLenis();
   const soundscape = useSoundscape();
+  const themeController = useTheme();
   const storyRef = useRef<HTMLDivElement>(null);
 
   const [canvasReady, setCanvasReady] = useState(false);
@@ -142,7 +144,7 @@ export function HomePage() {
   const focusedService = focusedServiceIdx >= 0 ? SERVICES[focusedServiceIdx] : null;
 
   return (
-    <div id="top" className="relative overflow-x-clip bg-[#080a08] text-[#f5f5f0]">
+    <div id="top" className="maello-page-root relative overflow-x-clip bg-[#080a08] text-[#f5f5f0]">
       <OpeningCurtain ready={canvasReady} />
       <MagneticCursor />
 
@@ -157,6 +159,7 @@ export function HomePage() {
       <Navbar
         activeScene={activeScene}
         soundscape={soundscape}
+        themeController={themeController}
         onOpenBrief={() => handleOpenBrief()}
       />
 
@@ -206,7 +209,7 @@ export function HomePage() {
       {/* Minimal Bottom-Left Cinema Telemetry HUD (Desktop) */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-5 left-6 z-30 hidden items-center gap-3 rounded-full border border-white/[0.08] bg-[#080a08]/70 px-4 py-2 text-[10px] font-semibold tracking-[0.22em] text-[#b4bdb4] uppercase backdrop-blur-xl lg:flex"
+        className="maello-hud-pill pointer-events-none fixed bottom-5 left-6 z-30 hidden items-center gap-3 rounded-full border border-white/[0.08] bg-[#080a08]/70 px-4 py-2 text-[10px] font-semibold tracking-[0.22em] text-[#b4bdb4] uppercase backdrop-blur-xl lg:flex"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#17a967] shadow-[0_0_10px_rgba(23,169,103,0.9)]" />
         <span className="text-[#ddb653]">
@@ -270,7 +273,7 @@ export function HomePage() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_34%,rgba(8,10,8,0.82)_0%,rgba(8,10,8,0.32)_44%,transparent_72%)]"
+            className="maello-hero-scrim pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_34%,rgba(8,10,8,0.82)_0%,rgba(8,10,8,0.32)_44%,transparent_72%)]"
           />
 
           <div className="pointer-events-auto relative mx-auto w-full max-w-7xl">

@@ -5,6 +5,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { GalleryMediaItem } from '../data/galleryData';
 import { scrollStore } from '../hooks/useScrollProgress';
+import { THEME_PRESETS } from '../hooks/useTheme';
 import { AtmosphereController } from './AtmosphereController';
 import { CameraRig } from './CameraRig';
 import { FinaleOrbitalEmblem, OrbitalEmblem } from './OrbitalEmblem';
@@ -83,19 +84,44 @@ class WebGLErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
 /**
  * Dynamic lights following the camera along the Z-corridor and shifting intensity
- * with GSAP scroll cues, plus a subtle cursor-tracking 3D specular rim light that
- * glides across brushed titanium, OLED displays, and gold bevels in real time.
+ * with GSAP scroll cues & live selected theme, plus a cursor-tracking 3D specular
+ * rim light that glides across brushed titanium, OLED displays, and gold bevels.
  */
 function DynamicLighting() {
+  const ambientRef = useRef<THREE.AmbientLight>(null);
+  const keyDirRef = useRef<THREE.DirectionalLight>(null);
+  const rimDirRef = useRef<THREE.DirectionalLight>(null);
   const goldLightRef = useRef<THREE.PointLight>(null);
   const emeraldLightRef = useRef<THREE.PointLight>(null);
   const cursorLightRef = useRef<THREE.PointLight>(null);
+  const tempColor = useRef(new THREE.Color());
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const { cinema, pointer, reducedMotion } = scrollStore;
+    const { cinema, pointer, reducedMotion, theme } = scrollStore;
     const { goldLight, emeraldLight } = cinema;
+    const presetLight = (THEME_PRESETS[theme] ?? THEME_PRESETS.obsidian).lighting;
+    const colorAlpha = 1 - Math.exp(-4.5 * dt);
     const cam = state.camera;
+
+    if (ambientRef.current) {
+      ambientRef.current.intensity = THREE.MathUtils.damp(
+        ambientRef.current.intensity,
+        presetLight.ambient,
+        4.5,
+        dt
+      );
+    }
+
+    if (keyDirRef.current) {
+      tempColor.current.set(presetLight.keyColor);
+      keyDirRef.current.color.lerp(tempColor.current, colorAlpha);
+    }
+
+    if (rimDirRef.current) {
+      tempColor.current.set(presetLight.rimColor);
+      rimDirRef.current.color.lerp(tempColor.current, colorAlpha);
+    }
 
     if (goldLightRef.current) {
       goldLightRef.current.position.set(
@@ -109,6 +135,8 @@ function DynamicLighting() {
         4,
         dt
       );
+      tempColor.current.set(presetLight.primaryPoint);
+      goldLightRef.current.color.lerp(tempColor.current, colorAlpha);
     }
 
     if (emeraldLightRef.current) {
@@ -123,6 +151,8 @@ function DynamicLighting() {
         4,
         dt
       );
+      tempColor.current.set(presetLight.secondaryPoint);
+      emeraldLightRef.current.color.lerp(tempColor.current, colorAlpha);
     }
 
     if (cursorLightRef.current) {
@@ -152,9 +182,9 @@ function DynamicLighting() {
 
   return (
     <>
-      <ambientLight intensity={0.24} />
-      <directionalLight position={[6, 8, 6]} intensity={1.25} color="#fff4d6" />
-      <directionalLight position={[-6, 4.5, -5]} intensity={0.68} color="#cce8da" />
+      <ambientLight ref={ambientRef} intensity={0.24} />
+      <directionalLight ref={keyDirRef} position={[6, 8, 6]} intensity={1.25} color="#fff4d6" />
+      <directionalLight ref={rimDirRef} position={[-6, 4.5, -5]} intensity={0.68} color="#cce8da" />
       <pointLight ref={goldLightRef} color="#ddb653" distance={30} decay={2} intensity={24} />
       <pointLight ref={emeraldLightRef} color="#17a967" distance={30} decay={2} intensity={16} />
       <pointLight ref={cursorLightRef} color="#fff2cf" distance={14} decay={2} intensity={10} />

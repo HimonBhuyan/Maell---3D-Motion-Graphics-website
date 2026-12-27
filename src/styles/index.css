@@ -246,3 +246,273 @@ body {
     animation: none;
   }
 }
+
+/* ============================================================================
+ * MULTI-THEME ATMOSPHERE OVERRIDES (Obsidian default, Royal Midnight,
+ * Noir Crimson, and Ivory Atelier luxury daylight mode)
+ * ============================================================================ */
+
+[data-theme='midnight'] {
+  --maello-bg: #070b14;
+  --maello-card: #0c1424;
+  --maello-forest: #0f294a;
+  --maello-emerald: #38bdf8;
+  --maello-gold: #e6c267;
+}
+
+[data-theme='midnight'] .maello-page-root,
+[data-theme='midnight'] body {
+  background-color: #070b14;
+}
+
+[data-theme='midnight'] .maello-navbar {
+  background-color: rgba(7, 11, 20, 0.78);
+  border-color: rgba(56, 189, 248, 0.14);
+}
+
+[data-theme='midnight'] .maello-glass-panel {
+  background: linear-gradient(145deg, rgba(12, 22, 42, 0.82) 0%, rgba(7, 11, 20, 0.9) 100%);
+  border-color: rgba(56, 189, 248, 0.16);
+}
+
+[data-theme='midnight'] .maello-glass-emerald {
+  background: linear-gradient(145deg, rgba(13, 36, 68, 0.86) 0%, rgba(7, 15, 30, 0.92) 100%);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+[data-theme='midnight'] .maello-hero-scrim {
+  background: radial-gradient(
+    ellipse at 18% 34%,
+    rgba(7, 11, 20, 0.84) 0%,
+    rgba(7, 11, 20, 0.34) 44%,
+    transparent 72%
+  );
+}
+
+[data-theme='midnight'] .maello-theme-popover,
+[data-theme='midnight'] .maello-hud-pill {
+  background-color: rgba(9, 15, 28, 0.9);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+[data-theme='crimson'] {
+  --maello-bg: #0d0709;
+  --maello-card: #1a0c11;
+  --maello-forest: #3d1220;
+  --maello-emerald: #d9465f;
+  --maello-gold: #e4b48c;
+}
+
+[data-theme='crimson'] .maello-page-root,
+[data-theme='crimson'] body {
+  background-color: #0d0709;
+}
+
+[data-theme='crimson'] .maello-navbar {
+  background-color: rgba(13, 7, 9, 0.78);
+  border-color: rgba(228, 180, 140, 0.16);
+}
+
+[data-theme='crimson'] .maello-glass-panel {
+  background: linear-gradient(145deg, rgba(30, 12, 18, 0.82) 0%, rgba(13, 7, 9, 0.9) 100%);
+  border-color: rgba(228, 180, 140, 0.18);
+}
+
+[data-theme='crimson'] .maello-glass-emerald {
+  background: linear-gradient(145deg, rgba(58, 16, 28, 0.86) 0%, rgba(18, 8, 12, 0.92) 100%);
+  border-color: rgba(217, 70, 95, 0.34);
+}
+
+[data-theme='crimson'] .maello-gold-foil {
+  background: linear-gradient(135deg, #f3cfb2 0%, #e4b48c 50%, #c68d65 100%);
+}
+
+[data-theme='crimson'] .maello-hero-scrim {
+  background: radial-gradient(
+    ellipse at 18% 34%,
+    rgba(13, 7, 9, 0.84) 0%,
+    rgba(13, 7, 9, 0.34) 44%,
+    transparent 72%
+  );
+}
+
+[data-theme='crimson'] .maello-theme-popover,
+[data-theme='crimson'] .maello-hud-pill {
+  background-color: rgba(22, 9, 13, 0.92);
+  border-color: rgba(228, 180, 140, 0.28);
+}
+
+/* IVORY ATELIER — High-Contrast Luxury Daylight Museum Editorial Mode */
+[data-theme='ivory'] {
+  color-scheme: light;
+  --maello-bg: #f4f1ea;
+  --maello-card: #fbf9f4;
+  --maello-forest: #113b29;
+  --maello-emerald: #116b43;
+  --maello-gold: #a87b1f;
+  --maello-ivory: #111613;
+  --maello-muted: #4b554e;
+}
+
+[data-theme='ivory'] body,
+[data-theme='ivory'] .maello-page-root {
+  background-color: #f4f1ea;
+  color: #111613;
+}
+
+[data-theme='ivory'] .maello-navbar {
+  background-color: rgba(244, 241, 234, 0.84);
+  border-color: rgba(17, 22, 19, 0.1);
+}
+
+[data-theme='ivory'] .maello-navbar .text-\[\#f5f5f0\],
+[data-theme='ivory'] .maello-page-root h1,
+[data-theme='ivory'] .maello-page-root h2,
+[data-theme='ivory'] .maello-page-root h3 {
+  color: #111613;
+}
+
+[data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\],
+[data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\]\/90,
+[data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\]\/85,
+[data-theme='ivory'] .maello-page-root .text-white {
+  color: #141b17;
+}
+
+[data-theme='ivory'] .maello-page-root .text-\[\#d2d8d2\],
+[data-theme='ivory'] .maello-page-root .text-\[\#cfd6cf\],
+[data-theme='ivory'] .maello-page-root .text-\[\#d7e2db\],
+[data-theme='ivory'] .maello-page-root .text-\[\#e2e7e2\],
+[data-theme='ivory'] .maello-page-root .text-\[\#e3e9e3\] {
+  color: #2f3a34;
+}
+
+[data-theme='ivory'] .maello-page-root .text-\[\#b8c0b8\],
+[data-theme='ivory'] .maello-page-root .text-\[\#b8bfb8\],
+[data-theme='ivory'] .maello-page-root .text-\[\#a8b2a8\],
+[data-theme='ivory'] .maello-page-root .text-\[\#a3aca3\],
+[data-theme='ivory'] .maello-page-root .text-\[\#9ca39c\],
+[data-theme='ivory'] .maello-navbar .text-\[\#9ca39c\] {
+  color: #515d56;
+}
+
+[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\],
+[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\]\/90,
+[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\]\/75,
+[data-theme='ivory'] .maello-page-root .text-\[\#f6de8d\],
+[data-theme='ivory'] .maello-navbar .text-\[\#ddb653\] {
+  color: #9e7015;
+}
+
+[data-theme='ivory'] .maello-glass-panel {
+  background: linear-gradient(145deg, rgba(255, 253, 248, 0.86) 0%, rgba(244, 240, 232, 0.92) 100%);
+  border: 1px solid rgba(17, 22, 19, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 64px rgba(17, 22, 19, 0.1);
+}
+
+[data-theme='ivory'] .maello-glass-emerald {
+  background: linear-gradient(145deg, rgba(235, 246, 240, 0.9) 0%, rgba(247, 244, 236, 0.94) 100%);
+  border: 1px solid rgba(17, 107, 67, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 64px rgba(17, 59, 41, 0.12);
+}
+
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#080b09\]\/70,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#080b09\]\/80,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#0d110e\]\/80,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#0c100d\],
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#0b0e0c\]\/60,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#111512\]\/80,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#121714\],
+[data-theme='ivory'] .maello-glass-emerald .bg-\[\#080b09\]\/70,
+[data-theme='ivory'] .maello-glass-emerald .bg-\[\#080b09\]\/80 {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(17, 22, 19, 0.12);
+}
+
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#113b29\]\/45,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#17a967\]\/14 {
+  background-color: rgba(17, 107, 67, 0.09);
+  border-color: rgba(17, 107, 67, 0.25);
+}
+
+[data-theme='ivory'] .maello-page-root .border-white\/10,
+[data-theme='ivory'] .maello-page-root .border-white\/15,
+[data-theme='ivory'] .maello-page-root .divide-white\/10 > :not(:last-child) {
+  border-color: rgba(17, 22, 19, 0.12);
+}
+
+[data-theme='ivory'] .maello-hero-scrim {
+  background: radial-gradient(
+    ellipse at 18% 34%,
+    rgba(244, 241, 234, 0.88) 0%,
+    rgba(244, 241, 234, 0.42) 44%,
+    transparent 72%
+  );
+}
+
+[data-theme='ivory'] .maello-page-root h1 {
+  filter: none;
+}
+
+[data-theme='ivory'] .maello-theme-trigger {
+  background-color: rgba(17, 22, 19, 0.05);
+  border-color: rgba(17, 22, 19, 0.16);
+  color: #141b17;
+}
+
+[data-theme='ivory'] .maello-theme-popover {
+  background-color: rgba(251, 249, 244, 0.96);
+  border-color: rgba(168, 123, 31, 0.28);
+  box-shadow: 0 24px 64px rgba(17, 22, 19, 0.18);
+}
+
+[data-theme='ivory'] .maello-theme-popover button {
+  color: #141b17;
+}
+
+[data-theme='ivory'] .maello-theme-popover button:hover {
+  background-color: rgba(17, 22, 19, 0.06);
+}
+
+[data-theme='ivory'] .maello-hud-pill {
+  background-color: rgba(251, 249, 244, 0.86);
+  border-color: rgba(17, 22, 19, 0.14);
+  color: #46524b;
+}
+
+[data-theme='ivory'] .maello-hud-pill .text-\[\#f5f5f0\] {
+  color: #111613;
+}
+
+[data-theme='ivory'] .maello-gold-foil .text-\[\#ddb653\] {
+  color: #edd382;
+}
+
+/* Keep dark-surface dialogs (BriefDrawer, ServiceDetailDrawer, MediaPreviewModal) legible in Ivory */
+[data-theme='ivory'] [role='dialog'] .text-\[\#f5f5f0\],
+[data-theme='ivory'] [role='dialog'] h3 {
+  color: #f5f5f0;
+}
+
+[data-theme='ivory'] [role='dialog'] .text-\[\#ddb653\] {
+  color: #ddb653;
+}
+
+[data-theme='ivory'] [role='dialog'] .text-\[\#c6ccc6\],
+[data-theme='ivory'] [role='dialog'] .text-\[\#b8bfb8\],
+[data-theme='ivory'] [role='dialog'] .text-\[\#9ca39c\] {
+  color: #b8bfb8;
+}
+
+[data-theme='ivory'] #scene-01 .bg-\[\#080a08\]\/65 {
+  background-color: rgba(255, 253, 248, 0.78);
+  border-color: rgba(168, 123, 31, 0.55);
+}
+
+[data-theme='ivory'] aside .bg-white\/25 {
+  background-color: rgba(17, 22, 19, 0.28);
+}

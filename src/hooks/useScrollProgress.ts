@@ -5,6 +5,7 @@ import {
   createMasterScrollTimeline,
 } from '../animations/scrollAnimations';
 import type { CinemaState } from '../animations/scrollAnimations';
+import type { ThemeId } from './useTheme';
 
 export interface InteractiveScrollStore {
   cinema: CinemaState;
@@ -19,6 +20,8 @@ export interface InteractiveScrollStore {
   activeBuildTab: 0 | 1 | 2;
   /** Optional hovered Scene 07 step (-1 when relying on scroll). */
   hoveredProcessStep: number;
+  /** Active website & 3D stage theme id. */
+  theme: ThemeId;
   reducedMotion: boolean;
 }
 
@@ -40,8 +43,16 @@ export const scrollStore: InteractiveScrollStore = {
   focusedService: -1,
   activeBuildTab: 0,
   hoveredProcessStep: -1,
+  theme: 'obsidian',
   reducedMotion: getInitialReducedMotion(),
 };
+
+/**
+ * Syncs the active website theme into the imperative store for real-time 3D WebGL transitions.
+ */
+export function setThemeStore(theme: ThemeId): void {
+  scrollStore.theme = theme;
+}
 
 /**
  * Sets the currently hovered service index (-1 when none) for 3D sculpture reactivity.
