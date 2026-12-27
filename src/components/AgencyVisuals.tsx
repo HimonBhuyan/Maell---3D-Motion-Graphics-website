@@ -1,167 +1,172 @@
 import {
   ArrowUpRight,
-  BarChart3,
-  Camera,
   CheckCircle2,
   Film,
-  Globe,
   Heart,
   Layers,
   MessageCircle,
-  Palette,
   Play,
   Share2,
   Sparkles,
-  Ticket,
   TrendingUp,
 } from 'lucide-react';
 
+const SERVICE_MEDIA: ReadonlyArray<{ src: string; alt: string; badge: string }> = [
+  {
+    src: '/images/service-performance.jpg',
+    alt: 'Luxury marketing strategist workspace with dark laptop displaying glowing emerald and gold growth curves',
+    badge: 'Meta · Google · YouTube',
+  },
+  {
+    src: '/images/service-social.jpg',
+    alt: 'Creative director filming vertical social media Reels with a smartphone and glowing studio ring light',
+    badge: 'Feed · Reels · Community',
+  },
+  {
+    src: '/images/service-ugc.jpg',
+    alt: 'Close-up commercial UGC shoot with cinema lens, warm reflector, and amber serum bottle on dark slate',
+    badge: '9:16 Creator Video',
+  },
+  {
+    src: '/images/service-web.jpg',
+    alt: 'Dark anodized laptop and flagship smartphone showcasing minimalist emerald and gold web layouts on stone',
+    badge: 'Fast · Mobile-First',
+  },
+  {
+    src: '/images/service-events.jpg',
+    alt: 'Luxury evening brand launch installation with brushed champagne-gold arches and emerald botanicals',
+    badge: 'Launches · Pop-Ups',
+  },
+  {
+    src: '/images/service-design.jpg',
+    alt: 'Overhead brand identity flatlay with obsidian, emerald, gold, and ivory swatches and brass fountain pen',
+    badge: 'Identity · Packaging',
+  },
+];
+
 /**
- * Hero right-column pure-2D Social Media & Performance Agency Studio Bento Board.
- * Clean, modern flat/glass agency UI showcase — zero 3D, zero invented numbers.
+ * Editorial Social Media Agency Visual Lookbook for the Hero right column.
+ * Combines bespoke photography with refined translucent agency UI overlays.
  */
 export function HeroAgencyBoard() {
   return (
     <div className="grid gap-4 sm:grid-cols-12">
-      {/* Main Instagram / Social Feed Mockup Card */}
-      <div className="maello-glass-panel flex flex-col justify-between rounded-3xl p-5 sm:col-span-7">
-        <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ddb653]/60 bg-[#113b29] text-xs font-bold text-[#ddb653]">
-              M
-            </span>
-            <div>
-              <p className="text-xs font-bold text-[#f5f5f0]">maello_growth</p>
-              <p className="text-[10px] text-[#9ca39c]">Social Media & Content</p>
-            </div>
-          </div>
-          <span className="rounded-full border border-[#17a967]/45 bg-[#17a967]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#4ee69f]">
-            Monthly Content
-          </span>
-        </div>
+      {/* Primary Editorial Portrait Studio Card */}
+      <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_28px_70px_rgba(0,0,0,0.5)] sm:col-span-7">
+        <div className="relative aspect-[4/5] w-full overflow-hidden">
+          <img
+            src="/images/hero-agency-studio.jpg"
+            alt="Maello social media production studio filming luxury brand content on a brass gimbal"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/45"
+          />
 
-        {/* Story Highlight Circles */}
-        <div className="my-4 flex items-center justify-between gap-2">
-          {['Reels', 'UGC', 'Ads', 'Events', 'Brand'].map((label, idx) => (
-            <div key={label} className="flex flex-col items-center gap-1">
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-full border-2 p-0.5 ${
-                  idx % 2 === 0 ? 'border-[#ddb653]' : 'border-[#17a967]'
-                }`}
-              >
-                <span className="flex h-full w-full items-center justify-center rounded-full bg-[#113b29]/80 text-[10px] font-bold text-[#f5f5f0]">
-                  0{idx + 1}
+          {/* Top Instagram Handle Bar */}
+          <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#080a08]/72 px-3 py-1.5 backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
+              <span className="text-[11px] font-bold text-[#f5f5f0]">@maello_growth</span>
+            </div>
+            <span className="rounded-full border border-[#17a967]/50 bg-[#08150f]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#5ce8a2] uppercase backdrop-blur-md">
+              In Production
+            </span>
+          </div>
+
+          {/* Bottom Editorial Caption & Engagement Strip */}
+          <div className="maello-photo-overlay absolute inset-x-5 bottom-5">
+            <p className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
+              Creative Studio · Social & Reels
+            </p>
+            <p className="font-serif-display mt-1.5 text-2xl leading-tight font-bold text-[#f5f5f0]">
+              Content crafted to <span className="text-[#ddb653] italic">stop the scroll.</span>
+            </p>
+            <div className="mt-3.5 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-[#d4dcd5]">
+              <div className="flex items-center gap-3.5">
+                <span className="flex items-center gap-1 text-[#4ee69f]">
+                  <Heart className="h-3.5 w-3.5 fill-current" />
+                  Engage
                 </span>
-              </span>
-              <span className="text-[9px] font-medium text-[#9ca39c]">{label}</span>
+                <span className="flex items-center gap-1 text-[#ddb653]">
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Community
+                </span>
+                <span className="flex items-center gap-1">
+                  <Share2 className="h-3.5 w-3.5" />
+                  Reach
+                </span>
+              </div>
+              <span className="font-mono text-[10px] text-[#ddb653]">9:16 · 4:5</span>
             </div>
-          ))}
-        </div>
-
-        {/* Featured Editorial Social Post Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#ddb653]/30 bg-gradient-to-br from-[#123d2a] via-[#0c1a13] to-[#090c0a] p-5">
-          <div className="flex items-center justify-between">
-            <span className="rounded-full bg-[#ddb653] px-2.5 py-0.5 text-[9px] font-bold tracking-[0.16em] text-[#080a08] uppercase">
-              Campaign Creative
-            </span>
-            <Play className="h-4 w-4 text-[#ddb653]" />
           </div>
-          <p className="font-serif-display mt-6 text-2xl leading-tight font-bold text-[#f5f5f0]">
-            Scroll-stopping content. <span className="text-[#ddb653] italic">Measurable ROI.</span>
-          </p>
-          <p className="mt-2 text-xs text-[#b8c4bc]">
-            Reels, carousels, creator shoots & paid social engineered as one system.
-          </p>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between text-xs text-[#9ca39c]">
-          <div className="flex items-center gap-3.5">
-            <span className="flex items-center gap-1 text-[#17a967]">
-              <Heart className="h-3.5 w-3.5 fill-current" />
-              Engage
-            </span>
-            <span className="flex items-center gap-1 text-[#ddb653]">
-              <MessageCircle className="h-3.5 w-3.5" />
-              Community
-            </span>
-            <span className="flex items-center gap-1">
-              <Share2 className="h-3.5 w-3.5" />
-              Reach
-            </span>
-          </div>
-          <span className="font-mono text-[10px] text-[#ddb653]">9:16 · 4:5 · 1:1</span>
         </div>
       </div>
 
-      {/* Right Stack: Paid Ads Studio + UGC Production Card */}
+      {/* Right Column Stack: Vertical Lifestyle Reel + Performance Desk Card */}
       <div className="flex flex-col gap-4 sm:col-span-5">
-        {/* Paid Acquisition Card */}
-        <div className="maello-glass-emerald flex flex-1 flex-col justify-between rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
-              Performance Ads
-            </span>
-            <TrendingUp className="h-4 w-4 text-[#17a967]" />
-          </div>
-
-          <div className="my-4 flex items-end gap-2">
-            {[34, 48, 62, 76, 94].map((h, i) => (
-              <div
-                key={i}
-                className={`flex-1 rounded-t-md ${
-                  i === 4
-                    ? 'bg-gradient-to-t from-[#c2942f] to-[#f2d682]'
-                    : 'bg-gradient-to-t from-[#0e4e32] to-[#17a967]'
-                }`}
-                style={{ height: `${h * 0.72}px` }}
-              />
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {['Meta', 'Google', 'YouTube', 'ROAS', 'CPA', 'CTR'].map((tag, idx) => (
-              <span
-                key={tag}
-                className={`rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase ${
-                  idx < 3
-                    ? 'border-[#17a967]/45 bg-[#17a967]/15 text-[#61eba6]'
-                    : 'border-[#ddb653]/40 bg-[#ddb653]/12 text-[#ddb653]'
-                }`}
-              >
-                {tag}
+        {/* Aesthetic Vertical Reel Card */}
+        <div className="maello-photo-card group relative flex-1 overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
+          <div className="relative h-full min-h-[210px] w-full overflow-hidden">
+            <img
+              src="/images/reel-lifestyle.jpg"
+              alt="Aesthetic luxury iced matcha and brushed-gold earrings styled for social brand feeds"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/92 via-[#070a08]/20 to-transparent"
+            />
+            <div className="maello-photo-overlay absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#ddb653]/55 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md">
+              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+            </div>
+            <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                UGC & Aesthetic Reels
               </span>
-            ))}
+              <p className="font-serif-display mt-1 text-base font-bold text-[#f5f5f0]">
+                Feed-Native Art Direction
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* UGC Creator Production Card */}
-        <div className="maello-glass-panel flex flex-col justify-between rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#f5f5f0] uppercase">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-              UGC Studio · 9:16
-            </span>
-            <Camera className="h-4 w-4 text-[#ddb653]" />
-          </div>
-
-          <p className="mt-3 text-xs leading-relaxed text-[#cfd6cf]">
-            Authentic product demos, creator hooks & ad-ready edits sized for Meta and Reels.
-          </p>
-
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-            <div className="flex items-end gap-1">
-              {[8, 16, 11, 20, 13, 18, 9, 15, 10, 17].map((h, i) => (
-                <span
-                  key={i}
-                  className="w-1 rounded-full"
-                  style={{
-                    height: `${h}px`,
-                    backgroundColor: i % 2 === 0 ? '#17a967' : '#ddb653',
-                  }}
-                />
-              ))}
+        {/* Performance Strategy Desk Card */}
+        <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-[#17a967]/30 bg-[#08150f] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
+          <div className="relative h-44 w-full overflow-hidden">
+            <img
+              src="/images/service-performance.jpg"
+              alt="Performance marketing desk with glowing emerald and gold growth lines"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07120c]/96 via-[#07120c]/45 to-transparent"
+            />
+            <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
+                  Performance Ads
+                </span>
+                <TrendingUp className="h-3.5 w-3.5 text-[#4ee69f]" />
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {['Meta', 'Google', 'YouTube', 'ROAS', 'CPA', 'CTR'].map((tag, idx) => (
+                  <span
+                    key={tag}
+                    className={`rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur-sm ${
+                      idx < 3
+                        ? 'border-[#17a967]/50 bg-[#0b2419]/80 text-[#61eba6]'
+                        : 'border-[#ddb653]/45 bg-[#1a150a]/80 text-[#f3d47d]'
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
-            <span className="text-[10px] font-semibold text-[#ddb653]">Hook Variations</span>
           </div>
         </div>
       </div>
@@ -170,227 +175,36 @@ export function HeroAgencyBoard() {
 }
 
 /**
- * Clean 2D editorial visual preview banner for each of Maello's 6 services.
- * Used across the Services grid, Build & Create showcase, and ServiceDetailDrawer.
+ * Full-bleed editorial photograph banner for each of Maello's 6 services.
  */
 export function ServicePreview2D({ index, tall = false }: { index: number; tall?: boolean }) {
-  const heightClass = tall ? 'h-52 sm:h-56 p-5' : 'h-36 p-4';
-
-  if (index === 0) {
-    // 01 · Performance Marketing
-    return (
-      <div
-        className={`relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#17a967]/30 bg-gradient-to-br from-[#0e261b] via-[#0a130e] to-[#080a08] ${heightClass}`}
-      >
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#ddb653] uppercase">
-            <BarChart3 className="h-3.5 w-3.5" />
-            Paid Media
-          </span>
-          <div className="flex gap-1">
-            {['Meta', 'Google', 'YT'].map((ch) => (
-              <span
-                key={ch}
-                className="rounded-full bg-[#17a967]/20 px-2 py-0.5 text-[9px] font-semibold text-[#5de9a4]"
-              >
-                {ch}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="flex items-end gap-2 pt-3">
-          {[32, 46, 60, 74, 96].map((h, i) => (
-            <div
-              key={i}
-              className={`flex-1 rounded-t-md ${
-                i === 4
-                  ? 'bg-gradient-to-t from-[#c2942f] to-[#f4d986]'
-                  : 'bg-gradient-to-t from-[#0d4d31] to-[#17a967]'
-              }`}
-              style={{ height: `${tall ? h * 1.05 : h * 0.62}px` }}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (index === 1) {
-    // 02 · Social Media Management
-    return (
-      <div
-        className={`relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#ddb653]/30 bg-gradient-to-br from-[#121f19] to-[#080b09] ${heightClass}`}
-      >
-        <div className="flex flex-col justify-between self-stretch">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#ddb653] uppercase">
-            <Share2 className="h-3.5 w-3.5" />
-            Social Presence
-          </span>
-          <div>
-            <p className="font-serif-display text-base font-bold text-[#f5f5f0]">
-              Feed · Reels · Stories
-            </p>
-            <p className="mt-0.5 text-[11px] text-[#9eb0a4]">Monthly calendar & community</p>
-          </div>
-        </div>
-        <div className="flex h-full w-24 shrink-0 flex-col justify-between rounded-xl border border-[#ddb653]/45 bg-[#090d0b] p-2">
-          <div className="flex gap-1">
-            {[0, 1, 2].map((d) => (
-              <span
-                key={d}
-                className={`h-3.5 w-3.5 rounded-full border ${
-                  d === 1 ? 'border-[#17a967]' : 'border-[#ddb653]'
-                } bg-[#113b29]`}
-              />
-            ))}
-          </div>
-          <div className="rounded-lg bg-gradient-to-br from-[#13422e] to-[#0a0f0c] p-1.5">
-            <span className="block h-1.5 w-10 rounded bg-[#ddb653]" />
-            <span className="mt-1 block h-1 w-7 rounded bg-white/30" />
-          </div>
-          <div className="flex items-center justify-between text-[#17a967]">
-            <Heart className="h-3 w-3 fill-current" />
-            <span className="text-[8px] font-bold text-[#ddb653]">@maello</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (index === 2) {
-    // 03 · UGC Videos
-    return (
-      <div
-        className={`relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#ddb653]/30 bg-gradient-to-br from-[#11241a] to-[#080a08] ${heightClass}`}
-      >
-        <div className="flex flex-col justify-between self-stretch">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#f5f5f0] uppercase">
-            <span className="h-2 w-2 rounded-full bg-red-500" />
-            UGC Reels
-          </span>
-          <div>
-            <p className="font-serif-display text-base font-bold text-[#f5f5f0]">
-              Creator-Led Video
-            </p>
-            <p className="mt-0.5 text-[11px] text-[#9eb0a4]">Scroll-stopping 9:16 hooks</p>
-          </div>
-        </div>
-        <div className="flex h-full w-20 shrink-0 flex-col items-center justify-between rounded-xl border border-white/15 bg-[#080d0a] p-2">
-          <span className="text-[8px] font-bold text-[#ddb653]">9:16</span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ddb653]/65 bg-[#17a967]/20 text-[#ddb653]">
-            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-          </span>
-          <div className="flex items-end gap-0.5">
-            {[5, 10, 7, 12, 8, 11].map((h, i) => (
-              <span
-                key={i}
-                className="w-1 rounded-full"
-                style={{ height: `${h}px`, backgroundColor: i % 2 === 0 ? '#17a967' : '#ddb653' }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (index === 3) {
-    // 04 · Website Development
-    return (
-      <div
-        className={`relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#17a967]/30 bg-gradient-to-br from-[#0e1c16] to-[#080a08] ${heightClass}`}
-      >
-        <div className="flex items-center justify-between border-b border-white/10 pb-2">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
-            <span className="h-2 w-2 rounded-full bg-[#17a967]" />
-            <span className="h-2 w-2 rounded-full bg-white/25" />
-          </div>
-          <span className="inline-flex items-center gap-1 text-[9px] font-semibold tracking-wider text-[#9eb0a4] uppercase">
-            <Globe className="h-3 w-3 text-[#17a967]" />
-            Mobile-First
-          </span>
-        </div>
-        <div className="mt-3 grid flex-1 grid-cols-12 gap-2.5">
-          <div className="col-span-7 flex flex-col justify-center">
-            <span className="font-serif-display text-sm font-bold text-[#f5f5f0]">
-              High-Converting UI
-            </span>
-            <span className="mt-1.5 inline-block w-fit rounded-full bg-[#17a967] px-2.5 py-0.5 text-[8px] font-bold text-[#080a08]">
-              LAUNCH →
-            </span>
-          </div>
-          <div className="col-span-5 rounded-xl border border-[#ddb653]/30 bg-[#113b29]/45 p-2">
-            <span className="block h-1.5 w-10 rounded bg-[#ddb653]" />
-            <span className="mt-1.5 block h-1.5 w-full rounded bg-white/20" />
-            <span className="mt-1 block h-1.5 w-2/3 rounded bg-white/15" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (index === 4) {
-    // 05 · Brand Events
-    return (
-      <div
-        className={`relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#ddb653]/30 bg-gradient-to-br from-[#0f241b] to-[#080a08] ${heightClass}`}
-      >
-        <div className="flex flex-col justify-between self-stretch">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#ddb653] uppercase">
-            <Ticket className="h-3.5 w-3.5" />
-            Live Experiences
-          </span>
-          <div>
-            <p className="font-serif-display text-base font-bold text-[#f5f5f0]">
-              Launches & Pop-Ups
-            </p>
-            <p className="mt-0.5 text-[11px] text-[#9eb0a4]">Concept, production & coverage</p>
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-col items-center rounded-xl bg-gradient-to-br from-[#f2d885] via-[#ddb653] to-[#be8f2e] px-3.5 py-2.5 text-[#080a08] shadow-lg">
-          <span className="text-[8px] font-bold tracking-[0.16em] uppercase">ALL ACCESS</span>
-          <span className="font-serif-display text-lg leading-tight font-bold">VIP</span>
-          <span className="text-[8px] font-semibold">MAELLO LIVE</span>
-        </div>
-      </div>
-    );
-  }
-
-  // 06 · Graphic Designing
+  const media = SERVICE_MEDIA[index] ?? SERVICE_MEDIA[0];
   return (
     <div
-      className={`relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#ddb653]/30 bg-gradient-to-br from-[#121915] to-[#080a08] ${heightClass}`}
+      className={`maello-photo-card relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0b0f0c] ${
+        tall ? 'aspect-[16/9]' : 'aspect-[16/10]'
+      }`}
     >
-      <div className="flex flex-col justify-between self-stretch">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#ddb653] uppercase">
-          <Palette className="h-3.5 w-3.5" />
-          Brand Identity
-        </span>
-        <div>
-          <p className="font-serif-display text-base font-bold text-[#f5f5f0]">
-            Identity & Collateral
-          </p>
-          <p className="mt-0.5 text-[11px] text-[#9eb0a4]">Logos, packaging & ad kits</p>
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {['#0B0C0B', '#113B29', '#17A967', '#DDB653', '#F5F5F0'].map((hex) => (
-          <span
-            key={hex}
-            className="h-16 w-4 rounded-md border border-white/20 shadow-sm"
-            style={{ backgroundColor: hex }}
-            title={hex}
-          />
-        ))}
-      </div>
+      <img
+        src={media.src}
+        alt={media.alt}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/75 via-transparent to-transparent"
+      />
+      <span className="maello-photo-overlay absolute bottom-3 left-3 rounded-full border border-[#ddb653]/40 bg-[#080a08]/75 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#f4da8b] uppercase backdrop-blur-md">
+        {media.badge}
+      </span>
     </div>
   );
 }
 
 /**
- * Clean 2D Performance Marketing Funnel & Attribution Overview Card (Scene 04).
- * Uses strictly verified brochure channels and metric categories — zero fake results.
+ * Clean 2D Performance Marketing Channels & Attribution Card paired with
+ * editorial photography (strictly verified channels & metrics — zero fake numbers).
  */
 export function PerformanceBoard2D() {
   const channels = [
@@ -406,74 +220,86 @@ export function PerformanceBoard2D() {
   ];
 
   return (
-    <div className="maello-glass-panel flex flex-col justify-between gap-6 rounded-3xl p-7 sm:p-9">
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
-        <div>
-          <p className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
-            Campaign Architecture
-          </p>
-          <h3 className="font-serif-display mt-1 text-2xl font-bold text-[#f5f5f0]">
-            Channels & Attribution
-          </h3>
-        </div>
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#17a967]/40 bg-[#17a967]/15 text-[#4ee69f]">
-          <Layers className="h-5 w-5" />
-        </span>
-      </div>
-
-      {/* Paid Channels */}
-      <div className="space-y-2.5">
-        <p className="text-[10px] font-semibold tracking-[0.2em] text-[#9ca39c] uppercase">
-          Primary Ad Platforms
-        </p>
-        {channels.map((ch) => (
-          <div
-            key={ch.name}
-            className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0c120f]/80 px-4 py-3"
-          >
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#17a967]" />
-              <div>
-                <p className="text-xs font-bold text-[#f5f5f0]">{ch.name}</p>
-                <p className="text-[11px] text-[#9ca39c]">{ch.detail}</p>
-              </div>
-            </div>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#ddb653]" />
+    <div className="maello-glass-panel flex flex-col justify-between overflow-hidden rounded-3xl">
+      <div className="relative aspect-[16/9] w-full overflow-hidden">
+        <img
+          src="/images/service-performance.jpg"
+          alt="Maello performance marketing studio workspace"
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b100d] via-[#0b100d]/35 to-transparent"
+        />
+        <div className="maello-photo-overlay absolute inset-x-6 bottom-4 flex items-end justify-between">
+          <div>
+            <p className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
+              Campaign Architecture
+            </p>
+            <h3 className="font-serif-display mt-0.5 text-2xl font-bold text-[#f5f5f0]">
+              Channels & Attribution
+            </h3>
           </div>
-        ))}
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#17a967]/50 bg-[#091c13]/80 text-[#4ee69f] backdrop-blur-md">
+            <Layers className="h-4 w-4" />
+          </span>
+        </div>
       </div>
 
-      {/* Tracked Metric Categories */}
-      <div>
-        <p className="mb-2.5 text-[10px] font-semibold tracking-[0.2em] text-[#9ca39c] uppercase">
-          Core Metrics Monitored
-        </p>
-        <div className="grid grid-cols-3 gap-2.5">
-          {metrics.map((m) => (
+      <div className="space-y-5 p-6 sm:p-7">
+        <div className="space-y-2.5">
+          <p className="text-[10px] font-semibold tracking-[0.2em] text-[#9ca39c] uppercase">
+            Primary Ad Platforms
+          </p>
+          {channels.map((ch) => (
             <div
-              key={m.code}
-              className="rounded-2xl border border-[#ddb653]/30 bg-[#113b29]/35 p-3.5 text-center"
+              key={ch.name}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0c120f]/80 px-4 py-3"
             >
-              <p className="font-serif-display text-lg font-bold text-[#ddb653]">{m.code}</p>
-              <p className="mt-1 text-[10px] leading-snug text-[#cfd6cf]">{m.label}</p>
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#17a967]" />
+                <div>
+                  <p className="text-xs font-bold text-[#f5f5f0]">{ch.name}</p>
+                  <p className="text-[11px] text-[#9ca39c]">{ch.detail}</p>
+                </div>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#ddb653]" />
             </div>
           ))}
         </div>
-      </div>
 
-      <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0b100d]/75 px-4 py-3 text-xs text-[#cfd6cf]">
-        <span className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#ddb653]" />
-          Creative testing + landing page alignment
-        </span>
-        <span className="font-mono text-[10px] font-bold text-[#17a967]">FULL-FUNNEL</span>
+        <div>
+          <p className="mb-2.5 text-[10px] font-semibold tracking-[0.2em] text-[#9ca39c] uppercase">
+            Core Metrics Monitored
+          </p>
+          <div className="grid grid-cols-3 gap-2.5">
+            {metrics.map((m) => (
+              <div
+                key={m.code}
+                className="rounded-2xl border border-[#ddb653]/30 bg-[#113b29]/35 p-3 text-center"
+              >
+                <p className="font-serif-display text-lg font-bold text-[#ddb653]">{m.code}</p>
+                <p className="mt-1 text-[10px] leading-snug text-[#cfd6cf]">{m.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0b100d]/75 px-4 py-3 text-xs text-[#cfd6cf]">
+          <span className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#ddb653]" />
+            Creative testing + landing page alignment
+          </span>
+          <span className="font-mono text-[10px] font-bold text-[#17a967]">FULL-FUNNEL</span>
+        </div>
       </div>
     </div>
   );
 }
 
 /**
- * Clean 2D Agency Value Pillars Grid for Section 02 (Who We Are).
+ * Editorial Agency Culture Photo + 2×2 Agency Value Pillars Grid for Section 02 (Who We Are).
  */
 export function AgencyPillarsGrid() {
   const pillars = [
@@ -504,27 +330,52 @@ export function AgencyPillarsGrid() {
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {pillars.map((item) => {
-        const Icon = item.icon;
-        return (
+    <div className="space-y-4">
+      <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12">
+        <div className="relative aspect-[16/8] w-full overflow-hidden">
+          <img
+            src="/images/agency-creative-team.jpg"
+            alt="Maello creative team reviewing brand moodboards and social campaign strategy"
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          />
           <div
-            key={item.num}
-            className="maello-glass-panel rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1"
-          >
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#ddb653]/35 bg-[#113b29]/55 text-[#ddb653]">
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="font-serif-display text-lg font-bold text-[#ddb653]/80">
-                {item.num}
-              </span>
-            </div>
-            <h3 className="mt-4 text-base font-bold text-[#f5f5f0]">{item.title}</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#b8c0b8]">{item.desc}</p>
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/80 via-transparent to-transparent"
+          />
+          <div className="maello-photo-overlay absolute inset-x-5 bottom-4 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[10px] font-bold tracking-[0.24em] text-[#f4da8b] uppercase">
+              Creative Direction · Strategy · Production
+            </span>
+            <span className="rounded-full border border-white/20 bg-[#080a08]/65 px-3 py-1 text-[10px] font-semibold text-[#f5f5f0] backdrop-blur-md">
+              End-to-End Agency
+            </span>
           </div>
-        );
-      })}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {pillars.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.num}
+              className="maello-glass-panel rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#ddb653]/35 bg-[#113b29]/55 text-[#ddb653]">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="font-serif-display text-base font-bold text-[#ddb653]/80">
+                  {item.num}
+                </span>
+              </div>
+              <h3 className="mt-3.5 text-sm font-bold text-[#f5f5f0]">{item.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#b8c0b8]">{item.desc}</p>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

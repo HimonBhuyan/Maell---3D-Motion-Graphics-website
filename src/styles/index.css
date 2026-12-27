@@ -381,24 +381,27 @@ body {
   border-color: rgba(17, 22, 19, 0.12);
 }
 
-/* Preserve crisp dark visuals inside featured dark preview cards in Ivory mode */
-[data-theme='ivory'] .from-\[\#0e261b\] .text-\[\#f5f5f0\],
-[data-theme='ivory'] .from-\[\#121f19\] .text-\[\#f5f5f0\],
-[data-theme='ivory'] .from-\[\#11241a\] .text-\[\#f5f5f0\],
-[data-theme='ivory'] .from-\[\#0e1c16\] .text-\[\#f5f5f0\],
-[data-theme='ivory'] .from-\[\#0f241b\] .text-\[\#f5f5f0\],
-[data-theme='ivory'] .from-\[\#121915\] .text-\[\#f5f5f0\],
-[data-theme='ivory'] .from-\[\#123d2a\] .text-\[\#f5f5f0\] {
+/* Preserve crisp white/gold captions overlaid on dark studio photography even in Ivory mode */
+[data-theme='ivory'] .maello-photo-overlay .text-\[\#f5f5f0\],
+[data-theme='ivory'] .maello-photo-overlay h3,
+[data-theme='ivory'] .maello-photo-overlay p.text-\[\#f5f5f0\] {
   color: #f5f5f0;
 }
 
-[data-theme='ivory'] .from-\[\#0e261b\] .text-\[\#ddb653\],
-[data-theme='ivory'] .from-\[\#121f19\] .text-\[\#ddb653\],
-[data-theme='ivory'] .from-\[\#11241a\] .text-\[\#ddb653\],
-[data-theme='ivory'] .from-\[\#0f241b\] .text-\[\#ddb653\],
-[data-theme='ivory'] .from-\[\#121915\] .text-\[\#ddb653\],
-[data-theme='ivory'] .from-\[\#123d2a\] .text-\[\#ddb653\] {
-  color: #ddb653;
+[data-theme='ivory'] .maello-photo-overlay .text-\[\#cfd6cf\],
+[data-theme='ivory'] .maello-photo-overlay .text-\[\#d4dcd5\] {
+  color: #d4dcd5;
+}
+
+[data-theme='ivory'] .maello-photo-overlay .text-\[\#ddb653\],
+[data-theme='ivory'] .maello-photo-overlay .text-\[\#f4da8b\],
+[data-theme='ivory'] .maello-photo-overlay .text-\[\#f3d47d\] {
+  color: #f4da8b;
+}
+
+[data-theme='ivory'] .maello-photo-card {
+  border-color: rgba(17, 22, 19, 0.14);
+  box-shadow: 0 20px 48px rgba(17, 22, 19, 0.12);
 }
 
 [data-theme='ivory'] .maello-theme-trigger {

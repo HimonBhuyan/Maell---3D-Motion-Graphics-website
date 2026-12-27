@@ -468,17 +468,18 @@ export function HomePage() {
               />
             </div>
 
-            {/* Side-by-Side Cards for Social Media Management & UGC Videos */}
+            {/* Side-by-Side Editorial Cards for Social Media Management & UGC Videos */}
             <div className="mt-10 grid gap-6 lg:grid-cols-2">
               {contentServices.map((item, idx) => (
                 <div
                   key={item.number}
                   data-fade-up
                   onMouseMove={updateCardSheen}
-                  className="maello-glass-panel flex flex-col justify-between rounded-3xl p-7 sm:p-8"
+                  className="maello-glass-panel group flex flex-col justify-between rounded-3xl p-6 sm:p-7"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <ServicePreview2D index={idx + 1} />
+                    <div className="mt-5 flex items-center justify-between gap-2">
                       <span className="rounded-full border border-[#ddb653]/35 bg-[#ddb653]/12 px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
                         Service {item.number}
                       </span>
@@ -486,7 +487,7 @@ export function HomePage() {
                         {idx === 0 ? 'Instagram · Facebook · LinkedIn' : 'Reels · Paid Ad Hooks'}
                       </span>
                     </div>
-                    <h3 className="font-serif-display mt-4 text-2xl font-bold text-[#f5f5f0] sm:text-3xl">
+                    <h3 className="font-serif-display mt-3.5 text-2xl font-bold text-[#f5f5f0] sm:text-3xl">
                       {item.title}
                     </h3>
                     <p className="mt-2.5 text-sm leading-relaxed text-[#c6ccc6]">{item.longDesc}</p>
@@ -509,44 +510,57 @@ export function HomePage() {
               ))}
             </div>
 
-            {/* Clean 2D Reels & Social Format Gallery */}
-            <div data-fade-up className="mt-12">
+            {/* Editorial Portrait Reels & Social Format Lookbook */}
+            <div data-fade-up className="mt-14">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
-                  Content & Reel Formats · Click to Preview
+                  Editorial Social & Reel Formats · Click to Inspect
                 </p>
                 <span className="text-xs text-[#9ca39c]">9:16 Reels · 4:5 Carousels · Ad Cuts</span>
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {GALLERY_ITEMS.map((media) => (
                   <button
                     key={media.id}
                     type="button"
                     onClick={() => setSelectedMedia(media)}
-                    className="maello-glass-panel maello-interactive-card group flex cursor-pointer flex-col justify-between rounded-2xl p-5 text-left"
+                    className="maello-photo-card maello-interactive-card group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] text-left shadow-[0_20px_48px_rgba(0,0,0,0.42)]"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-bold text-[#ddb653]">
+                    <img
+                      src={media.src}
+                      alt={media.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/35"
+                    />
+
+                    {/* Top Badge & Play Icon */}
+                    <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between">
+                      <span className="rounded-full border border-white/15 bg-[#080a08]/70 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f4da8b] backdrop-blur-md">
                         0{media.index + 1}
                       </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#17a967]/40 bg-[#17a967]/15 text-[#4ee69f] transition-transform group-hover:scale-110">
-                        <Film className="h-3.5 w-3.5" />
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md transition-transform group-hover:scale-110">
+                        {media.index % 2 === 0 ? (
+                          <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                        ) : (
+                          <Film className="h-3.5 w-3.5" />
+                        )}
                       </span>
                     </div>
 
-                    <div className="my-7 flex items-center justify-center">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#ddb653]/45 bg-[#ddb653]/10 text-[#ddb653] transition-transform group-hover:scale-110">
-                        <Play className="ml-0.5 h-4 w-4" />
-                      </span>
-                    </div>
-
-                    <div>
-                      <p className="font-serif-display text-lg font-bold text-[#f5f5f0]">
+                    {/* Bottom Editorial Caption */}
+                    <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
+                      <p className="text-[10px] font-semibold tracking-[0.18em] text-[#f4da8b] uppercase">
+                        {media.sub}
+                      </p>
+                      <p className="font-serif-display mt-1 text-xl font-bold text-[#f5f5f0]">
                         {media.label}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#9ca39c]">{media.sub}</p>
-                      <p className="mt-2 text-[10px] font-medium text-[#ddb653]/85">
+                      <p className="mt-1.5 text-[10px] font-medium text-[#cfd6cf]">
                         {media.formatSpec}
                       </p>
                     </div>
@@ -576,7 +590,7 @@ export function HomePage() {
                   key={service.number}
                   data-fade-up
                   onMouseMove={updateCardSheen}
-                  className="maello-glass-panel flex flex-col justify-between rounded-3xl p-6"
+                  className="maello-glass-panel maello-interactive-card group flex flex-col justify-between rounded-3xl p-6"
                 >
                   <div>
                     <ServicePreview2D index={idx + 3} />

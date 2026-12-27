@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Film, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { GalleryMediaItem } from '../data/galleryData';
 
 interface MediaPreviewModalProps {
@@ -8,9 +8,8 @@ interface MediaPreviewModalProps {
 }
 
 /**
- * Click-to-expand media modal for Scene 05's video-ready 3D gallery.
- * Supports real ImageTexture, muted looping VideoTexture, GLTF slot previews,
- * and honest studio format placeholders.
+ * Editorial lookbook modal for expanding Social Media & UGC content format concepts
+ * (supports images and muted looping videos cleanly).
  */
 export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
   useEffect(() => {
@@ -28,7 +27,7 @@ export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.label} media preview`}
+      aria-label={`${item.label} preview`}
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
     >
@@ -47,7 +46,6 @@ export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close media preview"
-            data-cursor="EXPLORE"
             className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 text-[#9ca39c] transition-colors hover:border-[#ddb653] hover:text-[#ddb653]"
           >
             <X className="h-4 w-4" />
@@ -66,36 +64,20 @@ export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
               controls
               className="aspect-[4/5] max-h-[56vh] w-full rounded-2xl bg-black object-cover"
             />
-          ) : item.mediaType === 'image' && item.src ? (
-            <img
-              src={item.src}
-              alt={`${item.label} — ${item.sub}`}
-              className="aspect-[4/5] max-h-[56vh] w-full rounded-2xl bg-black object-cover"
-            />
           ) : (
-            <div className="relative flex aspect-[16/10] flex-col items-center justify-center overflow-hidden rounded-2xl border border-[#ddb653]/30 bg-gradient-to-br from-[#113b29]/55 via-[#0b0e0c] to-[#080a08] p-8 text-center">
-              <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full border border-[#ddb653]/25" />
-              <div className="pointer-events-none absolute -top-8 -right-8 h-36 w-36 rounded-full border border-[#17a967]/30" />
-              <Film className="h-9 w-9 text-[#ddb653]" />
-              <p className="mt-4 font-serif-display text-2xl font-bold text-[#f5f5f0]">
-                {item.label}
-              </p>
-              <p className="mt-1 text-xs font-semibold tracking-[0.2em] text-[#ddb653] uppercase">
-                {item.sub} · Studio Placeholder
-              </p>
-              <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#b8bfb8]">
-                {item.description}
-              </p>
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#080a08]">
+              <img src={item.src} alt={item.alt} className="max-h-[52vh] w-full object-cover" />
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9ca39c]">
+          <p className="mt-4 text-xs leading-relaxed text-[#c6ccc6]">{item.description}</p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-[#9ca39c]">
             <span className="rounded-full border border-white/10 bg-[#131714] px-3 py-1.5 text-[#ddb653]">
               {item.formatSpec}
             </span>
-            <span className="uppercase tracking-[0.16em]">
-              Asset Type:{' '}
-              {item.mediaType === 'placeholder' ? 'Ready for Client Media' : item.mediaType}
+            <span className="text-[10px] font-semibold tracking-[0.16em] uppercase">
+              Studio Format Concept
             </span>
           </div>
         </div>
