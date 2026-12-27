@@ -45,7 +45,7 @@ export function Navbar({ activeScene, soundscape, onOpenBrief }: NavbarProps) {
 
         {/* Compact mobile chapter badge */}
         <span className="text-[11px] font-semibold tracking-[0.18em] text-[#ddb653] uppercase md:hidden">
-          {current.num} / 09 · {current.label}
+          {current.num} / 08 · {current.label}
         </span>
 
         <nav

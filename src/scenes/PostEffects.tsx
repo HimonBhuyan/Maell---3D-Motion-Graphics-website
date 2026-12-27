@@ -27,11 +27,11 @@ export function PostEffects() {
     const { cinema, velocity, reducedMotion } = scrollStore;
     const p = cinema.progress;
 
-    // Gate chromatic aberration strictly to Scene 01 dive (0.02..0.11) and Scene 07 corridor (0.69..0.81)
+    // Gate chromatic aberration strictly to Scene 01 dive (0.02..0.13) and Scene 07 corridor (0.78..0.93)
     const scene01Gate =
-      THREE.MathUtils.smoothstep(p, 0.02, 0.05) * (1 - THREE.MathUtils.smoothstep(p, 0.09, 0.12));
+      THREE.MathUtils.smoothstep(p, 0.02, 0.06) * (1 - THREE.MathUtils.smoothstep(p, 0.1, 0.14));
     const scene07Gate =
-      THREE.MathUtils.smoothstep(p, 0.69, 0.73) * (1 - THREE.MathUtils.smoothstep(p, 0.78, 0.82));
+      THREE.MathUtils.smoothstep(p, 0.78, 0.82) * (1 - THREE.MathUtils.smoothstep(p, 0.9, 0.94));
     const gate = Math.max(scene01Gate, scene07Gate);
 
     const speedFactor = THREE.MathUtils.clamp(Math.abs(velocity) / 2600, 0, 1);

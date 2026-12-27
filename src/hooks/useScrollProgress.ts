@@ -127,9 +127,9 @@ export function useScrollProgress(
         // Imperatively update CSS progress bar variable without triggering React renders
         document.documentElement.style.setProperty('--scroll-progress', p.toFixed(4));
 
-        // Update discrete active process step (0..4) while inside Scene 07 (around p = 0.75)
-        if (p >= 0.67 && p <= 0.84) {
-          const step = Math.min(4, Math.max(0, Math.floor(((p - 0.68) / 0.14) * 5)));
+        // Update discrete active process step (0..4) while inside Scene 07 (around p = 6/7 = 0.857)
+        if (p >= 0.77 && p <= 0.94) {
+          const step = Math.min(4, Math.max(0, Math.floor(((p - 0.78) / 0.14) * 5)));
           if (step !== lastStep) {
             lastStep = step;
             setActiveProcessStep(step);

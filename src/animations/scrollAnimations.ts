@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 export interface CinemaState {
-  /** Master DOM-calibrated scroll progress [0..1] where k/8 lands squarely on chapter k. */
+  /** Master DOM-calibrated scroll progress [0..1] where k/7 lands squarely on chapter k. */
   progress: number;
   /** Scene 01: Hero orbital expansion and ring separation [0..1]. */
   heroExpand: number;
@@ -24,9 +24,7 @@ export interface CinemaState {
   archUnfold: number;
   /** Scene 07: Five process stages portal activation [0..5]. */
   processStage: number;
-  /** Scene 08: Client Reviews 3D Five-Star trophy sculpture reveal [0..1]. */
-  reviewsReveal: number;
-  /** Scene 09: Grand convergence reconstructing the Maello orbital emblem [0..1]. */
+  /** Scene 08: Grand convergence reconstructing the Maello orbital emblem [0..1]. */
   finaleConverge: number;
   /** Dynamic metallic tint blend: 0 = gold, 0.5 = emerald, 1 = dark chrome. */
   materialBlend: number;
@@ -46,8 +44,7 @@ export const SCENE_CHAPTERS = [
   { id: 'scene-05', num: '05', label: 'Content & UGC' },
   { id: 'scene-06', num: '06', label: 'Build & Design' },
   { id: 'scene-07', num: '07', label: 'How We Work' },
-  { id: 'reviews', num: '08', label: 'Reviews' },
-  { id: 'scene-08', num: '09', label: 'Contact' },
+  { id: 'scene-08', num: '08', label: 'Contact' },
 ] as const;
 
 export function createInitialCinemaState(): CinemaState {
@@ -62,7 +59,6 @@ export function createInitialCinemaState(): CinemaState {
     galleryUnfold: 0,
     archUnfold: 0,
     processStage: 0,
-    reviewsReveal: 0,
     finaleConverge: 0,
     materialBlend: 0,
     fovOffset: 0,
@@ -72,9 +68,9 @@ export function createInitialCinemaState(): CinemaState {
 }
 
 /**
- * Computes exact scrollY anchors for all 9 sections in the live DOM so that
+ * Computes exact scrollY anchors for all 8 sections in the live DOM so that
  * whenever any writing section is vertically centered in the viewport,
- * normalized progress hits `k / 8` with zero drift across any viewport size.
+ * normalized progress hits `k / 7` with zero drift across any viewport size.
  */
 function measureSectionAnchors(container: HTMLElement): number[] {
   const vh = window.innerHeight || 1;
@@ -103,7 +99,6 @@ function measureSectionAnchors(container: HTMLElement): number[] {
     }
   }
 
-  // Enforce strict monotonic ordering for clean interpolation
   for (let i = 1; i < anchors.length; i++) {
     if (anchors[i] <= anchors[i - 1]) {
       anchors[i] = anchors[i - 1] + 1;
@@ -139,9 +134,10 @@ export interface MasterTimelineHandle {
 }
 
 /**
- * Creates one coordinated GSAP timeline (0..80, 10 units per chapter) synced
- * to the live DOM section centers via ScrollTrigger so every 3D centerpiece
- * reaches full scale and exact framing the instant its text enters view.
+ * Creates one coordinated GSAP timeline (0..70, 10 units per chapter) synced
+ * to the live DOM section centers via ScrollTrigger so Scenes 01–06 land squarely
+ * beside their paired 3D showcases and Scenes 07–08 fly through the 5 wormhole
+ * portals into the centered Grand Convergence finale.
  */
 export function createMasterScrollTimeline(
   container: HTMLElement,
@@ -154,7 +150,7 @@ export function createMasterScrollTimeline(
   let anchors = measureSectionAnchors(container);
 
   // Master paused GSAP timeline driven imperatively to DOM-calibrated progress [0..1]
-  // Timeline total duration = 80: Scene k sits cleanly at time t = k * 10.
+  // Timeline total duration = 70: Scene k sits cleanly at time t = k * 10.
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 
   // Beat 0 -> 1 (t = 0..10): Hero expansion & ring dive, Scene 02 Ecosystem assembles BEFORE t = 10
@@ -194,30 +190,23 @@ export function createMasterScrollTimeline(
     43.5
   );
 
-  // Beat 5 -> 6 (t = 50..60..64): 5-Stage Process Portals illuminate across Scene 07
-  tl.to(state, { processStage: 5, duration: 10.5, ease: 'none' }, 52.5)
+  // Beat 5 -> 6 (t = 50..60..64): Camera flies straight through the 5 centered wormhole portals
+  tl.to(state, { processStage: 5, duration: 11.5, ease: 'none' }, 53.0)
     .to(
       state,
-      { fovOffset: reducedMotion ? 0 : 4.5, goldLight: 2.05, emeraldLight: 1.95, duration: 6.0 },
+      { fovOffset: reducedMotion ? 0 : 6.0, goldLight: 2.05, emeraldLight: 1.95, duration: 6.5 },
       54.5
     )
-    .to(state, { fovOffset: 0, duration: 4.0 }, 61.5);
+    .to(state, { fovOffset: 0, duration: 4.5 }, 61.5);
 
-  // Beat 6 -> 7 (t = 60..70): Client Reviews 3D Five-Star Gold Sculpture assembles BEFORE t = 70
-  tl.to(state, { reviewsReveal: 1, duration: 6.5, ease: 'power2.out' }, 62.8).to(
+  // Beat 6 -> 7 (t = 60..70): Grand Multiverse Convergence reconstructs high above Scene 08 CTA
+  tl.to(state, { finaleConverge: 1, duration: 7.5, ease: 'power3.inOut' }, 61.8).to(
     state,
-    { materialBlend: 0.1, goldLight: 2.35, emeraldLight: 1.5, duration: 6.0 },
-    63.5
+    { materialBlend: 0, goldLight: 2.4, emeraldLight: 1.4, duration: 6.5 },
+    62.5
   );
 
-  // Beat 7 -> 8 (t = 70..80): Grand Multiverse Convergence reconstructs BEFORE t = 80
-  tl.to(state, { finaleConverge: 1, duration: 7.2, ease: 'power3.inOut' }, 72.0).to(
-    state,
-    { materialBlend: 0, goldLight: 2.45, emeraldLight: 1.45, duration: 6.5 },
-    72.8
-  );
-
-  tl.set(state, {}, 80);
+  tl.set(state, {}, 70);
 
   const syncFromScroll = (velocity: number) => {
     const calibrated = mapScrollToCalibratedProgress(window.scrollY, anchors);
@@ -262,7 +251,6 @@ export function createMasterScrollTimeline(
       : null;
   resizeObserver?.observe(container);
 
-  // Initial sync at load
   syncFromScroll(0);
 
   return {

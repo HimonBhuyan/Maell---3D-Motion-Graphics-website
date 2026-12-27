@@ -45,14 +45,6 @@ const SERVICE_SHORT_LABELS = [
   '06 · Graphic Design',
 ] as const;
 
-const PROCESS_SHORT_LABELS = [
-  '01 · Discovery',
-  '02 · Strategy',
-  '03 · Create',
-  '04 · Launch',
-  '05 · Scale',
-] as const;
-
 /**
  * Reusable invisible-glass studio caustic reflection disc placed under each 3D
  * showcase so models look physically grounded like a Cinema4D studio render.
@@ -516,8 +508,8 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
         const sceneVis =
           focusedService !== -1 || isMobile
             ? 0
-            : THREE.MathUtils.smoothstep(p, 0.19, 0.23) *
-              (1 - THREE.MathUtils.smoothstep(p, 0.28, 0.32));
+            : THREE.MathUtils.smoothstep(p, 0.21, 0.25) *
+              (1 - THREE.MathUtils.smoothstep(p, 0.32, 0.36));
         tagEl.style.opacity = (sceneVis * (isHovered ? 1 : 0.82)).toFixed(3);
         tagEl.style.visibility = sceneVis > 0.02 ? 'visible' : 'hidden';
       }
@@ -629,7 +621,12 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
             </div>
           </Html>
 
-          <Html position={[0, -1.06, 0.12]} center distanceFactor={9.5} style={{ pointerEvents: 'none' }}>
+          <Html
+            position={[0, -1.06, 0.12]}
+            center
+            distanceFactor={9.5}
+            style={{ pointerEvents: 'none' }}
+          >
             <div
               ref={(el) => {
                 tagElsRef.current[i] = el;
@@ -772,9 +769,9 @@ function PerformanceNetwork() {
       bar.position.y = -2.0 + bar.scale.y * 0.5;
     });
 
-    // Centered cleanly around Scene 04 progress (p = 0.375)
+    // Centered cleanly around Scene 04 progress (p = 3/7 = 0.429)
     const labelVisibility =
-      THREE.MathUtils.smoothstep(p, 0.31, 0.35) * (1 - THREE.MathUtils.smoothstep(p, 0.41, 0.45));
+      THREE.MathUtils.smoothstep(p, 0.35, 0.39) * (1 - THREE.MathUtils.smoothstep(p, 0.46, 0.51));
     calloutElsRef.current.forEach((el) => {
       if (!el) return;
       el.style.opacity = labelVisibility.toFixed(3);
@@ -1397,44 +1394,27 @@ function ArchitecturalUnfold() {
   );
 }
 
-/* ============================================================================
- * SCENE 07 — HOW WE WORK ("Simple process. Clear results.")
- * 5-Stage Illuminated Process Portal Pipeline on the RIGHT (+1.78, 0, -84.0)
- * opposite the left-aligned 5-step process card: five sequential stargate
- * portals connected by a luminous brushed-gold spline rail & stage orbs.
- * ============================================================================ */
+/**
+ * Scene 07 — How We Work: Five Sequential 3D Wormhole Stargate Portals along z = -76..-88.
+ * Each ring houses a swirling Simplex wormhole energy membrane that opens its
+ * central iris cleanly as the camera flies straight through.
+ */
 function ProcessCorridor() {
-  const rootRef = useRef<THREE.Group>(null);
   const portalRefs = useRef<(THREE.Group | null)[]>([]);
   const innerRingsRef = useRef<(THREE.Mesh | null)[]>([]);
   const ringMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
-  const orbMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const membraneMatsRef = useRef<(THREE.ShaderMaterial | null)[]>([]);
-  const stageTagRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const pbr = useMemo(() => getPbrTextures(), []);
 
   const stages = useMemo(
     () => [
-      { z: 2.3, x: -0.45, y: 0.92, color: '#ddb653' },
-      { z: 1.15, x: 0.15, y: 0.46, color: '#17a967' },
-      { z: 0.0, x: 0.35, y: 0.0, color: '#ddb653' },
-      { z: -1.15, x: 0.05, y: -0.46, color: '#17a967' },
-      { z: -2.3, x: -0.35, y: -0.92, color: '#ddb653' },
+      { z: -76.0, x: 0.0, y: 0.05, color: '#ddb653' },
+      { z: -79.0, x: 0.16, y: -0.04, color: '#17a967' },
+      { z: -82.0, x: 0.1, y: -0.06, color: '#ddb653' },
+      { z: -85.0, x: -0.1, y: 0.02, color: '#17a967' },
+      { z: -88.0, x: -0.14, y: 0.06, color: '#ddb653' },
     ],
     []
   );
-
-  const railGeo = useMemo(() => {
-    const pts = stages.map((st) => new THREE.Vector3(st.x, st.y, st.z));
-    const curve = new THREE.CatmullRomCurve3(pts);
-    return new THREE.TubeGeometry(curve, 64, 0.024, 12, false);
-  }, [stages]);
-
-  useEffect(() => {
-    return () => {
-      railGeo.dispose();
-    };
-  }, [railGeo]);
 
   const portalUniforms = useMemo(
     () => stages.map((st) => createPortalUniforms(st.color)),
@@ -1444,66 +1424,35 @@ function ProcessCorridor() {
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const { cinema, pointer, reducedMotion, hoveredProcessStep } = scrollStore;
+    const camZ = state.camera.position.z;
+    const { cinema, reducedMotion } = scrollStore;
     const motionMult = reducedMotion ? 0.08 : 1;
-    const isMobile = state.size.width < 768;
     const stageProg = cinema.processStage;
 
-    if (rootRef.current) {
-      const targetX = isMobile ? 0.0 : 1.78;
-      rootRef.current.position.x = THREE.MathUtils.damp(rootRef.current.position.x, targetX, 5, dt);
-      rootRef.current.rotation.y = THREE.MathUtils.damp(
-        rootRef.current.rotation.y,
-        -0.38 +
-          Math.sin(t * 0.25) * 0.1 * motionMult +
-          (reducedMotion ? 0 : pointer.x * 0.18 + scrollStore.dragOrbit.x * 1.15),
-        5,
-        dt
-      );
-      rootRef.current.rotation.x = THREE.MathUtils.damp(
-        rootRef.current.rotation.x,
-        reducedMotion ? 0 : pointer.y * 0.12 + scrollStore.dragOrbit.y * 0.5,
-        5,
-        dt
-      );
-      rootRef.current.scale.setScalar(
-        THREE.MathUtils.damp(rootRef.current.scale.x, isMobile ? 0.72 : 1.0, 5, dt)
-      );
-    }
-
-    stages.forEach((_, i) => {
+    stages.forEach((st, i) => {
       const grp = portalRefs.current[i];
       const inner = innerRingsRef.current[i];
       const mat = ringMatsRef.current[i];
-      const orbMat = orbMatsRef.current[i];
       const memMat = membraneMatsRef.current[i];
 
-      const scrollAct = THREE.MathUtils.clamp(stageProg - i * 0.72, 0.22, 1);
-      const isHoveredStep = hoveredProcessStep === i;
-      const activation = isHoveredStep ? 1.25 : scrollAct;
+      const activation = THREE.MathUtils.clamp(stageProg - i * 0.9, 0, 1);
+      // Open portal center iris cleanly as camera approaches within 4.5 units of portal Z
+      const distToCam = camZ - st.z;
+      const openIris = THREE.MathUtils.clamp(1 - (distToCam - 0.8) / 4.2, 0, 1);
 
       if (grp) {
-        const s = 0.72 + Math.min(1, activation) * 0.26 + (isHoveredStep ? 0.1 : 0);
-        grp.scale.setScalar(THREE.MathUtils.damp(grp.scale.x, s, 5.5, dt));
-        grp.rotation.z = t * 0.1 * motionMult * (i % 2 === 0 ? 1 : -1) + activation * 0.35;
+        const s = 0.88 + activation * 0.3;
+        grp.scale.setScalar(THREE.MathUtils.damp(grp.scale.x, s, 5, dt));
+        grp.rotation.z = t * 0.08 * motionMult * (i % 2 === 0 ? 1 : -1) + activation * 0.5;
       }
 
       if (inner) {
-        inner.rotation.z -= delta * (0.28 + activation * 0.75) * motionMult;
+        inner.rotation.z -= delta * (0.24 + activation * 0.8) * motionMult;
       }
 
       if (mat) {
-        const targetIntensity = 0.22 + activation * 0.85;
+        const targetIntensity = 0.12 + activation * 0.88;
         mat.emissiveIntensity = THREE.MathUtils.damp(mat.emissiveIntensity, targetIntensity, 6, dt);
-      }
-
-      if (orbMat) {
-        orbMat.emissiveIntensity = THREE.MathUtils.damp(
-          orbMat.emissiveIntensity,
-          isHoveredStep ? 1.5 : 0.4 + activation * 0.55,
-          6,
-          dt
-        );
       }
 
       if (memMat) {
@@ -1511,47 +1460,22 @@ function ProcessCorridor() {
         memMat.uniforms.uMotionScale.value = motionMult;
         memMat.uniforms.uActivation.value = THREE.MathUtils.damp(
           memMat.uniforms.uActivation.value as number,
-          Math.min(1, activation),
+          activation,
           6,
           dt
         );
         memMat.uniforms.uOpenIris.value = THREE.MathUtils.damp(
           memMat.uniforms.uOpenIris.value as number,
-          isHoveredStep ? 0.55 : 0.25,
+          openIris,
           6,
           dt
         );
-      }
-
-      const tagEl = stageTagRefs.current[i];
-      if (tagEl) {
-        const p = cinema.progress;
-        const vis = isMobile
-          ? 0
-          : THREE.MathUtils.smoothstep(p, 0.69, 0.73) *
-            (1 - THREE.MathUtils.smoothstep(p, 0.78, 0.82));
-        tagEl.style.opacity = (vis * (isHoveredStep ? 1 : 0.82)).toFixed(3);
-        tagEl.style.visibility = vis > 0.02 ? 'visible' : 'hidden';
       }
     });
   });
 
   return (
-    <group ref={rootRef} position={[1.78, 0.0, -84.0]} rotation={[0, -0.38, 0]}>
-      <StudioReflectionStage accent="#ddb653" y={-1.92} radius={2.4} opacity={0.78} />
-      {/* Luminous Brushed-Gold Process Trajectory Rail Connecting Stages 01 -> 05 */}
-      <mesh geometry={railGeo}>
-        <meshPhysicalMaterial
-          color="#ddb653"
-          metalness={0.96}
-          roughness={0.16}
-          bumpMap={pbr.brushedBump}
-          bumpScale={0.005}
-          emissive="#ddb653"
-          emissiveIntensity={0.35}
-        />
-      </mesh>
-
+    <group>
       {stages.map((st, i) => (
         <group
           key={i}
@@ -1560,9 +1484,9 @@ function ProcessCorridor() {
           }}
           position={[st.x, st.y, st.z]}
         >
-          {/* Swirling Wormhole Stage Membrane */}
+          {/* Swirling Wormhole Energy Membrane with dynamic center iris */}
           <mesh>
-            <circleGeometry args={[0.92, 48]} />
+            <circleGeometry args={[1.8, 56]} />
             <shaderMaterial
               ref={(el) => {
                 membraneMatsRef.current[i] = el;
@@ -1577,26 +1501,17 @@ function ProcessCorridor() {
             />
           </mesh>
 
-          {/* Outer Hexagonal Obsidian Frame */}
           <mesh>
-            <torusGeometry args={[1.14, 0.036, 10, 6]} />
-            <meshPhysicalMaterial
-              color="#151d18"
-              metalness={0.92}
-              roughness={0.22}
-              bumpMap={pbr.anodizedBump}
-              bumpScale={0.004}
-              clearcoat={0.7}
-            />
+            <torusGeometry args={[2.25, 0.042, 8, 6]} />
+            <meshStandardMaterial color="#18221d" metalness={0.92} roughness={0.18} />
           </mesh>
 
-          {/* Inner Glowing Stage Ring */}
           <mesh
             ref={(el) => {
               innerRingsRef.current[i] = el;
             }}
           >
-            <torusGeometry args={[0.94, 0.02, 18, 72]} />
+            <torusGeometry args={[1.82, 0.022, 20, 84]} />
             <meshStandardMaterial
               ref={(el) => {
                 ringMatsRef.current[i] = el;
@@ -1605,276 +1520,11 @@ function ProcessCorridor() {
               metalness={0.94}
               roughness={0.15}
               emissive={st.color}
-              emissiveIntensity={0.3}
+              emissiveIntensity={0.12}
             />
           </mesh>
-
-          {/* Central Stage Milestone Beacon Orb */}
-          <mesh>
-            <sphereGeometry args={[0.12, 20, 20]} />
-            <meshStandardMaterial
-              ref={(el) => {
-                orbMatsRef.current[i] = el;
-              }}
-              color={st.color}
-              metalness={0.9}
-              roughness={0.14}
-              emissive={st.color}
-              emissiveIntensity={0.55}
-            />
-          </mesh>
-
-          <Html
-            position={[1.22, 0.14, 0]}
-            center
-            distanceFactor={9.0}
-            style={{ pointerEvents: 'none' }}
-          >
-            <div
-              ref={(el) => {
-                stageTagRefs.current[i] = el;
-              }}
-              style={{ opacity: 0, visibility: 'hidden' }}
-              className="rounded-full border border-[#ddb653]/40 bg-[#080e0b]/85 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] whitespace-nowrap text-[#ddb653] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.65)] backdrop-blur-md"
-            >
-              {PROCESS_SHORT_LABELS[i]}
-            </div>
-          </Html>
-
-          <Html position={[1.22, 0.14, 0]} center distanceFactor={9.0} style={{ pointerEvents: 'none' }}>
-            <div
-              ref={(el) => {
-                stageTagRefs.current[i] = el;
-              }}
-              style={{ opacity: 0, visibility: 'hidden' }}
-              className="rounded-full border border-[#ddb653]/40 bg-[#080e0b]/85 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] whitespace-nowrap text-[#ddb653] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.65)] backdrop-blur-md"
-            >
-              {PROCESS_SHORT_LABELS[i]}
-            </div>
-          </Html>
         </group>
       ))}
-    </group>
-  );
-}
-
-/* ============================================================================
- * SCENE 08 — CLIENT REVIEWS ("Words from brands we grow.")
- * Photorealistic 3D Five-Star Brushed-Gold Reputation & Laurel Sculpture on the
- * LEFT (-1.85, 0.05, -98.0) opposite the right-aligned Client Reviews panel.
- * ============================================================================ */
-function ReviewsTrophySculpture() {
-  const groupRef = useRef<THREE.Group>(null);
-  const crownRef = useRef<THREE.Group>(null);
-  const coreRef = useRef<THREE.Mesh>(null);
-  const cardsRef = useRef<THREE.Group>(null);
-  const pbr = useMemo(() => getPbrTextures(), []);
-
-  const starGeo = useMemo(() => {
-    const shape = new THREE.Shape();
-    const spikes = 5;
-    const outerR = 0.23;
-    const innerR = 0.095;
-    for (let i = 0; i < spikes * 2; i++) {
-      const r = i % 2 === 0 ? outerR : innerR;
-      const a = (i * Math.PI) / spikes + Math.PI / 2;
-      const x = Math.cos(a) * r;
-      const y = Math.sin(a) * r;
-      if (i === 0) shape.moveTo(x, y);
-      else shape.lineTo(x, y);
-    }
-    shape.closePath();
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.055,
-      bevelEnabled: true,
-      bevelThickness: 0.022,
-      bevelSize: 0.015,
-      bevelSegments: 4,
-    });
-    geo.center();
-    return geo;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      starGeo.dispose();
-    };
-  }, [starGeo]);
-
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
-    const { cinema, pointer, reducedMotion } = scrollStore;
-    const motionMult = reducedMotion ? 0.08 : 1;
-    const isMobile = state.size.width < 768;
-    const reveal = cinema.reviewsReveal;
-
-    if (groupRef.current) {
-      const targetX = isMobile ? 0.0 : -1.85;
-      groupRef.current.position.x = THREE.MathUtils.damp(
-        groupRef.current.position.x,
-        targetX,
-        5,
-        dt
-      );
-      const targetScale = (0.35 + reveal * 0.65) * (isMobile ? 0.72 : 1.02);
-      groupRef.current.scale.setScalar(
-        THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 5.5, dt)
-      );
-      groupRef.current.rotation.y = THREE.MathUtils.damp(
-        groupRef.current.rotation.y,
-        Math.sin(t * 0.28) * 0.25 * motionMult +
-          (reducedMotion ? 0 : pointer.x * 0.24 + scrollStore.dragOrbit.x * 1.45),
-        5,
-        dt
-      );
-      groupRef.current.rotation.x = THREE.MathUtils.damp(
-        groupRef.current.rotation.x,
-        reducedMotion ? 0 : pointer.y * 0.14 + scrollStore.dragOrbit.y * 0.65,
-        5,
-        dt
-      );
-    }
-
-    if (crownRef.current) {
-      crownRef.current.position.y = 0.08 + Math.sin(t * 1.1 * motionMult) * 0.05;
-    }
-    if (coreRef.current) {
-      coreRef.current.rotation.y += delta * 0.35 * motionMult;
-    }
-    if (cardsRef.current) {
-      cardsRef.current.rotation.y -= delta * 0.18 * motionMult;
-    }
-  });
-
-  const starPositions: ReadonlyArray<[number, number, number, number]> = [
-    [-1.08, 0.84, 0.12, 0.28],
-    [-0.56, 1.12, 0.24, 0.14],
-    [0.0, 1.24, 0.3, 0.0],
-    [0.56, 1.12, 0.24, -0.14],
-    [1.08, 0.84, 0.12, -0.28],
-  ];
-
-  return (
-    <group ref={groupRef} position={[-1.85, 0.05, -98.0]} scale={0.35}>
-      <StudioReflectionStage accent="#ddb653" y={-1.18} radius={2.3} opacity={0.9} />
-      {/* Five Extruded Brushed-Gold 3D Stars Forming a Regal Crown Arc */}
-      <group ref={crownRef}>
-        {starPositions.map(([sx, sy, sz, rz], idx) => (
-          <mesh key={idx} geometry={starGeo} position={[sx, sy, sz]} rotation={[0.08, 0, rz]}>
-            <meshPhysicalMaterial
-              color="#e6c15c"
-              metalness={0.97}
-              roughness={0.14}
-              bumpMap={pbr.brushedBump}
-              bumpScale={0.005}
-              roughnessMap={pbr.brushedRoughness}
-              clearcoat={0.9}
-              emissive="#ddb653"
-              emissiveIntensity={idx === 2 ? 0.35 : 0.22}
-            />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Central Faceted Emerald Brand Crest Gem */}
-      <mesh ref={coreRef} position={[0, -0.05, 0]}>
-        <octahedronGeometry args={[0.62, 0]} />
-        <meshPhysicalMaterial
-          color="#17a967"
-          metalness={0.45}
-          roughness={0.06}
-          clearcoat={1}
-          clearcoatRoughness={0.04}
-          emissive="#113b29"
-          emissiveIntensity={0.65}
-        />
-      </mesh>
-
-      {/* Dual Intersecting Brushed-Gold Laurel & Astrolabe Rings */}
-      <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2.4, 0.22, 0]}>
-        <torusGeometry args={[1.18, 0.026, 18, 96]} />
-        <meshPhysicalMaterial
-          color="#ddb653"
-          metalness={0.96}
-          roughness={0.15}
-          bumpMap={pbr.brushedBump}
-          bumpScale={0.006}
-          clearcoat={0.85}
-        />
-      </mesh>
-      <mesh position={[0, -0.05, 0]} rotation={[-Math.PI / 3.0, -0.35, 0.25]}>
-        <torusGeometry args={[1.48, 0.014, 14, 96]} />
-        <meshPhysicalMaterial
-          color="#17a967"
-          metalness={0.9}
-          roughness={0.18}
-          emissive="#17a967"
-          emissiveIntensity={0.32}
-        />
-      </mesh>
-
-      {/* Sculpted Obsidian & Gold Trophy Pedestal */}
-      <mesh position={[0, -1.08, 0]}>
-        <cylinderGeometry args={[0.88, 1.02, 0.14, 48]} />
-        <meshPhysicalMaterial
-          color="#111613"
-          metalness={0.9}
-          roughness={0.22}
-          bumpMap={pbr.anodizedBump}
-          bumpScale={0.004}
-          clearcoat={0.8}
-        />
-      </mesh>
-      <mesh position={[0, -1.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.89, 0.014, 14, 64]} />
-        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
-      </mesh>
-
-      {/* Three Floating Translucent Glass Editorial Review Plaques */}
-      <group ref={cardsRef} position={[0, -0.25, 0]}>
-        {[0, 1, 2].map((ci) => {
-          const ang = (ci / 3) * Math.PI * 2 + 0.4;
-          const rad = 1.42;
-          return (
-            <group
-              key={ci}
-              position={[Math.cos(ang) * rad, (ci - 1) * 0.22, Math.sin(ang) * rad]}
-              rotation={[0, -ang + Math.PI / 2, 0]}
-            >
-              <RoundedBox args={[0.68, 0.42, 0.024]} radius={0.03} smoothness={3}>
-                <meshPhysicalMaterial
-                  color="#0f1813"
-                  metalness={0.75}
-                  roughness={0.14}
-                  clearcoat={1}
-                  transparent
-                  opacity={0.86}
-                />
-              </RoundedBox>
-              {/* Five Gold Star Pips + Minimal Editorial Quote Bars */}
-              {[-0.2, -0.1, 0, 0.1, 0.2].map((px, pi) => (
-                <mesh key={pi} position={[px, 0.1, 0.016]}>
-                  <sphereGeometry args={[0.022, 10, 10]} />
-                  <meshStandardMaterial
-                    color="#ddb653"
-                    emissive="#ddb653"
-                    emissiveIntensity={0.65}
-                  />
-                </mesh>
-              ))}
-              <mesh position={[0, -0.02, 0.016]}>
-                <boxGeometry args={[0.46, 0.024, 0.004]} />
-                <meshStandardMaterial color="#f5f5f0" transparent opacity={0.65} />
-              </mesh>
-              <mesh position={[-0.08, -0.09, 0.016]}>
-                <boxGeometry args={[0.3, 0.02, 0.004]} />
-                <meshStandardMaterial color="#17a967" emissive="#17a967" emissiveIntensity={0.4} />
-              </mesh>
-            </group>
-          );
-        })}
-      </group>
     </group>
   );
 }
@@ -1885,7 +1535,7 @@ export interface SceneTransitionsProps {
 }
 
 /**
- * Coordinates all intermediate 3D scenes (Scenes 02 through 08 Reviews) along the Z-corridor.
+ * Coordinates all intermediate 3D scenes (Scenes 02 through 07) along the Z-corridor.
  */
 export function SceneTransitions({ onSelectService, onSelectMedia }: SceneTransitionsProps) {
   return (
@@ -1896,7 +1546,6 @@ export function SceneTransitions({ onSelectService, onSelectMedia }: SceneTransi
       <ContentGallery3D onSelectMedia={onSelectMedia} />
       <ArchitecturalUnfold />
       <ProcessCorridor />
-      <ReviewsTrophySculpture />
     </group>
   );
 }

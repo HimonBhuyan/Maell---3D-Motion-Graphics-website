@@ -5,10 +5,11 @@ import { SERVICE_SCULPTURE_ANCHORS } from '../data/galleryData';
 import { scrollStore } from '../hooks/useScrollProgress';
 
 /**
- * Scroll-driven continuous 3D camera journey along an exact 9-waypoint CatmullRom
- * spline (uniform Z-steps of 14 units, indexed directly via getPoint(t)) so every
- * writing section is guaranteed to have its matching 3D centerpiece framed squarely
- * on the opposite half of the viewport — with smooth click-to-focus zoom on Scene 03.
+ * Scroll-driven continuous 3D camera journey along an exact 8-waypoint CatmullRom
+ * spline (indexed directly via getPoint(t)) so Scenes 01–06 frame their alternating
+ * Left/Right 3D showcases squarely, Scene 07 flies straight through the 5 centered
+ * wormhole portals (z = -76..-88), and Scene 08 frames the centered Grand Convergence
+ * emblem high above the Reviews & Contact finale at (0, 1.05, -98.5).
  */
 export function CameraRig() {
   const smoothedProgress = useRef(0);
@@ -18,16 +19,15 @@ export function CameraRig() {
   const tempLook = useRef(new THREE.Vector3());
 
   const { posCurve, lookCurve } = useMemo(() => {
-    // 9 exact chapter waypoints (u = k / 8 hits waypoint k with zero millimeter error):
+    // 8 exact chapter waypoints (u = k / 7 hits waypoint k with zero drift):
     // 0: Hero (3D Right, z=0)
     // 1: Who We Are (3D Left, z=-14)
     // 2: Services 6-Model Gallery (3D Right, z=-28)
     // 3: Performance Attribution Network (3D Left, z=-42)
     // 4: Content & UGC Media Gallery (3D Right, z=-56)
     // 5: Build & Create Atelier (3D Left, z=-70)
-    // 6: How We Work 5-Stage Portals (3D Right, z=-84)
-    // 7: Client Reviews 5-Star Trophy (3D Left, z=-98)
-    // 8: Contact Grand Convergence Finale (3D Right, z=-112)
+    // 6: How We Work — fly straight through 5 centered wormhole portals (z = -76..-88)
+    // 7: Contact Finale — frame reconstructed emblem high above CTA at (0, 1.05, -98.5)
     const positionPoints = [
       new THREE.Vector3(0.25, 0.16, 6.4),
       new THREE.Vector3(-0.25, 0.14, -7.6),
@@ -35,9 +35,8 @@ export function CameraRig() {
       new THREE.Vector3(-0.25, 0.22, -35.6),
       new THREE.Vector3(0.25, 0.1, -49.4),
       new THREE.Vector3(-0.25, 0.22, -63.6),
-      new THREE.Vector3(0.25, 0.14, -77.6),
-      new THREE.Vector3(-0.25, 0.14, -91.6),
-      new THREE.Vector3(0.25, 0.16, -105.6),
+      new THREE.Vector3(0.08, -0.02, -79.5),
+      new THREE.Vector3(0.0, 0.45, -91.5),
     ];
 
     const lookAtPoints = [
@@ -47,9 +46,8 @@ export function CameraRig() {
       new THREE.Vector3(-0.4, 0.0, -42.0),
       new THREE.Vector3(0.4, 0.0, -56.0),
       new THREE.Vector3(-0.4, 0.0, -70.0),
-      new THREE.Vector3(0.4, 0.0, -84.0),
-      new THREE.Vector3(-0.45, 0.0, -98.0),
-      new THREE.Vector3(0.45, 0.08, -112.0),
+      new THREE.Vector3(0.0, 0.0, -87.5),
+      new THREE.Vector3(0.0, 0.72, -98.5),
     ];
 
     return {
@@ -78,9 +76,8 @@ export function CameraRig() {
       focusedService >= 0 && focusedService < SERVICE_SCULPTURE_ANCHORS.length;
 
     if (isFocusingService) {
-      // Intimate macro focus on the clicked Scene 03 service sculpture
       const anchor = SERVICE_SCULPTURE_ANCHORS[focusedService];
-      const ax = isMobile ? (focusedService % 2 === 0 ? 0.55 : -0.55) : anchor.pos[0];
+      const ax = isMobile ? (focusedService % 2 === 0 ? -0.68 : 0.68) : anchor.pos[0];
       const ay = anchor.pos[1];
       const az = anchor.pos[2];
 
@@ -92,7 +89,6 @@ export function CameraRig() {
       );
     } else {
       const t = THREE.MathUtils.clamp(smoothedProgress.current, 0, 1);
-      // Direct getPoint(t) ensures u = k/8 passes cleanly through waypoint k
       posCurve.getPoint(t, targetPos);
       lookCurve.getPoint(t, targetLook);
 

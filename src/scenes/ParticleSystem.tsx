@@ -63,12 +63,12 @@ const VERTEX_SHADER = /* glsl */ `
     p2.y += cos(uTime * 0.32 * uMotionScale + aSeed * 10.0) * 0.24 * uMotionScale;
 
     vec3 p3 = aFinale;
-    vec2 finLocal = p3.xy - vec2(1.85, 0.15);
+    vec2 finLocal = p3.xy - vec2(0.0, 1.05);
     float finR = length(finLocal);
     float finAngle = uTime * (0.32 / (0.65 + finR * 0.45)) * uMotionScale;
     float cf = cos(finAngle);
     float sf = sin(finAngle);
-    p3.xy = mat2(cf, -sf, sf, cf) * finLocal + vec2(1.85, 0.15);
+    p3.xy = mat2(cf, -sf, sf, cf) * finLocal + vec2(0.0, 1.05);
 
     vec3 pos = mix(p0, p1, w1);
     pos = mix(pos, p2, w2);
@@ -179,7 +179,7 @@ function HyperspaceStreaks() {
       const radius = 2.6 + rand() * 5.2;
       const x = Math.cos(angle) * radius;
       const y = Math.sin(angle) * radius * 0.72;
-      const z = 4.0 - rand() * 116.0;
+      const z = 4.0 - rand() * 102.0;
       const seed = rand();
 
       const headIdx = i * 6;
@@ -320,11 +320,11 @@ export function ParticleSystem() {
       }
 
       const zNorm = i / PARTICLE_COUNT;
-      const helixAngle = zNorm * Math.PI * 26 + r2 * 1.8;
+      const helixAngle = zNorm * Math.PI * 24 + r2 * 1.8;
       const helixR = 2.4 + Math.pow(r1, 0.85) * 5.8;
       corridorPos[i3] = Math.cos(helixAngle) * helixR;
       corridorPos[i3 + 1] = Math.sin(helixAngle) * helixR * 0.78;
-      corridorPos[i3 + 2] = -18.0 - zNorm * 88.0;
+      corridorPos[i3 + 2] = -18.0 - zNorm * 74.0;
 
       const fArm = i % 3;
       const fDist = 0.85 + Math.pow(r1, 0.8) * 3.1;
@@ -332,9 +332,9 @@ export function ParticleSystem() {
       const fLocalX = Math.cos(fTheta) * fDist;
       const fLocalY = Math.sin(fTheta) * fDist;
       const fThick = (r3 - 0.5) * 0.45;
-      finalePos[i3] = 1.85 + fLocalX;
-      finalePos[i3 + 1] = 0.15 + fLocalY * 0.44 + fThick;
-      finalePos[i3 + 2] = -112.0 + fLocalY * 0.84 + fThick * 0.5;
+      finalePos[i3] = fLocalX;
+      finalePos[i3 + 1] = 1.05 + fLocalY * 0.44 + fThick;
+      finalePos[i3 + 2] = -98.5 + fLocalY * 0.84 + fThick * 0.5;
 
       scales[i] = kind > 0.88 ? 1.55 + rand() * 1.15 : 0.38 + rand() * 0.72;
       seeds[i] = rand();

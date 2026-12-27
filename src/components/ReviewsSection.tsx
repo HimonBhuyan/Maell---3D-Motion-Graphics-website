@@ -131,12 +131,16 @@ export function ReviewsSection({ onModalStateChange }: ReviewsSectionProps) {
 
   return (
     <>
-      <div data-panel-reveal className="pointer-events-auto w-full">
-        <div className="maello-glass-panel rounded-3xl p-7 sm:p-9">
+      <div
+        id="reviews"
+        data-panel-reveal
+        className="pointer-events-auto mx-auto mb-10 w-full max-w-5xl"
+      >
+        <div className="maello-glass-panel rounded-3xl p-7 sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
-                08 · Client Reviews
+                Client Reviews
               </p>
               <h2 className="font-serif-display mt-2.5 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-4xl">
                 Words from brands we <span className="text-[#ddb653] italic">grow.</span>
@@ -201,7 +205,7 @@ export function ReviewsSection({ onModalStateChange }: ReviewsSectionProps) {
               </button>
             </div>
           ) : (
-            <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {reviews.map((item) => (
                 <article
                   key={item.id}
