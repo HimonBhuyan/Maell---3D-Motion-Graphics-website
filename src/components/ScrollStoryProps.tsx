@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   cartAnchors,
   characterAnchors,
+  companionFlightState,
   isWebGLStageActive,
   pencilAnchors,
   scrollMotionState,
@@ -993,20 +994,15 @@ export function CartPullTrack({
           </>
         )}
 
-        {/* EMPTY-BODY SCROLL CUE */}
-        {!reducedMotion && (
-          <div
-            ref={emptyHintRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center gap-2 px-6 text-center"
-            style={{ top: '170px' }}
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ddb653]/30 bg-[#0b120e]/75 px-4 py-1.5 text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_8px_#17a967]" />
-              {label}
-            </span>
-          </div>
-        )}
+        {/* MINIMAL STUDIO EYELET — ZERO BUSY HUD TEXT */}
+        <div
+          ref={emptyHintRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 z-10 hidden"
+          style={{ top: '170px' }}
+        >
+          <span>{label}</span>
+        </div>
 
         {/* LIVE HORIZONTAL BRAIDED TOW-CABLE SVG RIGHT INSIDE THE SECTION BODY */}
         {!reducedMotion && (
@@ -1090,13 +1086,9 @@ export function CartPullTrack({
             <div
               ref={sideClampRef}
               aria-hidden="true"
-              className="maello-hitch-clamp pointer-events-none absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-[#ddb653]/75 bg-[#0c1410]/95 px-2 py-3 shadow-[0_8px_22px_rgba(0,0,0,0.55)]"
+              className="pointer-events-none absolute z-30 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#f7e29a] bg-[#0b1510] shadow-[0_0_14px_rgba(221,182,83,0.75)]"
               style={{ top: '165px', left: direction === 'left-to-right' ? '92%' : '8%' }}
-            >
-              <span className="h-2.5 w-2.5 rounded-full bg-[#17a967] shadow-[0_0_10px_#17a967]" />
-              <span className="h-8 w-[2px] rounded-full bg-gradient-to-b from-[#ddb653] via-[#f7e29a] to-[#17a967]" />
-              <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
-            </div>
+            />
           )}
 
           <div className={`relative mx-auto w-full ${innerMaxClass} px-5 sm:px-6`}>{children}</div>
@@ -1162,11 +1154,7 @@ export function CharacterMediaStage({
       }
       if (badgeTextRef.current) {
         badgeTextRef.current.textContent =
-          p < 0.18
-            ? '3D Frame · Scroll to Morph'
-            : p < 0.85
-              ? 'Transforming → 3D FX'
-              : '3D FX Active';
+          p < 0.18 ? '3D Frame · Scroll to Morph' : p < 0.85 ? 'Transforming → 3D FX' : '3D FX Active';
       }
     };
 
@@ -1254,27 +1242,183 @@ export function CharacterMediaStage({
         className={`pointer-events-none absolute ${stageClassName}`}
       />
 
-      {/* Live Scroll-Morph FX Status Micro-Indicator */}
-      {!reducedMotion && webglReady && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-3.5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1"
-        >
-          <span
-            ref={badgeTextRef}
-            className="rounded-full border border-[#ddb653]/30 bg-[#080d0a]/72 px-2.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.16em] text-[#f4da8b] uppercase backdrop-blur-md"
-          >
-            3D Frame · Scroll to Morph
-          </span>
-          <div className="h-[2px] w-20 overflow-hidden rounded-full bg-white/15">
-            <div
-              ref={barRef}
-              className="h-full origin-left bg-gradient-to-r from-[#17a967] to-[#f4da8b]"
-              style={{ transform: 'scaleX(0.06)' }}
-            />
-          </div>
-        </div>
+      {/* Clean Studio Framing — Zero Busy HUD Pills Over the 3D Character */}
+      <div ref={barRef} className="hidden" aria-hidden="true" />
+      <span ref={badgeTextRef} className="hidden" aria-hidden="true" />
+    </div>
+  );
+}
+
+/**
+ * Tactile Magnetic CTA Wrapper:
+ * Gently pulls primary luxury buttons up to ±7px toward the desktop cursor with
+ * smooth elastic spring settle on mouse leave (auto-disabled on touch/reduced-motion).
+ */
+export function MagneticButton({
+  children,
+  className = '',
+  strength = 7,
+}: {
+  children: ReactNode;
+  className?: string;
+  strength?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia?.('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return;
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    el.style.transform = `translate3d(${(nx * strength).toFixed(1)}px, ${(ny * strength).toFixed(1)}px, 0)`;
+  };
+
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transform = 'translate3d(0px, 0px, 0px)';
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      className={`inline-block transition-transform duration-300 ease-out will-change-transform ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Continuous 3D Companion Character Dock (Hero -> About seamless 3D flight):
+ * Registers either the `hero` or `about` studio stage so the single sculpted 3D PBR
+ * Maello Character glides out of the Hero card across the open viewport and lands inside
+ * the About Studio stage as you scroll down (clean studio framing, zero busy HUD labels).
+ */
+export function CompanionCharacterDock({
+  slot,
+  reducedMotion = false,
+  fallback,
+  stageClassName = 'inset-0',
+}: {
+  slot: 'hero' | 'about';
+  reducedMotion?: boolean;
+  fallback?: ReactNode;
+  stageClassName?: string;
+}) {
+  const webglReady = useWebGLReady(reducedMotion);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const dock = dockRef.current;
+    if (!root || !dock || reducedMotion) return;
+
+    if (slot === 'hero') {
+      companionFlightState.heroDockEl = dock;
+      companionFlightState.flightProgress = 0;
+      companionFlightState.exitOpacity = 1;
+    } else {
+      companionFlightState.aboutDockEl = dock;
+    }
+
+    const onMouse = (e: globalThis.MouseEvent) => {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      companionFlightState.mouseX = Math.max(-1, Math.min(1, (e.clientX / vw) * 2 - 1));
+      companionFlightState.mouseY = Math.max(-1, Math.min(1, (e.clientY / vh) * 2 - 1));
+    };
+
+    if (slot === 'hero') {
+      window.addEventListener('mousemove', onMouse, { passive: true });
+    }
+
+    let flightTween: gsap.core.Tween | null = null;
+    let exitTween: gsap.core.Tween | null = null;
+
+    if (slot === 'about') {
+      const proxy = { f: 0, ex: 1 };
+      flightTween = gsap.to(proxy, {
+        f: 1,
+        ease: 'none',
+        onUpdate: () => {
+          companionFlightState.flightProgress = proxy.f;
+        },
+        scrollTrigger: {
+          trigger: '#about',
+          start: 'top 98%',
+          end: 'top 24%',
+          scrub: 0.4,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      exitTween = gsap.to(proxy, {
+        ex: 0,
+        ease: 'none',
+        onUpdate: () => {
+          companionFlightState.exitOpacity = proxy.ex;
+        },
+        scrollTrigger: {
+          trigger: '#about',
+          start: 'bottom 45%',
+          end: 'bottom 5%',
+          scrub: 0.35,
+          invalidateOnRefresh: true,
+        },
+      });
+    }
+
+    return () => {
+      if (slot === 'hero') {
+        window.removeEventListener('mousemove', onMouse);
+        if (companionFlightState.heroDockEl === dock) {
+          companionFlightState.heroDockEl = null;
+        }
+      } else if (companionFlightState.aboutDockEl === dock) {
+        companionFlightState.aboutDockEl = null;
+      }
+      flightTween?.scrollTrigger?.kill();
+      flightTween?.kill();
+      exitTween?.scrollTrigger?.kill();
+      exitTween?.kill();
+    };
+  }, [reducedMotion, slot]);
+
+  return (
+    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#070d0a]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 58% at 50% 42%, rgba(23,169,103,0.22), transparent 68%), radial-gradient(ellipse 55% 45% at 50% 62%, rgba(221,182,83,0.16), transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-15"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(221,182,83,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(221,182,83,0.2) 1px, transparent 1px)',
+          backgroundSize: '40px 40px',
+        }}
+      />
+
+      {(!webglReady || reducedMotion) && fallback && (
+        <div className="absolute inset-0">{fallback}</div>
       )}
+
+      <div
+        ref={dockRef}
+        aria-hidden="true"
+        className={`pointer-events-none absolute ${stageClassName}`}
+      />
     </div>
   );
 }

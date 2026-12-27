@@ -17,7 +17,7 @@ import {
   PerformanceTelemetryMotion,
   ServiceMotionScene,
 } from './AnimatedAgencyScenes';
-import { CharacterMediaStage, Tilt3DCard } from './ScrollStoryProps';
+import { CharacterMediaStage, CompanionCharacterDock, Tilt3DCard } from './ScrollStoryProps';
 
 const SERVICE_BADGES: ReadonlyArray<string> = [
   'Meta · Google · YouTube',
@@ -44,9 +44,8 @@ export function HeroAgencyBoard({ reducedMotion = false }: { reducedMotion?: boo
         >
           <div className="relative aspect-[4/5] w-full" style={{ transformStyle: 'preserve-3d' }}>
             <div className="absolute inset-0 overflow-hidden rounded-3xl">
-              <CharacterMediaStage
-                mode="hero"
-                fromTop
+              <CompanionCharacterDock
+                slot="hero"
                 reducedMotion={reducedMotion}
                 stageClassName="inset-x-0 top-12 bottom-28"
                 fallback={<HeroProductionMotion />}
@@ -324,10 +323,10 @@ export function AgencyPillarsGrid({ reducedMotion = false }: { reducedMotion?: b
     <div className="space-y-4">
       <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12 bg-[#08100c]">
         <div className="relative aspect-[16/9] w-full overflow-hidden">
-          <CharacterMediaStage
-            mode="pipeline"
+          <CompanionCharacterDock
+            slot="about"
             reducedMotion={reducedMotion}
-            stageClassName="inset-x-0 top-6 bottom-12"
+            stageClassName="inset-x-0 top-4 bottom-12"
             fallback={<AgencyPipelineMotion />}
           />
           <div

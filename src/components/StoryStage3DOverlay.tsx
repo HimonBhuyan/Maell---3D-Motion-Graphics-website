@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   cartAnchors,
   characterAnchors,
+  companionFlightState,
   pencilAnchors,
   setWebGLStageActive,
 } from '../animations/storyStageStore';
@@ -12,7 +13,8 @@ import type { CartCargoVariant, CharacterStageMode } from '../animations/storySt
 interface ArticulatedCharacter3D {
   root: THREE.Group;
   head: THREE.Group;
-  halo: THREE.Mesh;
+  haloInner: THREE.Mesh;
+  haloOuter: THREE.Mesh;
   eyeL: THREE.Mesh;
   eyeR: THREE.Mesh;
   armL: THREE.Group;
@@ -58,79 +60,178 @@ interface CharacterMediaRig3D {
   particleSeeds: Float32Array;
 }
 
+/** Generates a fine procedural brushed champagne-metal texture in memory (zero network assets). */
+function createBrushedMetalTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y++) {
+      const shade = 112 + Math.floor(Math.random() * 34);
+      ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+      ctx.fillRect(0, y, 256, 1);
+      for (let s = 0; s < 5; s++) {
+        const x = Math.random() * 256;
+        const w = 22 + Math.random() * 68;
+        const streak = 96 + Math.floor(Math.random() * 64);
+        ctx.fillStyle = `rgba(${streak},${streak},${streak},0.35)`;
+        ctx.fillRect(x, y, w, 1);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+/** Generates a genuinely soft feathered Gaussian radial contact shadow texture. */
+function createSoftShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0.56)');
+    grad.addColorStop(0.42, 'rgba(0, 0, 0, 0.28)');
+    grad.addColorStop(0.75, 'rgba(0, 0, 0, 0.08)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+/** Custom GLSL Fresnel rim-glow shader producing an ethereal emerald-champagne edge aura. */
+function createFresnelAuraMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColorGold: { value: new THREE.Color('#fae49e') },
+      uColorEmerald: { value: new THREE.Color('#2de08b') },
+      uTime: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColorGold;
+      uniform vec3 uColorEmerald;
+      uniform float uTime;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 v = normalize(vViewPos);
+        float fresnel = pow(1.0 - clamp(abs(dot(n, v)), 0.0, 1.0), 2.7);
+        float shift = 0.5 + 0.5 * sin(uTime * 1.4 + n.y * 3.0);
+        vec3 col = mix(uColorEmerald, uColorGold, shift);
+        gl_FragColor = vec4(col, fresnel * 0.62);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+}
+
 function createSharedMaterials() {
+  const brushedTex = createBrushedMetalTexture();
+  const softShadowTex = createSoftShadowTexture();
+
   const gold = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#e6c05e'),
-    metalness: 0.92,
-    roughness: 0.22,
-    envMapIntensity: 1.45,
+    metalness: 0.94,
+    roughness: 0.24,
+    roughnessMap: brushedTex,
+    bumpMap: brushedTex,
+    bumpScale: 0.008,
+    envMapIntensity: 1.55,
   });
 
   const goldBright = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#fae49e'),
-    metalness: 0.95,
-    roughness: 0.14,
-    envMapIntensity: 1.7,
+    metalness: 0.96,
+    roughness: 0.16,
+    roughnessMap: brushedTex,
+    bumpMap: brushedTex,
+    bumpScale: 0.006,
+    envMapIntensity: 1.8,
   });
 
   const goldDark = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#8e6416'),
     metalness: 0.88,
     roughness: 0.34,
-    envMapIntensity: 1.2,
+    bumpMap: brushedTex,
+    bumpScale: 0.008,
+    envMapIntensity: 1.25,
   });
 
   const obsidian = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#131b16'),
-    metalness: 0.58,
-    roughness: 0.3,
-    envMapIntensity: 1.2,
+    color: new THREE.Color('#121a15'),
+    metalness: 0.62,
+    roughness: 0.26,
+    envMapIntensity: 1.35,
   });
 
   const visorGlass = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#07120c'),
-    metalness: 0.92,
-    roughness: 0.08,
-    envMapIntensity: 1.85,
+    color: new THREE.Color('#06110b'),
+    metalness: 0.94,
+    roughness: 0.06,
+    envMapIntensity: 2.0,
   });
 
   const holoGlass = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#11402b'),
-    emissive: new THREE.Color('#0e5936'),
-    emissiveIntensity: 0.65,
-    metalness: 0.45,
-    roughness: 0.18,
+    color: new THREE.Color('#10402b'),
+    emissive: new THREE.Color('#0d5935'),
+    emissiveIntensity: 0.68,
+    metalness: 0.48,
+    roughness: 0.16,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.9,
   });
 
   const rubber = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#191f1c'),
-    metalness: 0.12,
-    roughness: 0.86,
+    color: new THREE.Color('#181f1b'),
+    metalness: 0.14,
+    roughness: 0.85,
   });
 
   const emerald = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#18b36d'),
     emissive: new THREE.Color('#0c5e38'),
-    emissiveIntensity: 0.55,
-    metalness: 0.68,
-    roughness: 0.25,
-    envMapIntensity: 1.3,
+    emissiveIntensity: 0.58,
+    metalness: 0.72,
+    roughness: 0.22,
+    envMapIntensity: 1.38,
   });
 
   const emeraldGlow = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#3af29c'),
+    color: new THREE.Color('#42f5a2'),
     emissive: new THREE.Color('#17a967'),
-    emissiveIntensity: 2.1,
+    emissiveIntensity: 2.25,
     metalness: 0.2,
-    roughness: 0.18,
+    roughness: 0.16,
   });
+
+  const eyeHighlight = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff') });
 
   const headlampMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#fff6d2'),
     emissive: new THREE.Color('#ffde82'),
-    emissiveIntensity: 2.2,
+    emissiveIntensity: 2.3,
     roughness: 0.1,
   });
 
@@ -156,13 +257,17 @@ function createSharedMaterials() {
   });
 
   const shadowMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#000000'),
+    map: softShadowTex,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.85,
     depthWrite: false,
   });
 
+  const fresnelAura = createFresnelAuraMaterial();
+
   return {
+    brushedTex,
+    softShadowTex,
     gold,
     goldBright,
     goldDark,
@@ -172,189 +277,210 @@ function createSharedMaterials() {
     rubber,
     emerald,
     emeraldGlow,
+    eyeHighlight,
     headlampMat,
     beamMat,
     wood,
     graphite,
     shadowMat,
+    fresnelAura,
   };
 }
 
 type MaterialLibrary = ReturnType<typeof createSharedMaterials>;
 
 /**
- * Builds the articulated 3D PBR Maello Creative Director Character:
- * Sleek brushed champagne-gold & matte-obsidian sculpted chassis, glossy visor with
- * expressive blinking glowing emerald LED eyes, hovering golden halo crown,
- * articulated arms/hands, and glowing anti-gravity emerald hover ring.
+ * Builds the sculpted 3D PBR Maello Creative Director Character:
+ * Contoured LatheGeometry obsidian torso & hover-pod, brushed-gold chamfered helmet
+ * with custom GLSL Fresnel emerald-gold rim aura, glossy visor with blinking LED eyes
+ * & specular glints, dual concentric crown halos, and sculpted articulated arms.
  */
 function buildMaelloCharacter3D(mats: MaterialLibrary): ArticulatedCharacter3D {
   const root = new THREE.Group();
 
-  // Articulated Head Group (tracks cursor & reacts to scroll transformations)
   const head = new THREE.Group();
-  head.position.set(0, 0.74, 0);
+  head.position.set(0, 0.75, 0);
   root.add(head);
 
-  // Rounded Helmet Shell (Brushed Gold + Obsidian Side Pods)
-  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), mats.goldBright);
-  helmet.scale.set(1.06, 0.94, 0.96);
+  // Sculpted Helmet Shell + Ethereal Fresnel Rim-Glow Shell
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.41, 28, 22), mats.goldBright);
+  helmet.scale.set(1.07, 0.94, 0.96);
   head.add(helmet);
 
-  // Glossy Dark Studio Visor Faceplate
-  const visor = new THREE.Mesh(new THREE.SphereGeometry(0.365, 22, 18), mats.visorGlass);
-  visor.scale.set(1.02, 0.72, 0.68);
+  const helmetAura = new THREE.Mesh(new THREE.SphereGeometry(0.432, 24, 18), mats.fresnelAura);
+  helmetAura.scale.set(1.07, 0.94, 0.96);
+  head.add(helmetAura);
+
+  // Glossy Recessed Studio Visor Faceplate
+  const visor = new THREE.Mesh(new THREE.SphereGeometry(0.365, 24, 18), mats.visorGlass);
+  visor.scale.set(1.03, 0.72, 0.68);
   visor.position.set(0, -0.02, 0.21);
   head.add(visor);
 
-  // Expressive Glowing Emerald LED Pill-Eyes (Blink periodically!)
-  const eyeGeo = new THREE.CapsuleGeometry(0.048, 0.07, 8, 12);
+  // Expressive Glowing Emerald LED Pill-Eyes + Crisp White Specular Glints
+  const eyeGeo = new THREE.CapsuleGeometry(0.048, 0.072, 8, 14);
+  const glintGeo = new THREE.SphereGeometry(0.014, 8, 8);
+
   const eyeL = new THREE.Mesh(eyeGeo, mats.emeraldGlow);
   eyeL.position.set(-0.14, 0.01, 0.44);
+  const glintL = new THREE.Mesh(glintGeo, mats.eyeHighlight);
+  glintL.position.set(0.018, 0.032, 0.045);
+  eyeL.add(glintL);
   head.add(eyeL);
 
   const eyeR = new THREE.Mesh(eyeGeo, mats.emeraldGlow);
   eyeR.position.set(0.14, 0.01, 0.44);
+  const glintR = new THREE.Mesh(glintGeo, mats.eyeHighlight);
+  glintR.position.set(0.018, 0.032, 0.045);
+  eyeR.add(glintR);
   head.add(eyeR);
 
-  // Sleek Studio Earphone Pods on Both Sides of Helmet
-  const earGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16).rotateZ(Math.PI / 2);
+  // Sculpted Studio Earphone Pods
+  const earGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.095, 20).rotateZ(Math.PI / 2);
   [-0.45, 0.45].forEach((x) => {
     const ear = new THREE.Mesh(earGeo, mats.obsidian);
     ear.position.set(x, 0, 0);
     head.add(ear);
     const earRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.11, 0.022, 8, 18).rotateY(Math.PI / 2),
+      new THREE.TorusGeometry(0.11, 0.022, 10, 22).rotateY(Math.PI / 2),
       mats.emeraldGlow
     );
     earRing.position.set(x > 0 ? x + 0.05 : x - 0.05, 0, 0);
     head.add(earRing);
   });
 
-  // Hovering Brushed-Gold Crown Halo Ring Above Helmet
-  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.028, 10, 28), mats.goldBright);
-  halo.rotation.x = Math.PI / 2 - 0.18;
-  halo.position.set(0, 0.52, 0);
-  head.add(halo);
+  // Dual Thin Concentric Floating Brushed-Gold Crown Halos
+  const haloInner = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.02, 10, 32), mats.goldBright);
+  haloInner.rotation.x = Math.PI / 2 - 0.18;
+  haloInner.position.set(0, 0.51, 0);
+  head.add(haloInner);
 
-  // Neck Joint Ring
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.16, 14), mats.obsidian);
-  neck.position.set(0, 0.34, 0);
-  root.add(neck);
+  const haloOuter = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.012, 10, 36), mats.emeraldGlow);
+  haloOuter.rotation.x = Math.PI / 2 + 0.14;
+  haloOuter.position.set(0, 0.55, 0);
+  head.add(haloOuter);
 
-  // Sculpted Torso (Matte Obsidian Core + Brushed-Gold Collar + Glowing Emerald Emblem)
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.42, 12, 20), mats.obsidian);
-  torso.scale.set(1.04, 1, 0.84);
-  torso.position.set(0, -0.04, 0);
+  // Sculpted Contoured Torso & Tapered Hover-Pod via LatheGeometry (Smooth Studio Curves!)
+  const torsoProfile = [
+    new THREE.Vector2(0.001, -0.78),
+    new THREE.Vector2(0.14, -0.7),
+    new THREE.Vector2(0.23, -0.46),
+    new THREE.Vector2(0.21, -0.34),
+    new THREE.Vector2(0.32, -0.06),
+    new THREE.Vector2(0.35, 0.16),
+    new THREE.Vector2(0.24, 0.28),
+    new THREE.Vector2(0.14, 0.34),
+    new THREE.Vector2(0.001, 0.36),
+  ];
+  const torsoGeo = new THREE.LatheGeometry(torsoProfile, 28);
+  const torso = new THREE.Mesh(torsoGeo, mats.obsidian);
+  torso.scale.set(1.04, 1, 0.88);
   root.add(torso);
 
-  const chestArmor = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 10, 24), mats.gold);
-  chestArmor.rotation.x = Math.PI / 2;
-  chestArmor.position.set(0, 0.2, 0);
-  root.add(chestArmor);
+  const torsoAura = new THREE.Mesh(torsoGeo, mats.fresnelAura);
+  torsoAura.scale.set(1.08, 1.02, 0.92);
+  root.add(torsoAura);
 
-  const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mats.emeraldGlow);
-  chestCore.position.set(0, 0.02, 0.28);
+  // Brushed-Gold Collar & Waist Accent Rings
+  const chestCollar = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.044, 12, 28), mats.goldBright);
+  chestCollar.rotation.x = Math.PI / 2;
+  chestCollar.position.set(0, 0.23, 0);
+  root.add(chestCollar);
+
+  const waistRing = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.032, 10, 26), mats.gold);
+  waistRing.rotation.x = Math.PI / 2;
+  waistRing.position.set(0, -0.4, 0);
+  root.add(waistRing);
+
+  const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.115, 0), mats.emeraldGlow);
+  chestCore.position.set(0, 0.04, 0.29);
   root.add(chestCore);
 
-  // Articulated Left Arm & Hand (Pivot at Shoulder!)
-  const armL = new THREE.Group();
-  armL.position.set(-0.44, 0.18, 0.02);
-  const shoulderGeo = new THREE.SphereGeometry(0.11, 14, 14);
-  const armTubeGeo = new THREE.CapsuleGeometry(0.075, 0.36, 8, 12);
-  const handGeo = new THREE.SphereGeometry(0.115, 14, 14);
+  // Sculpted Articulated Arms with Layered Brushed-Gold Shoulder Pauldrons
+  const pauldronGeo = new THREE.SphereGeometry(0.125, 16, 14);
+  const armTubeGeo = new THREE.CapsuleGeometry(0.072, 0.36, 10, 14);
+  const cuffGeo = new THREE.TorusGeometry(0.078, 0.02, 8, 18);
+  const handGeo = new THREE.SphereGeometry(0.11, 16, 14);
 
-  armL.add(new THREE.Mesh(shoulderGeo, mats.gold));
+  const armL = new THREE.Group();
+  armL.position.set(-0.45, 0.19, 0.02);
+  const pauldronL = new THREE.Mesh(pauldronGeo, mats.goldBright);
+  pauldronL.scale.set(1.15, 0.88, 1);
+  armL.add(pauldronL);
   const armLTube = new THREE.Mesh(armTubeGeo, mats.obsidian);
   armLTube.position.set(-0.04, -0.24, 0.12);
   armLTube.rotation.x = -0.45;
   armL.add(armLTube);
+  const cuffL = new THREE.Mesh(cuffGeo, mats.gold);
+  cuffL.position.set(-0.055, -0.35, 0.22);
+  cuffL.rotation.x = Math.PI / 2 - 0.45;
+  armL.add(cuffL);
   const handL = new THREE.Mesh(handGeo, mats.goldBright);
-  handL.position.set(-0.06, -0.42, 0.28);
+  handL.position.set(-0.06, -0.43, 0.29);
   armL.add(handL);
   root.add(armL);
 
-  // Articulated Right Arm & Hand (Pivot at Shoulder!)
   const armR = new THREE.Group();
-  armR.position.set(0.44, 0.18, 0.02);
-  armR.add(new THREE.Mesh(shoulderGeo, mats.gold));
+  armR.position.set(0.45, 0.19, 0.02);
+  const pauldronR = new THREE.Mesh(pauldronGeo, mats.goldBright);
+  pauldronR.scale.set(1.15, 0.88, 1);
+  armR.add(pauldronR);
   const armRTube = new THREE.Mesh(armTubeGeo, mats.obsidian);
   armRTube.position.set(0.04, -0.24, 0.12);
   armRTube.rotation.x = -0.45;
   armR.add(armRTube);
+  const cuffR = new THREE.Mesh(cuffGeo, mats.gold);
+  cuffR.position.set(0.055, -0.35, 0.22);
+  cuffR.rotation.x = Math.PI / 2 - 0.45;
+  armR.add(cuffR);
   const handR = new THREE.Mesh(handGeo, mats.goldBright);
-  handR.position.set(0.06, -0.42, 0.28);
+  handR.position.set(0.06, -0.43, 0.29);
   armR.add(handR);
   root.add(armR);
 
-  // Sleek Lower Hover Pod + Glowing Emerald Anti-Gravity Thruster Ring
-  const lowerBelt = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.042, 10, 20), mats.goldBright);
-  lowerBelt.rotation.x = Math.PI / 2;
-  lowerBelt.position.set(0, -0.44, 0);
-  root.add(lowerBelt);
-
-  const hoverCone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.32, 18), mats.obsidian);
-  hoverCone.rotation.x = Math.PI;
-  hoverCone.position.set(0, -0.62, 0);
-  root.add(hoverCone);
-
+  // Glowing Emerald Anti-Gravity Hover Thruster Ring
   const thrusterRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.26, 0.032, 10, 24),
+    new THREE.TorusGeometry(0.26, 0.03, 12, 28),
     mats.emeraldGlow
   );
   thrusterRing.rotation.x = Math.PI / 2;
   thrusterRing.position.set(0, -0.84, 0);
   root.add(thrusterRing);
 
-  return { root, head, halo, eyeL, eyeR, armL, armR, thrusterRing };
+  return { root, head, haloInner, haloOuter, eyeL, eyeR, armL, armR, thrusterRing };
 }
 
-/**
- * Builds the 3D Character Media-to-Effects Transform Stage:
- * - At morph = 0: Character calmly holds a glossy 3D holographic Media Frame in both hands.
- * - On scroll down (morph = 0 -> 1): Character raises arms, splits the media frame into
- *   8 orbiting 3D glass/gold shards, deploys gyroscopic energy rings, raises mode-specific
- *   3D agency sculptures, and ignites 72 swirling 3D gold & emerald particles!
- */
 function buildCharacterMediaRig(
   mode: CharacterStageMode,
   mats: MaterialLibrary
 ): CharacterMediaRig3D {
   const root = new THREE.Group();
 
-  // Articulated 3D Maello Character positioned at center-back of stage
   const character = buildMaelloCharacter3D(mats);
-  character.root.position.set(0, -0.06, -0.25);
+  character.root.position.set(0, -0.06, -0.22);
   root.add(character.root);
 
-  // Soft Ground Shadow beneath Hovering Character
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24), mats.shadowMat);
+  // Soft Feathered Radial Contact Shadow Beneath Hovering Character
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.9), mats.shadowMat);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(0, -1.16, -0.25);
+  shadow.position.set(0, -1.16, -0.22);
   root.add(shadow);
 
-  // 1. INITIAL STATE: Glossy 3D Holographic Media Frame Held Directly in Character's Hands
+  // Held 3D Holographic Media Frame (Glossy Glass + Brushed Gold Chamfer Bezel)
   const mediaFrame = new THREE.Group();
   mediaFrame.position.set(0, -0.24, 0.56);
-
-  const frameBorder = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.84, 0.07), mats.goldBright);
-  mediaFrame.add(frameBorder);
-
-  const frameGlass = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.72, 0.09), mats.holoGlass);
-  mediaFrame.add(frameGlass);
-
-  // Embossed Media Play / Creative Icon on the Held Card
+  mediaFrame.add(new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.84, 0.07), mats.goldBright));
+  mediaFrame.add(new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.72, 0.09), mats.holoGlass));
   const cardPlay = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.24, 3), mats.goldBright);
   cardPlay.rotation.z = -Math.PI / 2;
   cardPlay.position.set(0.02, 0.02, 0.08);
   mediaFrame.add(cardPlay);
-
   const cardAccentBar = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.055, 0.1), mats.emeraldGlow);
   cardAccentBar.position.set(0, -0.24, 0.06);
   mediaFrame.add(cardAccentBar);
   root.add(mediaFrame);
 
-  // 2. MORPHED SHARDS: 8 Floating 3D Metallic/Glass Mosaic Tiles Exploding Outward on Scroll!
+  // 8 Exploding 3D Metallic/Glass Shards
   const shardsGroup = new THREE.Group();
   root.add(shardsGroup);
   const shards: CharacterMediaRig3D['shards'] = [];
@@ -380,22 +506,20 @@ function buildCharacterMediaRig(
     });
   }
 
-  // 3. GYROSCOPIC ENERGY RINGS Expanding Around the Character on Scroll Down
-  const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.026, 12, 48), mats.goldBright);
+  // Twin Gyroscopic Energy Rings
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.024, 12, 48), mats.goldBright);
   ringA.position.set(0, 0.06, -0.1);
   root.add(ringA);
 
-  const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.022, 12, 44), mats.emeraldGlow);
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.02, 12, 44), mats.emeraldGlow);
   ringB.position.set(0, 0.06, -0.1);
   root.add(ringB);
 
-  // 4. MODE-SPECIFIC 3D AGENCY EFFECT SCULPTURES Materializing From the Transformed Frame
   const modeGroup = new THREE.Group();
   root.add(modeGroup);
   const modeChildren: THREE.Object3D[] = [];
 
   if (mode === 'performance') {
-    // 5 Rising Metallic Growth Pillars + Spinning Golden Target Ring
     const barHeights = [0.45, 0.72, 1.02, 1.28, 1.56];
     barHeights.forEach((h, idx) => {
       const pillar = new THREE.Mesh(
@@ -406,24 +530,23 @@ function buildCharacterMediaRig(
       modeGroup.add(pillar);
       modeChildren.push(pillar);
     });
-  } else if (mode === 'pipeline') {
-    // 3 Orbiting Unified Agency Orbs (Strategy · Creative · Growth)
+  } else if (mode === 'pipeline' || mode === 'hero') {
+    // 3 Orbiting Unified Agency Orbs (Strategy · Creative · Growth) materializing as Character lands in About!
     for (let i = 0; i < 3; i++) {
       const a = (i / 3) * Math.PI * 2;
       const orbGroup = new THREE.Group();
-      orbGroup.position.set(Math.cos(a) * 1.25, Math.sin(a) * 0.55 + 0.1, Math.sin(a) * 0.65);
+      orbGroup.position.set(Math.cos(a) * 1.25, Math.sin(a) * 0.52 + 0.1, Math.sin(a) * 0.65);
       orbGroup.add(
         new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.24, 1),
+          new THREE.OctahedronGeometry(0.23, 1),
           i === 1 ? mats.goldBright : mats.emerald
         )
       );
-      orbGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.022, 8, 22), mats.goldBright));
+      orbGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.02, 10, 24), mats.goldBright));
       modeGroup.add(orbGroup);
       modeChildren.push(orbGroup);
     }
-  } else if (mode === 'reels') {
-    // Floating 9:16 Vertical Hologram Reel + Glowing Ring-Light Halo
+  } else {
     const reelPhone = new THREE.Group();
     reelPhone.position.set(0.98, 0.24, 0.38);
     reelPhone.add(new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.96, 0.08), mats.obsidian));
@@ -436,43 +559,22 @@ function buildCharacterMediaRig(
     modeChildren.push(reelPhone);
 
     const studioHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.46, 0.04, 12, 28),
+      new THREE.TorusGeometry(0.46, 0.038, 12, 28),
       mats.headlampMat
     );
     studioHalo.position.set(-1.02, 0.3, 0.32);
     modeGroup.add(studioHalo);
     modeChildren.push(studioHalo);
-  } else {
-    // 'hero': Twin Floating Golden Diamond Prisms + Vertical Mini-Reel Satellites
-    [-1.18, 1.18].forEach((x, idx) => {
-      const sat = new THREE.Group();
-      sat.position.set(x, idx === 0 ? 0.35 : -0.1, 0.32);
-      sat.add(
-        new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.24, 0),
-          idx === 0 ? mats.goldBright : mats.emeraldGlow
-        )
-      );
-      sat.add(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 8, 24), mats.gold));
-      modeGroup.add(sat);
-      modeChildren.push(sat);
-    });
   }
 
-  // 5. SWIRLING 3D GOLD & EMERALD PARTICLE VORTEX (72 Particles Bursting Out on Scroll!)
+  // 72 Swirling 3D Gold & Emerald Vortex Particles
   const pCount = 72;
   const pPos = new Float32Array(pCount * 3);
   const particleSeeds = new Float32Array(pCount * 3);
   for (let i = 0; i < pCount; i++) {
-    const theta = Math.random() * Math.PI * 2;
-    const radius = 0.65 + Math.random() * 1.15;
-    const yOff = (Math.random() - 0.5) * 1.5;
-    particleSeeds[i * 3] = theta;
-    particleSeeds[i * 3 + 1] = radius;
-    particleSeeds[i * 3 + 2] = yOff;
-    pPos[i * 3] = 0;
-    pPos[i * 3 + 1] = -0.2;
-    pPos[i * 3 + 2] = 0.4;
+    particleSeeds[i * 3] = Math.random() * Math.PI * 2;
+    particleSeeds[i * 3 + 1] = 0.65 + Math.random() * 1.15;
+    particleSeeds[i * 3 + 2] = (Math.random() - 0.5) * 1.5;
   }
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
@@ -502,15 +604,9 @@ function buildCharacterMediaRig(
   };
 }
 
-/**
- * Builds a chunky 3D rubber wheel with 12 physical tread lugs, brushed-gold machined rim,
- * 6 real cylindrical spokes, and an emerald center hub cap.
- */
 function buildWheel3D(mats: MaterialLibrary): THREE.Group {
   const wheel = new THREE.Group();
-
-  const tire = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.115, 14, 28), mats.rubber);
-  wheel.add(tire);
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.115, 14, 28), mats.rubber));
 
   const lugGeo = new THREE.BoxGeometry(0.085, 0.065, 0.22);
   for (let i = 0; i < 12; i++) {
@@ -521,8 +617,7 @@ function buildWheel3D(mats: MaterialLibrary): THREE.Group {
     wheel.add(lug);
   }
 
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.042, 12, 24), mats.goldBright);
-  wheel.add(rim);
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.042, 12, 24), mats.goldBright));
 
   const spokeGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.48, 8);
   for (let i = 0; i < 3; i++) {
@@ -542,9 +637,6 @@ function buildWheel3D(mats: MaterialLibrary): THREE.Group {
   return wheel;
 }
 
-/**
- * Builds distinct, tactile 3D social media agency props stacked inside the cart basket.
- */
 function buildCargo3D(variant: CartCargoVariant, mats: MaterialLibrary): THREE.Group {
   const cargo = new THREE.Group();
 
@@ -568,49 +660,6 @@ function buildCargo3D(variant: CartCargoVariant, mats: MaterialLibrary): THREE.G
     innerRing.position.set(0.72, 0.6, 0.08);
     innerRing.rotation.y = -0.28;
     cargo.add(innerRing);
-    return cargo;
-  }
-
-  if (variant === 'reels') {
-    const phone = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.02, 0.09), mats.obsidian);
-    phone.position.set(-0.4, 0.58, 0.12);
-    phone.rotation.set(0, 0.22, 0.1);
-    cargo.add(phone);
-
-    const phoneBezel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.06, 0.05), mats.goldBright);
-    phoneBezel.position.set(-0.4, 0.58, 0.09);
-    phoneBezel.rotation.set(0, 0.22, 0.1);
-    cargo.add(phoneBezel);
-
-    const clapper = new THREE.Group();
-    clapper.position.set(0.46, 0.52, -0.05);
-    clapper.rotation.set(0, -0.22, -0.08);
-    clapper.add(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.64, 0.1), mats.obsidian));
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.14, 0.12), mats.goldBright);
-    topBar.position.set(0, 0.41, 0);
-    topBar.rotation.z = 0.18;
-    clapper.add(topBar);
-    cargo.add(clapper);
-    return cargo;
-  }
-
-  if (variant === 'build') {
-    const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.07, 0.62), mats.gold);
-    laptopBase.position.set(-0.22, 0.12, 0);
-    laptopBase.rotation.y = 0.16;
-    cargo.add(laptopBase);
-
-    const laptopScreen = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.68, 0.06), mats.obsidian);
-    laptopScreen.position.set(-0.27, 0.46, -0.25);
-    laptopScreen.rotation.set(-0.22, 0.16, 0);
-    cargo.add(laptopScreen);
-
-    [mats.goldBright, mats.emerald].forEach((m, idx) => {
-      const tile = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.72, 0.08), m);
-      tile.position.set(0.58 + idx * 0.14, 0.44 + idx * 0.06, 0.12 - idx * 0.14);
-      tile.rotation.set(0, -0.3, -0.14 + idx * 0.12);
-      cargo.add(tile);
-    });
     return cargo;
   }
 
@@ -644,19 +693,15 @@ function buildCargo3D(variant: CartCargoVariant, mats: MaterialLibrary): THREE.G
   return cargo;
 }
 
-/**
- * Constructs a complete real-time 3D PBR Maello Studio Tow-Cart steered by an articulated
- * 3D Maello Character Operator gripping the golden rear handle bar!
- */
 function buildCart3DRig(variant: CartCargoVariant, mats: MaterialLibrary): CartRig3D {
   const root = new THREE.Group();
   const bodyTilt = new THREE.Group();
   root.add(bodyTilt);
 
-  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(1.75, 28), mats.shadowMat);
+  // Soft Feathered Radial Ground Contact Shadow Beneath Cart Tires
+  const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.9), mats.shadowMat);
   shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.scale.set(1.12, 0.44, 1);
-  shadowPlane.position.set(0, -0.84, 0);
+  shadowPlane.position.set(0, -0.86, 0);
   root.add(shadowPlane);
 
   const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.34, 1.18), mats.obsidian);
@@ -680,21 +725,19 @@ function buildCart3DRig(variant: CartCargoVariant, mats: MaterialLibrary): CartR
   bodyTilt.add(badgePlate);
 
   const postGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.92, 10);
-  const corners: Array<[number, number]> = [
+  [
     [-1.18, 0.52],
     [-1.18, -0.52],
     [1.18, 0.52],
     [1.18, -0.52],
-  ];
-  corners.forEach(([x, z]) => {
+  ].forEach(([x, z]) => {
     const post = new THREE.Mesh(postGeo, mats.gold);
     post.position.set(x, 0.36, z);
     post.rotation.z = x > 0 ? -0.18 : 0.1;
     bodyTilt.add(post);
   });
 
-  const sideRailGeo = new THREE.CylinderGeometry(0.038, 0.038, 2.52, 10);
-  sideRailGeo.rotateZ(Math.PI / 2);
+  const sideRailGeo = new THREE.CylinderGeometry(0.038, 0.038, 2.52, 10).rotateZ(Math.PI / 2);
   [0.78, 0.36].forEach((y) => {
     [0.52, -0.52].forEach((z) => {
       const rail = new THREE.Mesh(sideRailGeo, y > 0.5 ? mats.goldBright : mats.gold);
@@ -703,8 +746,7 @@ function buildCart3DRig(variant: CartCargoVariant, mats: MaterialLibrary): CartR
     });
   });
 
-  const crossGeo = new THREE.CylinderGeometry(0.038, 0.038, 1.08, 10);
-  crossGeo.rotateX(Math.PI / 2);
+  const crossGeo = new THREE.CylinderGeometry(0.038, 0.038, 1.08, 10).rotateX(Math.PI / 2);
   [1.26, -1.22].forEach((x) => {
     const bar = new THREE.Mesh(crossGeo, mats.goldBright);
     bar.position.set(x, 0.78, 0);
@@ -725,7 +767,6 @@ function buildCart3DRig(variant: CartCargoVariant, mats: MaterialLibrary): CartR
   handleGrip.position.set(-1.54, 1.15, 0);
   bodyTilt.add(handleGrip);
 
-  // 3D Maello Character Operator Riding & Steering the Studio Cart!
   const driver = buildMaelloCharacter3D(mats);
   driver.root.scale.setScalar(0.62);
   driver.root.position.set(-1.05, 0.72, 0);
@@ -759,13 +800,12 @@ function buildCart3DRig(variant: CartCargoVariant, mats: MaterialLibrary): CartR
   bodyTilt.add(cargoPivot);
 
   const wheels: THREE.Group[] = [];
-  const wheelCoords: Array<[number, number]> = [
+  [
     [-0.86, 0.62],
     [-0.86, -0.62],
     [0.92, 0.62],
     [0.92, -0.62],
-  ];
-  wheelCoords.forEach(([x, z]) => {
+  ].forEach(([x, z]) => {
     const w = buildWheel3D(mats);
     w.position.set(x, -0.44, z);
     bodyTilt.add(w);
@@ -821,10 +861,6 @@ function buildCart3DRig(variant: CartCargoVariant, mats: MaterialLibrary): CartR
   };
 }
 
-/**
- * Constructs a real-time 3D PBR Hexagonal Brushed-Gold Maello Pencil with its exact
- * graphite nib tip at local (0, 0, 0) and barrel extending along +X.
- */
 function buildPencil3DRig(mats: MaterialLibrary): PencilRig3D {
   const root = new THREE.Group();
   const barrel = new THREE.Group();
@@ -903,12 +939,121 @@ function buildPencil3DRig(mats: MaterialLibrary): PencilRig3D {
   return { root, barrel, sparks, sparkSeed };
 }
 
+/** Shared helper that animates a CharacterMediaRig with Disney anticipation, spring morph & 3D FX */
+function updateCharacterMediaRig(
+  rig: CharacterMediaRig3D,
+  m: number,
+  mouseX: number,
+  mouseY: number,
+  t: number,
+  eyeScaleY: number,
+  mode: CharacterStageMode,
+  flightBankZ = 0
+): void {
+  // Disney anticipation: brief subtle tuck-in at m = 0.03..0.14 before explosive elastic open!
+  const anticipation = m < 0.14 ? Math.sin((m / 0.14) * Math.PI) * 0.14 : 0;
+  const fxEase = 1 - Math.pow(1 - Math.max(0, (m - 0.06) / 0.94), 2.15);
+  const hoverY = Math.sin(t * 2.3) * 0.065;
+
+  rig.root.position.set(0, hoverY - anticipation * 0.18, 0);
+  rig.root.rotation.z = flightBankZ;
+
+  const c = rig.character;
+  c.root.rotation.y = mouseX * 0.3 + Math.sin(m * Math.PI) * 0.42;
+  c.head.rotation.y = mouseX * 0.42;
+  c.head.rotation.x = mouseY * 0.22 - fxEase * 0.16 + anticipation * 0.35;
+  c.haloInner.rotation.z = t * (0.9 + fxEase * 2.6);
+  c.haloOuter.rotation.z = -t * (0.65 + fxEase * 2.1);
+  c.eyeL.scale.y = eyeScaleY;
+  c.eyeR.scale.y = eyeScaleY;
+  c.thrusterRing.scale.setScalar(1 + Math.sin(t * 6) * 0.06 + fxEase * 0.15);
+
+  // Arms: brief inward tuck (anticipation) -> triumphant outward/upward sweep conducting 3D FX!
+  c.armL.rotation.set(
+    -0.2 + anticipation * 0.5 - fxEase * 0.88,
+    0,
+    0.18 - anticipation * 0.28 + fxEase * 1.22
+  );
+  c.armR.rotation.set(
+    -0.2 + anticipation * 0.5 - fxEase * 0.88,
+    0,
+    -0.18 + anticipation * 0.28 - fxEase * 1.22
+  );
+
+  const frameStay = Math.max(0, 1 - m * 2.35);
+  rig.mediaFrame.visible = frameStay > 0.02;
+  rig.mediaFrame.scale.setScalar(Math.max(0.01, frameStay * (1 - anticipation * 0.2)));
+  rig.mediaFrame.rotation.set(mouseY * 0.18 + m * 1.2, mouseX * 0.25 + m * Math.PI * 1.6, m * 0.5);
+  rig.mediaFrame.position.set(0, -0.22 + m * 0.45, 0.56);
+
+  const shardVis = Math.min(1, Math.max(0, (m - 0.08) / 0.34));
+  rig.shardsGroup.visible = shardVis > 0.02;
+  for (const s of rig.shards) {
+    const orbitAng = t * 0.85 + s.phase;
+    const ox = s.targetPos.x * fxEase;
+    const oy = s.targetPos.y * fxEase;
+    const oz = s.targetPos.z * fxEase;
+    const cosA = Math.cos(orbitAng * 0.45);
+    const sinA = Math.sin(orbitAng * 0.45);
+    s.mesh.position.set(
+      ox * cosA - oz * sinA,
+      oy + Math.sin(t * 2.1 + s.phase) * 0.12 * fxEase,
+      ox * sinA + oz * cosA
+    );
+    s.mesh.rotation.set(
+      s.spinAxis.x * (t * 1.4 + m * 3),
+      s.spinAxis.y * (t * 1.4 + m * 3),
+      s.spinAxis.z * (t * 1.2)
+    );
+    s.mesh.scale.setScalar(Math.max(0.01, shardVis * (0.75 + 0.35 * fxEase)));
+  }
+
+  const ringScale = Math.max(0.01, fxEase);
+  rig.ringA.visible = fxEase > 0.03;
+  rig.ringB.visible = fxEase > 0.03;
+  rig.ringA.scale.setScalar(ringScale);
+  rig.ringB.scale.setScalar(ringScale);
+  rig.ringA.rotation.set(0.65 + t * 0.4, t * 0.65, 0.3);
+  rig.ringB.rotation.set(-0.55 - t * 0.35, -t * 0.8, 0.7);
+
+  const modeScale = Math.max(0.01, Math.min(1, (m - 0.15) / 0.55));
+  rig.modeGroup.visible = modeScale > 0.02;
+  rig.modeGroup.scale.setScalar(modeScale);
+  rig.modeGroup.rotation.y =
+    mode === 'pipeline' || mode === 'hero' ? t * 0.72 : Math.sin(t * 0.9) * 0.18;
+  rig.modeChildren.forEach((child, idx) => {
+    if (mode === 'performance') {
+      child.scale.y = Math.max(0.05, modeScale * (0.85 + Math.sin(t * 2.6 + idx) * 0.16));
+    } else {
+      child.rotation.y = t * (0.9 + idx * 0.25);
+    }
+  });
+
+  const pMat = rig.particles.material as THREE.PointsMaterial;
+  pMat.opacity = Math.min(0.95, fxEase * 1.15);
+  if (fxEase > 0.03) {
+    const pAttr = rig.particles.geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < 72; i++) {
+      const theta = rig.particleSeeds[i * 3] + t * (0.7 + (i % 5) * 0.12) + m * 2.4;
+      const rad = rig.particleSeeds[i * 3 + 1] * fxEase;
+      const yBase = rig.particleSeeds[i * 3 + 2] * fxEase;
+      pAttr.setXYZ(
+        i,
+        Math.cos(theta) * rad,
+        yBase + Math.sin(t * 2 + i) * 0.12,
+        Math.sin(theta) * rad
+      );
+    }
+    pAttr.needsUpdate = true;
+  }
+}
+
 /**
- * Single shared, transparent, fixed WebGL PBR overlay that renders:
- * 1) All visible 3D PBR Maello Characters handling media elements & morphing them into live 3D effects on scroll down
- * 2) All visible 3D PBR Maello Studio Tow-Carts (steered by the 3D Character!)
- * 3) All visible 3D PBR Rolling Brushed-Gold Maello Pencils
- * Runs in ONE WebGL context (0% GPU work when idle, graceful fallback if WebGL is unavailable).
+ * Single shared, transparent, fixed WebGL PBR stage that renders:
+ * 1) The continuous spring-damped 3D Maello Companion Character flying Hero → About
+ * 2) Standalone 3D Character stages (Reels & Performance)
+ * 3) Iconic 3D PBR Maello Tow-Carts (steered by the 3D Character)
+ * 4) 3D PBR Rolling Hexagonal Brushed-Gold Maello Pencils
  */
 export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -936,7 +1081,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     renderer.setPixelRatio(dpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.22;
     renderer.setClearColor(0x000000, 0);
 
     const resize = () => {
@@ -953,20 +1098,19 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
     const scene = new THREE.Scene();
     scene.environment = envTarget.texture;
 
-    const keyLight = new THREE.DirectionalLight('#fff2cc', 2.45);
+    const keyLight = new THREE.DirectionalLight('#fff2cc', 2.55);
     keyLight.position.set(4, 7, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#2ce690', 1.6);
+    const rimLight = new THREE.DirectionalLight('#2de691', 1.7);
     rimLight.position.set(-5, 3, -4);
     scene.add(rimLight);
 
-    const fillLight = new THREE.AmbientLight('#f5ebd2', 0.68);
+    const fillLight = new THREE.AmbientLight('#f5ebd2', 0.65);
     scene.add(fillLight);
 
     const mats = createSharedMaterials();
 
-    // Pooled 3D Cart rigs (one per variant)
     const variants: CartCargoVariant[] = ['services', 'performance', 'reels', 'build', 'contact'];
     const cartRigs = new Map<CartCargoVariant, CartRig3D>();
     variants.forEach((v) => {
@@ -976,7 +1120,6 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       cartRigs.set(v, rig);
     });
 
-    // Pooled 3D Character Media-to-Effects rigs (one per stage mode)
     const modes: CharacterStageMode[] = ['hero', 'pipeline', 'performance', 'reels'];
     const charRigs = new Map<CharacterStageMode, CharacterMediaRig3D>();
     modes.forEach((m) => {
@@ -996,19 +1139,67 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
 
     setWebGLStageActive(true);
 
+    // Damped spring state for silky weighted settle after scroll stops!
+    let springFlight = 0;
+    let springFlightVel = 0;
+    let springMouseX = 0;
+    let springMouseY = 0;
+    const standaloneMorphSprings = new Map<string, number>();
+
     let rafId = 0;
     let lastHadDraw = true;
     const clock = new THREE.Clock();
 
     const renderFrame = () => {
       rafId = window.requestAnimationFrame(renderFrame);
+      const dt = Math.min(0.05, clock.getDelta());
       const t = clock.getElapsedTime();
+      mats.fresnelAura.uniforms.uTime.value = t;
+
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const blinkWave = Math.sin(t * 1.9);
       const eyeScaleY = blinkWave > 0.985 ? 0.15 : 1;
 
-      // Gather visible 3D Character Media Stages
+      // Damped harmonic spring for continuous Hero → About companion flight
+      const targetFlight = companionFlightState.flightProgress;
+      const stiffness = 135;
+      const damping = 18;
+      springFlightVel +=
+        ((targetFlight - springFlight) * stiffness - springFlightVel * damping) * dt;
+      springFlight = Math.max(0, Math.min(1, springFlight + springFlightVel * dt));
+      springMouseX += (companionFlightState.mouseX - springMouseX) * 0.1;
+      springMouseY += (companionFlightState.mouseY - springMouseY) * 0.1;
+
+      // Check continuous Hero → About companion visibility
+      const heroDock = companionFlightState.heroDockEl;
+      const aboutDock = companionFlightState.aboutDockEl;
+      let companionRect: { left: number; top: number; width: number; height: number } | null = null;
+      if (heroDock && aboutDock && companionFlightState.exitOpacity > 0.03) {
+        const hR = heroDock.getBoundingClientRect();
+        const aR = aboutDock.getBoundingClientRect();
+        const f = springFlight;
+        // Smooth cubic bezier arc curving gracefully across the viewport during flight!
+        const arcBumpX = Math.sin(f * Math.PI) * (vw >= 1024 ? -vw * 0.08 : 0);
+        const arcBumpY = -Math.sin(f * Math.PI) * 34;
+
+        const cLeft = hR.left + (aR.left - hR.left) * f + arcBumpX;
+        const cTop = hR.top + (aR.top - hR.top) * f + arcBumpY;
+        const cW = hR.width + (aR.width - hR.width) * f;
+        const cH = hR.height + (aR.height - hR.height) * f;
+        if (
+          cW > 50 &&
+          cH > 50 &&
+          cLeft + cW > -60 &&
+          cLeft < vw + 60 &&
+          cTop + cH > -60 &&
+          cTop < vh + 60
+        ) {
+          companionRect = { left: cLeft, top: cTop, width: cW, height: cH };
+        }
+      }
+
+      // Gather standalone Character stages (Reels & Performance)
       const visibleChars: Array<{
         state: typeof characterAnchors extends Map<string, infer V> ? V : never;
         rect: DOMRect;
@@ -1058,7 +1249,12 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         }
       });
 
-      if (visibleChars.length === 0 && visibleCarts.length === 0 && visiblePencils.length === 0) {
+      if (
+        !companionRect &&
+        visibleChars.length === 0 &&
+        visibleCarts.length === 0 &&
+        visiblePencils.length === 0
+      ) {
         if (lastHadDraw) {
           renderer.setScissorTest(false);
           renderer.clear(true, true, false);
@@ -1073,7 +1269,61 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
 
       let drewSomething = false;
 
-      // 1. RENDER VISIBLE 3D CHARACTERS HANDLING MEDIA ELEMENTS → MORPHING INTO 3D EFFECTS ON SCROLL
+      // 1. RENDER CONTINUOUS FLYING 3D COMPANION CHARACTER (HERO -> ABOUT)
+      if (companionRect) {
+        const rig = charRigs.get('hero');
+        if (rig) {
+          const pad = 64;
+          const boxLeft = companionRect.left - pad;
+          const boxTop = companionRect.top - pad;
+          const boxW = companionRect.width + pad * 2;
+          const boxH = companionRect.height + pad * 2;
+
+          const scLeft = Math.max(0, Math.floor(boxLeft));
+          const scRight = Math.min(vw, Math.ceil(boxLeft + boxW));
+          const scTop = Math.max(0, Math.floor(boxTop));
+          const scBottom = Math.min(vh, Math.ceil(boxTop + boxH));
+          const scW = scRight - scLeft;
+          const scH = scBottom - scTop;
+
+          if (scW > 4 && scH > 4) {
+            rig.root.visible = true;
+            const bankZ = Math.sin(springFlight * Math.PI) * 0.24 - springFlightVel * 0.14;
+            updateCharacterMediaRig(
+              rig,
+              springFlight,
+              springMouseX,
+              springMouseY,
+              t,
+              eyeScaleY,
+              'hero',
+              bankZ
+            );
+
+            // Smooth scale exit when scrolling below About
+            const exitScale = 0.72 + 0.28 * companionFlightState.exitOpacity;
+            const baseScale = (companionRect.height / boxH) * 1.18 * exitScale;
+            rig.root.scale.setScalar(baseScale);
+
+            const aspect = boxW / boxH;
+            camera.aspect = aspect;
+            camera.position.set(0, 0.1, aspect < 1 ? 6.4 : 5.1);
+            camera.lookAt(0, 0, 0);
+            camera.updateProjectionMatrix();
+
+            const vpBottom = vh - (boxTop + boxH);
+            const scBottomGL = vh - scBottom;
+            renderer.setViewport(boxLeft, vpBottom, boxW, boxH);
+            renderer.setScissor(scLeft, scBottomGL, scW, scH);
+            renderer.render(scene, camera);
+
+            rig.root.visible = false;
+            drewSomething = true;
+          }
+        }
+      }
+
+      // 2. RENDER STANDALONE 3D CHARACTER STAGES (REELS & PERFORMANCE) WITH SPRING DAMPING
       for (const { state: ch, rect } of visibleChars) {
         const rig = charRigs.get(ch.mode);
         if (!rig) continue;
@@ -1086,101 +1336,13 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         const scH = scBottom - scTop;
         if (scW <= 4 || scH <= 4) continue;
 
-        const m = Math.max(0, Math.min(1, ch.morphProgress));
-        const fxEase = 1 - Math.pow(1 - m, 2.2);
-        const hoverY = Math.sin(t * 2.4) * 0.06;
+        const prevM = standaloneMorphSprings.get(ch.id) ?? ch.morphProgress;
+        const smoothM = prevM + (ch.morphProgress - prevM) * 0.14;
+        standaloneMorphSprings.set(ch.id, smoothM);
 
         rig.root.visible = true;
-        rig.root.position.set(0, hoverY, 0);
-
-        // Character subtle body float, cursor look-at, blinking LED eyes & dramatic arm conduct on scroll!
-        const c = rig.character;
-        c.root.rotation.y = ch.mouseX * 0.28 + Math.sin(m * Math.PI) * 0.35;
-        c.head.rotation.y = ch.mouseX * 0.42;
-        c.head.rotation.x = ch.mouseY * 0.22 - fxEase * 0.16;
-        c.halo.rotation.z = t * (0.9 + fxEase * 2.8);
-        c.eyeL.scale.y = eyeScaleY;
-        c.eyeR.scale.y = eyeScaleY;
-        c.thrusterRing.scale.setScalar(1 + Math.sin(t * 6) * 0.06 + fxEase * 0.14);
-
-        // Arms: at m = 0 holding the 3D media frame calmly in front; as m -> 1 raising & spreading to unleash 3D FX!
-        c.armL.rotation.set(-0.2 - fxEase * 0.85, 0, 0.18 + fxEase * 1.18);
-        c.armR.rotation.set(-0.2 - fxEase * 0.85, 0, -0.18 - fxEase * 1.18);
-
-        // Held Media Frame: crisp & proud at m = 0 -> shrinks, spins & dissolves as shards erupt!
-        const frameStay = Math.max(0, 1 - m * 2.35);
-        rig.mediaFrame.visible = frameStay > 0.02;
-        rig.mediaFrame.scale.setScalar(Math.max(0.01, frameStay));
-        rig.mediaFrame.rotation.set(
-          ch.mouseY * 0.18 + m * 1.2,
-          ch.mouseX * 0.25 + m * Math.PI * 1.6,
-          m * 0.5
-        );
-        rig.mediaFrame.position.set(0, -0.22 + m * 0.45, 0.56);
-
-        // Exploding 8 Orbiting 3D Mosaic Shards
-        const shardVis = Math.min(1, Math.max(0, (m - 0.06) / 0.35));
-        rig.shardsGroup.visible = shardVis > 0.02;
-        for (const s of rig.shards) {
-          const orbitAng = t * 0.85 + s.phase;
-          const ox = s.targetPos.x * fxEase;
-          const oy = s.targetPos.y * fxEase;
-          const oz = s.targetPos.z * fxEase;
-          const cosA = Math.cos(orbitAng * 0.45);
-          const sinA = Math.sin(orbitAng * 0.45);
-          s.mesh.position.set(
-            ox * cosA - oz * sinA,
-            oy + Math.sin(t * 2.1 + s.phase) * 0.12 * fxEase,
-            ox * sinA + oz * cosA
-          );
-          s.mesh.rotation.set(
-            s.spinAxis.x * (t * 1.4 + m * 3),
-            s.spinAxis.y * (t * 1.4 + m * 3),
-            s.spinAxis.z * (t * 1.2)
-          );
-          s.mesh.scale.setScalar(Math.max(0.01, shardVis * (0.75 + 0.35 * fxEase)));
-        }
-
-        // Expanding Gyroscopic Energy Rings
-        const ringScale = Math.max(0.01, fxEase);
-        rig.ringA.visible = fxEase > 0.03;
-        rig.ringB.visible = fxEase > 0.03;
-        rig.ringA.scale.setScalar(ringScale);
-        rig.ringB.scale.setScalar(ringScale);
-        rig.ringA.rotation.set(0.65 + t * 0.4, t * 0.65, 0.3);
-        rig.ringB.rotation.set(-0.55 - t * 0.35, -t * 0.8, 0.7);
-
-        // Mode-Specific 3D Agency Effects Materializing Around Character
-        const modeScale = Math.max(0.01, Math.min(1, (m - 0.12) / 0.55));
-        rig.modeGroup.visible = modeScale > 0.02;
-        rig.modeGroup.scale.setScalar(modeScale);
-        rig.modeGroup.rotation.y = ch.mode === 'pipeline' ? t * 0.75 : Math.sin(t * 0.9) * 0.18;
-        rig.modeChildren.forEach((child, idx) => {
-          if (ch.mode === 'performance') {
-            child.scale.y = Math.max(0.05, modeScale * (0.85 + Math.sin(t * 2.6 + idx) * 0.16));
-          } else {
-            child.rotation.y = t * (0.9 + idx * 0.25);
-          }
-        });
-
-        // 72 Swirling 3D Gold & Emerald Particles
-        const pMat = rig.particles.material as THREE.PointsMaterial;
-        pMat.opacity = Math.min(0.95, fxEase * 1.15);
-        if (fxEase > 0.03) {
-          const pAttr = rig.particles.geometry.getAttribute('position') as THREE.BufferAttribute;
-          for (let i = 0; i < 72; i++) {
-            const theta = rig.particleSeeds[i * 3] + t * (0.7 + (i % 5) * 0.12) + m * 2.4;
-            const rad = rig.particleSeeds[i * 3 + 1] * fxEase;
-            const yBase = rig.particleSeeds[i * 3 + 2] * fxEase;
-            pAttr.setXYZ(
-              i,
-              Math.cos(theta) * rad,
-              yBase + Math.sin(t * 2 + i) * 0.12,
-              Math.sin(theta) * rad
-            );
-          }
-          pAttr.needsUpdate = true;
-        }
+        rig.root.scale.setScalar(1);
+        updateCharacterMediaRig(rig, smoothM, ch.mouseX, ch.mouseY, t, eyeScaleY, ch.mode, 0);
 
         const aspect = rect.width / rect.height;
         camera.aspect = aspect;
@@ -1198,7 +1360,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         drewSomething = true;
       }
 
-      // 2. RENDER VISIBLE 3D PBR MAELLO TOW-CARTS (STEERED BY 3D CHARACTER!)
+      // 3. RENDER ICONIC 3D PBR MAELLO TOW-CARTS (STEERED BY 3D CHARACTER)
       for (const { state: c, rect } of visibleCarts) {
         const rig = cartRigs.get(c.variant);
         if (!rig) continue;
@@ -1224,8 +1386,8 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         rig.bodyTilt.rotation.z = c.pitchRad;
         rig.cargoPivot.rotation.z = c.cargoSwayRad;
 
-        // Animate Cart Operator Character Leaning Forward & Blinking!
-        rig.driver.halo.rotation.z = t * 1.8;
+        rig.driver.haloInner.rotation.z = t * 1.8;
+        rig.driver.haloOuter.rotation.z = -t * 1.4;
         rig.driver.eyeL.scale.y = eyeScaleY;
         rig.driver.eyeR.scale.y = eyeScaleY;
         rig.driver.head.rotation.x = -c.cargoSwayRad * 0.9;
@@ -1271,7 +1433,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         drewSomething = true;
       }
 
-      // 3. RENDER VISIBLE 3D PBR ROLLING BRUSHED-GOLD MAELLO PENCILS
+      // 4. RENDER 3D PBR ROLLING HEXAGONAL BRUSHED-GOLD MAELLO PENCILS
       for (const { state: p, nibX, nibY } of visiblePencils) {
         const boxW = 360;
         const boxH = 260;
@@ -1339,7 +1501,14 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       setWebGLStageActive(false);
 
       envTarget.dispose();
-      Object.values(mats).forEach((m) => m.dispose());
+      mats.brushedTex.dispose();
+      mats.softShadowTex.dispose();
+      mats.fresnelAura.dispose();
+      Object.values(mats).forEach((m) => {
+        if ('dispose' in m && typeof m.dispose === 'function') {
+          m.dispose();
+        }
+      });
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
           obj.geometry.dispose();
