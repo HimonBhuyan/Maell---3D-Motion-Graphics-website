@@ -1,4 +1,4 @@
-export type GalleryMediaType = 'placeholder' | 'image' | 'video';
+export type GalleryMediaType = 'motion' | 'image' | 'video';
 
 export interface GalleryMediaItem {
   id: string;
@@ -9,15 +9,15 @@ export interface GalleryMediaItem {
   formatSpec: string;
   description: string;
   mediaType: GalleryMediaType;
-  /** Editorial concept visual or client image/video URL. */
+  /** Optional real client image or video URL (defaults to live bespoke motion scene when empty). */
   src: string;
   alt: string;
   poster?: string;
 }
 
 /**
- * Curated Social Media & UGC Content Format Showcase catalog featuring
- * Maello studio art-direction concept photography (ready to swap with client media).
+ * Curated Social Media & UGC Content Format Showcase catalog rendered as live bespoke
+ * Maello motion-graphics scenes (ready to swap seamlessly with genuine client video/images).
  */
 export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
   {
@@ -28,10 +28,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '03 · UGC Videos',
     formatSpec: '9:16 Vertical · Reels & Meta Ads',
     description:
-      'Editorial concept slot for short-form UGC hook clips engineered to stop the scroll in the first 3 seconds.',
-    mediaType: 'image',
-    src: '/images/hero-agency-studio.jpg',
-    alt: 'Smartphone on brass gimbal filming a minimalist smoked-glass bottle under studio softboxes',
+      'Live motion concept for short-form UGC hook clips engineered to stop the scroll in the first 3 seconds.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated 9:16 vertical UGC hook viewfinder and live audio equalizer',
   },
   {
     id: 'brand-reels',
@@ -41,10 +41,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '02 · Social Media Management',
     formatSpec: '9:16 Vertical · Instagram & Facebook',
     description:
-      'Editorial concept slot for aesthetic lifestyle reels, brand storytelling cuts, and trend-aligned short video.',
-    mediaType: 'image',
-    src: '/images/reel-lifestyle.jpg',
-    alt: 'Fluted glass of emerald iced matcha beside brushed-gold earrings in dappled golden-hour sunlight',
+      'Live motion concept for aesthetic lifestyle reels, brand storytelling cuts, and trend-aligned short video.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated vertical brand reel frame with cascading storyboard and sonic rings',
   },
   {
     id: 'product-demos',
@@ -54,10 +54,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '03 · UGC Videos',
     formatSpec: '9:16 & 4:5 · Paid Ad Ready',
     description:
-      'Editorial concept slot for commercial product demonstrations, botanical close-ups, and creator testimonials.',
-    mediaType: 'image',
-    src: '/images/service-ugc.jpg',
-    alt: 'Cinema lens and golden reflector lighting an amber glass serum bottle on wet obsidian slate',
+      'Live motion concept for commercial product demonstrations, tactile studio lighting, and creator showcases.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated luxury product showcase monolith under sweeping golden studio lighting',
   },
   {
     id: 'editorial-carousels',
@@ -67,10 +67,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '02 · Social Media Management',
     formatSpec: '4:5 Portrait · Instagram & LinkedIn',
     description:
-      'Editorial concept slot for high-saving educational carousels, visual storytelling decks, and monthly grid series.',
-    mediaType: 'image',
-    src: '/images/agency-creative-team.jpg',
-    alt: 'Creative strategists collaborating over printed editorial moodboards and emerald-gold swatches',
+      'Live motion concept for high-saving educational carousels, visual storytelling decks, and monthly grid series.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated auto-swiping 4:5 editorial social carousel deck',
   },
   {
     id: 'ad-variations',
@@ -80,10 +80,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '03 · UGC Videos',
     formatSpec: 'Multi-hook Ad Variations · Meta',
     description:
-      'Editorial concept slot for behind-the-scenes creator shoots and A/B tested ad variations sized for Meta and Reels.',
-    mediaType: 'image',
-    src: '/images/service-social.jpg',
-    alt: 'Creative director filming vertical social video on smartphone in front of a warm golden ring light',
+      'Live motion concept for behind-the-scenes creator shoots and A/B tested ad variations sized for Meta and Reels.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated cinema clapperboard, studio ring light, and live timeline playhead',
   },
   {
     id: 'brand-collateral',
@@ -93,10 +93,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '06 · Graphic Designing',
     formatSpec: 'Packaging · Identity · Ad Kits',
     description:
-      'Editorial concept slot for tactile packaging design, brand color systems, and luxury static ad creative kits.',
-    mediaType: 'image',
-    src: '/images/service-design.jpg',
-    alt: 'Fanned obsidian, forest emerald, gold, and ivory paper swatches beside a brass fountain pen and packaging box',
+      'Live motion concept for tactile packaging design, brand color systems, and luxury static ad creative kits.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated fanning obsidian, emerald, gold, and ivory brand swatches',
   },
   {
     id: 'web-campaigns',
@@ -106,10 +106,10 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '04 · Website Development',
     formatSpec: 'Desktop & Mobile-First',
     description:
-      'Editorial concept slot for fast, mobile-first campaign landing pages and e-commerce brand storefronts.',
-    mediaType: 'image',
-    src: '/images/service-web.jpg',
-    alt: 'Dark aluminum laptop and smartphone displaying clean emerald and gold editorial grids on brushed stone',
+      'Live motion concept for fast, mobile-first campaign landing pages and e-commerce brand storefronts.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated responsive browser and mobile conversion interface with gliding cursor',
   },
   {
     id: 'event-highlights',
@@ -119,9 +119,9 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '05 · Brand Events',
     formatSpec: '16:9 & 9:16 · Event Coverage',
     description:
-      'Editorial concept slot for brand launch evening installations, pop-up experiences, and event highlight reels.',
-    mediaType: 'image',
-    src: '/images/service-events.jpg',
-    alt: 'Architectural evening brand launch gallery with brushed-gold arches, obsidian plinths, and botanical installations',
+      'Live motion concept for brand launch evening installations, pop-up experiences, and event highlight reels.',
+    mediaType: 'motion',
+    src: '',
+    alt: 'Animated evening launch gallery with sweeping golden spotlights and arches',
   },
 ];

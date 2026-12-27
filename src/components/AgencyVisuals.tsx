@@ -10,49 +10,32 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
+import {
+  AgencyPipelineMotion,
+  HeroProductionMotion,
+  HeroReelMotion,
+  PerformanceTelemetryMotion,
+  ServiceMotionScene,
+} from './AnimatedAgencyScenes';
 import { Tilt3DCard } from './ScrollStoryProps';
 
-const SERVICE_MEDIA: ReadonlyArray<{ src: string; alt: string; badge: string }> = [
-  {
-    src: '/images/service-performance.jpg',
-    alt: 'Luxury marketing strategist workspace with dark laptop displaying glowing emerald and gold growth curves',
-    badge: 'Meta · Google · YouTube',
-  },
-  {
-    src: '/images/service-social.jpg',
-    alt: 'Creative director filming vertical social media Reels with a smartphone and glowing studio ring light',
-    badge: 'Feed · Reels · Community',
-  },
-  {
-    src: '/images/service-ugc.jpg',
-    alt: 'Close-up commercial UGC shoot with cinema lens, warm reflector, and amber serum bottle on dark slate',
-    badge: '9:16 Creator Video',
-  },
-  {
-    src: '/images/service-web.jpg',
-    alt: 'Dark anodized laptop and flagship smartphone showcasing minimalist emerald and gold web layouts on stone',
-    badge: 'Fast · Mobile-First',
-  },
-  {
-    src: '/images/service-events.jpg',
-    alt: 'Luxury evening brand launch installation with brushed champagne-gold arches and emerald botanicals',
-    badge: 'Launches · Pop-Ups',
-  },
-  {
-    src: '/images/service-design.jpg',
-    alt: 'Overhead brand identity flatlay with obsidian, emerald, gold, and ivory swatches and brass fountain pen',
-    badge: 'Identity · Packaging',
-  },
+const SERVICE_BADGES: ReadonlyArray<string> = [
+  'Meta · Google · YouTube',
+  'Feed · Reels · Community',
+  '9:16 Creator Video',
+  'Fast · Mobile-First',
+  'Launches · Pop-Ups',
+  'Identity · Packaging',
 ];
 
 /**
- * Editorial Social Media Agency Visual Lookbook for the Hero right column.
- * Combines bespoke photography with refined translucent agency UI overlays.
+ * Animated Social Media Agency Motion Lookbook for the Hero right column.
+ * Zero static stock images — three living studio motion scenes inside 3D-tilting cards.
  */
 export function HeroAgencyBoard() {
   return (
     <div className="grid gap-4 sm:grid-cols-12">
-      {/* Primary Editorial Portrait Studio Card */}
+      {/* Primary Editorial Animated 9:16 Production Card */}
       <Tilt3DCard maxTilt={5.5} className="sm:col-span-7">
         <div
           style={{ transformStyle: 'preserve-3d' }}
@@ -60,14 +43,10 @@ export function HeroAgencyBoard() {
         >
           <div className="relative aspect-[4/5] w-full" style={{ transformStyle: 'preserve-3d' }}>
             <div className="absolute inset-0 overflow-hidden rounded-3xl">
-              <img
-                src="/images/hero-agency-studio.jpg"
-                alt="Maello social media production studio filming luxury brand content on a brass gimbal"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              <HeroProductionMotion />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/45"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/18 to-[#070a08]/35"
               />
             </div>
 
@@ -78,14 +57,14 @@ export function HeroAgencyBoard() {
                 <span className="text-[11px] font-bold text-[#f5f5f0]">@maello_growth</span>
               </div>
               <span className="rounded-full border border-[#17a967]/50 bg-[#08150f]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#5ce8a2] uppercase backdrop-blur-md">
-                In Production
+                Live Motion
               </span>
             </div>
 
             {/* Bottom Editorial Caption & Engagement Strip */}
             <div className="maello-photo-overlay absolute inset-x-5 bottom-5">
               <p className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
-                Creative Studio · Social & Reels
+                Creative Studio · Social &amp; Reels
               </p>
               <p className="font-serif-display mt-1.5 text-2xl leading-tight font-bold text-[#f5f5f0]">
                 Content crafted to <span className="text-[#ddb653] italic">stop the scroll.</span>
@@ -112,28 +91,23 @@ export function HeroAgencyBoard() {
         </div>
       </Tilt3DCard>
 
-      {/* Right Column Stack: Vertical Lifestyle Reel + Performance Desk Card */}
+      {/* Right Column Stack: Animated Reels Motion + Live Paid Growth Signal Card */}
       <div className="flex flex-col gap-4 sm:col-span-5">
-        {/* Aesthetic Vertical Reel Card */}
         <Tilt3DCard maxTilt={6} className="flex-1">
           <div className="maello-photo-card group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
             <div className="relative h-full min-h-[210px] w-full overflow-hidden">
-              <img
-                src="/images/reel-lifestyle.jpg"
-                alt="Aesthetic luxury iced matcha and brushed-gold earrings styled for social brand feeds"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              <HeroReelMotion />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/92 via-[#070a08]/20 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/92 via-[#070a08]/15 to-transparent"
               />
               <div className="maello-photo-overlay absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#ddb653]/55 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md">
                 <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
               </div>
               <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
                 <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                  UGC & Aesthetic Reels
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#17a967]" />
+                  UGC &amp; Aesthetic Reels
                 </span>
                 <p className="font-serif-display mt-1 text-base font-bold text-[#f5f5f0]">
                   Feed-Native Art Direction
@@ -143,18 +117,13 @@ export function HeroAgencyBoard() {
           </div>
         </Tilt3DCard>
 
-        {/* Performance Strategy Desk Card */}
         <Tilt3DCard maxTilt={5}>
           <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-[#17a967]/30 bg-[#08150f] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
             <div className="relative h-44 w-full overflow-hidden">
-              <img
-                src="/images/service-performance.jpg"
-                alt="Performance marketing desk with glowing emerald and gold growth lines"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              <PerformanceTelemetryMotion />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07120c]/96 via-[#07120c]/45 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07120c]/96 via-[#07120c]/35 to-transparent"
               />
               <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
                 <div className="flex items-center justify-between">
@@ -187,36 +156,33 @@ export function HeroAgencyBoard() {
 }
 
 /**
- * Full-bleed editorial photograph banner for each of Maello's 6 services.
+ * Bespoke animated motion banner for each of Maello's 6 services (zero static photos).
  */
 export function ServicePreview2D({ index, tall = false }: { index: number; tall?: boolean }) {
-  const media = SERVICE_MEDIA[index] ?? SERVICE_MEDIA[0];
+  const badge = SERVICE_BADGES[index] ?? SERVICE_BADGES[0];
   return (
     <div
-      className={`maello-photo-card relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0b0f0c] ${
+      className={`maello-photo-card relative w-full overflow-hidden rounded-2xl border border-white/10 bg-[#080d0a] ${
         tall ? 'aspect-[16/9]' : 'aspect-[16/10]'
       }`}
     >
-      <img
-        src={media.src}
-        alt={media.alt}
-        loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-      />
+      <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+        <ServiceMotionScene index={index} />
+      </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/75 via-transparent to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/70 via-transparent to-transparent"
       />
-      <span className="maello-photo-overlay absolute bottom-3 left-3 rounded-full border border-[#ddb653]/40 bg-[#080a08]/75 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#f4da8b] uppercase backdrop-blur-md">
-        {media.badge}
+      <span className="maello-photo-overlay absolute bottom-3 left-3 rounded-full border border-[#ddb653]/40 bg-[#080a08]/78 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#f4da8b] uppercase backdrop-blur-md">
+        {badge}
       </span>
     </div>
   );
 }
 
 /**
- * Clean 2D Performance Marketing Channels & Attribution Card paired with
- * editorial photography (strictly verified channels & metrics — zero fake numbers).
+ * Performance Marketing Channels & Attribution Card paired with live animated
+ * telemetry motion graphics (strictly verified channels & metrics — zero fake numbers).
  */
 export function PerformanceBoard2D() {
   const channels = [
@@ -234,15 +200,10 @@ export function PerformanceBoard2D() {
   return (
     <div className="maello-glass-panel flex flex-col justify-between overflow-hidden rounded-3xl">
       <div className="relative aspect-[16/9] w-full overflow-hidden">
-        <img
-          src="/images/service-performance.jpg"
-          alt="Maello performance marketing studio workspace"
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
+        <PerformanceTelemetryMotion />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b100d] via-[#0b100d]/35 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b100d] via-[#0b100d]/25 to-transparent"
         />
         <div className="maello-photo-overlay absolute inset-x-6 bottom-4 flex items-end justify-between">
           <div>
@@ -250,7 +211,7 @@ export function PerformanceBoard2D() {
               Campaign Architecture
             </p>
             <h3 className="font-serif-display mt-0.5 text-2xl font-bold text-[#f5f5f0]">
-              Channels & Attribution
+              Channels &amp; Attribution
             </h3>
           </div>
           <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#17a967]/50 bg-[#091c13]/80 text-[#4ee69f] backdrop-blur-md">
@@ -311,7 +272,7 @@ export function PerformanceBoard2D() {
 }
 
 /**
- * Editorial Agency Culture Photo + 2×2 Agency Value Pillars Grid for Section 02 (Who We Are).
+ * Animated Unified Agency Pipeline Banner + 2×2 Agency Value Pillars Grid for Section 02 (Who We Are).
  */
 export function AgencyPillarsGrid() {
   const pillars = [
@@ -343,17 +304,12 @@ export function AgencyPillarsGrid() {
 
   return (
     <div className="space-y-4">
-      <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12">
+      <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12 bg-[#08100c]">
         <div className="relative aspect-[16/8] w-full overflow-hidden">
-          <img
-            src="/images/agency-creative-team.jpg"
-            alt="Maello creative team reviewing brand moodboards and social campaign strategy"
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
+          <AgencyPipelineMotion />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/80 via-transparent to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/75 via-transparent to-transparent"
           />
           <div className="maello-photo-overlay absolute inset-x-5 bottom-4 flex flex-wrap items-center justify-between gap-2">
             <span className="text-[10px] font-bold tracking-[0.24em] text-[#f4da8b] uppercase">

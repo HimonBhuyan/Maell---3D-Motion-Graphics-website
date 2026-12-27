@@ -200,6 +200,327 @@ body {
   animation: maelloMarquee 30s linear infinite;
 }
 
+/* ============================================================================
+ * BESPOKE ANIMATED AGENCY MOTION-GRAPHICS KEYFRAMES (Zero Static Stock Photos)
+ * ============================================================================ */
+
+@keyframes maelloBreathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes maelloFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes maelloFloatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes maelloSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes maelloSway {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes maelloProgress {
+  0% {
+    transform: scaleX(0.08);
+  }
+  92% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0.08);
+  }
+}
+
+@keyframes maelloEq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1.05);
+  }
+}
+
+@keyframes maelloPulseRing {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes maelloRipple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes maelloDrift {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-22px);
+    opacity: 0.95;
+  }
+}
+
+@keyframes maelloScrollUp {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-86px);
+  }
+}
+
+@keyframes maelloScrollDown {
+  0% {
+    transform: translateY(-86px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes maelloBarPulse {
+  0%,
+  100% {
+    transform: scaleY(0.76);
+  }
+  50% {
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes maelloDrawLoop {
+  0% {
+    stroke-dashoffset: 460;
+  }
+  65%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -460;
+  }
+}
+
+@keyframes maelloDashFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+@keyframes maelloClap {
+  0%,
+  72%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  82% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes maelloPlayhead {
+  0% {
+    transform: translateX(0px);
+  }
+  100% {
+    transform: translateX(272px);
+  }
+}
+
+@keyframes maelloCursorGlide {
+  0%,
+  100% {
+    transform: translate(96px, 118px);
+  }
+  40% {
+    transform: translate(232px, 84px);
+  }
+  70% {
+    transform: translate(316px, 184px);
+  }
+}
+
+@keyframes maelloFanLeft {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(-26deg);
+  }
+}
+
+@keyframes maelloFanRight {
+  0%,
+  100% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes maelloScanY {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.12;
+  }
+  50% {
+    transform: translateY(96px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes maelloCarouselSlide {
+  0%,
+  26% {
+    transform: translateX(0px);
+  }
+  36%,
+  62% {
+    transform: translateX(-224px);
+  }
+  72%,
+  92% {
+    transform: translateX(-448px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+.maello-anim-breathe {
+  animation: maelloBreathe 4.2s ease-in-out infinite;
+}
+.maello-anim-breathe-slow {
+  animation: maelloBreathe 6.5s ease-in-out infinite;
+}
+.maello-anim-float {
+  animation: maelloFloat 5s ease-in-out infinite;
+}
+.maello-anim-float-gentle {
+  animation: maelloFloatGentle 4.2s ease-in-out infinite;
+}
+.maello-anim-spin-slow {
+  animation: maelloSpinSlow 24s linear infinite;
+}
+.maello-anim-spin-reverse {
+  animation: maelloSpinSlow 18s linear infinite reverse;
+}
+.maello-anim-sway {
+  animation: maelloSway 6.5s ease-in-out infinite;
+}
+.maello-anim-sway-reverse {
+  animation: maelloSway 7.2s ease-in-out infinite reverse;
+}
+.maello-anim-progress {
+  animation: maelloProgress 4.8s ease-in-out infinite;
+}
+.maello-anim-eq {
+  animation: maelloEq 1.35s ease-in-out infinite;
+}
+.maello-anim-pulse-ring {
+  animation: maelloPulseRing 2.6s ease-in-out infinite;
+}
+.maello-anim-ripple {
+  animation: maelloRipple 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.maello-anim-drift {
+  animation: maelloDrift 4.8s ease-in-out infinite;
+}
+.maello-anim-scroll-up {
+  animation: maelloScrollUp 7s linear infinite;
+}
+.maello-anim-scroll-down {
+  animation: maelloScrollDown 8s linear infinite;
+}
+.maello-anim-bar {
+  animation: maelloBarPulse 3.2s ease-in-out infinite;
+}
+.maello-anim-draw-loop {
+  animation: maelloDrawLoop 4.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+}
+.maello-anim-dash-flow {
+  animation: maelloDashFlow 2.4s linear infinite;
+}
+.maello-anim-clap {
+  animation: maelloClap 3.4s ease-in-out infinite;
+}
+.maello-anim-playhead {
+  animation: maelloPlayhead 4.2s linear infinite;
+}
+.maello-anim-cursor-glide {
+  animation: maelloCursorGlide 6.4s ease-in-out infinite;
+}
+.maello-anim-fan-left {
+  animation: maelloFanLeft 4.8s ease-in-out infinite;
+}
+.maello-anim-fan-right {
+  animation: maelloFanRight 4.8s ease-in-out infinite;
+}
+.maello-anim-scan-y {
+  animation: maelloScanY 3.8s ease-in-out infinite;
+}
+.maello-anim-carousel {
+  animation: maelloCarouselSlide 7.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 .maello-subtle-tilt {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -224,8 +545,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .maello-marquee {
-    animation: none;
+  .maello-marquee,
+  [class*='maello-anim-'] {
+    animation: none !important;
   }
 
   .maello-subtle-tilt {

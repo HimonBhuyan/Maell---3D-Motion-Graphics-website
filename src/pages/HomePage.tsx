@@ -19,6 +19,7 @@ import {
   PerformanceBoard2D,
   ServicePreview2D,
 } from '../components/AgencyVisuals';
+import { GalleryMotionScene } from '../components/AnimatedAgencyScenes';
 import { BriefDrawer } from '../components/BriefDrawer';
 import { KineticHeading } from '../components/KineticHeading';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
@@ -650,15 +651,31 @@ export function HomePage() {
                         className="maello-photo-card maello-interactive-card group relative aspect-[3/4] w-full cursor-pointer rounded-3xl border border-white/12 bg-[#0b0f0c] text-left shadow-[0_20px_48px_rgba(0,0,0,0.42)]"
                       >
                         <div className="absolute inset-0 overflow-hidden rounded-3xl">
-                          <img
-                            src={media.src}
-                            alt={media.alt}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                          />
+                          {media.mediaType === 'video' && media.src ? (
+                            <video
+                              src={media.src}
+                              poster={media.poster}
+                              muted
+                              loop
+                              playsInline
+                              autoPlay
+                              className="h-full w-full object-cover"
+                            />
+                          ) : media.mediaType === 'image' && media.src ? (
+                            <img
+                              src={media.src}
+                              alt={media.alt}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                              <GalleryMotionScene id={media.id} />
+                            </div>
+                          )}
                           <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/35"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/20 to-[#070a08]/30"
                           />
                         </div>
 

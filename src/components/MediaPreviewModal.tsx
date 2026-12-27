@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { GalleryMediaItem } from '../data/galleryData';
+import { GalleryMotionScene } from './AnimatedAgencyScenes';
 
 interface MediaPreviewModalProps {
   item: GalleryMediaItem | null;
@@ -8,8 +9,8 @@ interface MediaPreviewModalProps {
 }
 
 /**
- * Editorial lookbook modal for expanding Social Media & UGC content format concepts
- * (supports images and muted looping videos cleanly).
+ * Editorial lookbook modal for expanding live animated Social Media & UGC content
+ * format concepts (and seamlessly supports real client images or looping videos).
  */
 export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
   useEffect(() => {
@@ -64,9 +65,17 @@ export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
               controls
               className="aspect-[4/5] max-h-[56vh] w-full rounded-2xl bg-black object-cover"
             />
-          ) : (
+          ) : item.mediaType === 'image' && item.src ? (
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#080a08]">
               <img src={item.src} alt={item.alt} className="max-h-[52vh] w-full object-cover" />
+            </div>
+          ) : (
+            <div
+              role="img"
+              aria-label={item.alt}
+              className="aspect-[4/3] max-h-[50vh] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#080d0a]"
+            >
+              <GalleryMotionScene id={item.id} />
             </div>
           )}
 
@@ -77,7 +86,7 @@ export function MediaPreviewModal({ item, onClose }: MediaPreviewModalProps) {
               {item.formatSpec}
             </span>
             <span className="text-[10px] font-semibold tracking-[0.16em] uppercase">
-              Studio Format Concept
+              Live Studio Motion Concept
             </span>
           </div>
         </div>
