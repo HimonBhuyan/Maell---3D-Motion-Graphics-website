@@ -17,7 +17,7 @@ import {
   PerformanceTelemetryMotion,
   ServiceMotionScene,
 } from './AnimatedAgencyScenes';
-import { Tilt3DCard } from './ScrollStoryProps';
+import { CharacterMediaStage, Tilt3DCard } from './ScrollStoryProps';
 
 const SERVICE_BADGES: ReadonlyArray<string> = [
   'Meta · Google · YouTube',
@@ -29,13 +29,14 @@ const SERVICE_BADGES: ReadonlyArray<string> = [
 ];
 
 /**
- * Animated Social Media Agency Motion Lookbook for the Hero right column.
- * Zero static stock images — three living studio motion scenes inside 3D-tilting cards.
+ * Animated Social Media Agency 3D Character Lookbook for the Hero right column.
+ * The 3D PBR Maello Character handles the visual frames and morphs them into live 3D
+ * effects as the visitor scrolls down.
  */
-export function HeroAgencyBoard() {
+export function HeroAgencyBoard({ reducedMotion = false }: { reducedMotion?: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-12">
-      {/* Primary Editorial Animated 9:16 Production Card */}
+      {/* Primary Editorial 3D Character Media-to-Effects Card */}
       <Tilt3DCard maxTilt={5.5} className="sm:col-span-7">
         <div
           style={{ transformStyle: 'preserve-3d' }}
@@ -43,10 +44,16 @@ export function HeroAgencyBoard() {
         >
           <div className="relative aspect-[4/5] w-full" style={{ transformStyle: 'preserve-3d' }}>
             <div className="absolute inset-0 overflow-hidden rounded-3xl">
-              <HeroProductionMotion />
+              <CharacterMediaStage
+                mode="hero"
+                fromTop
+                reducedMotion={reducedMotion}
+                stageClassName="inset-x-0 top-12 bottom-28"
+                fallback={<HeroProductionMotion />}
+              />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/18 to-[#070a08]/35"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-transparent to-[#070a08]/35"
               />
             </div>
 
@@ -57,7 +64,7 @@ export function HeroAgencyBoard() {
                 <span className="text-[11px] font-bold text-[#f5f5f0]">@maello_growth</span>
               </div>
               <span className="rounded-full border border-[#17a967]/50 bg-[#08150f]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#5ce8a2] uppercase backdrop-blur-md">
-                Live Motion
+                3D Director
               </span>
             </div>
 
@@ -91,12 +98,18 @@ export function HeroAgencyBoard() {
         </div>
       </Tilt3DCard>
 
-      {/* Right Column Stack: Animated Reels Motion + Live Paid Growth Signal Card */}
+      {/* Right Column Stack: 3D Character Reels Stage + Live Paid Growth Signal Card */}
       <div className="flex flex-col gap-4 sm:col-span-5">
         <Tilt3DCard maxTilt={6} className="flex-1">
           <div className="maello-photo-card group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
-            <div className="relative h-full min-h-[210px] w-full overflow-hidden">
-              <HeroReelMotion />
+            <div className="relative h-full min-h-[220px] w-full overflow-hidden">
+              <CharacterMediaStage
+                mode="reels"
+                fromTop
+                reducedMotion={reducedMotion}
+                stageClassName="inset-x-0 top-8 bottom-16"
+                fallback={<HeroReelMotion />}
+              />
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/92 via-[#070a08]/15 to-transparent"
@@ -184,7 +197,7 @@ export function ServicePreview2D({ index, tall = false }: { index: number; tall?
  * Performance Marketing Channels & Attribution Card paired with live animated
  * telemetry motion graphics (strictly verified channels & metrics — zero fake numbers).
  */
-export function PerformanceBoard2D() {
+export function PerformanceBoard2D({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const channels = [
     { name: 'Meta Ads', detail: 'Instagram & Facebook conversion campaigns' },
     { name: 'Google Ads', detail: 'High-intent Search & Shopping capture' },
@@ -199,8 +212,13 @@ export function PerformanceBoard2D() {
 
   return (
     <div className="maello-glass-panel flex flex-col justify-between overflow-hidden rounded-3xl">
-      <div className="relative aspect-[16/9] w-full overflow-hidden">
-        <PerformanceTelemetryMotion />
+      <div className="relative aspect-[16/10] w-full overflow-hidden">
+        <CharacterMediaStage
+          mode="performance"
+          reducedMotion={reducedMotion}
+          stageClassName="inset-x-0 top-6 bottom-14"
+          fallback={<PerformanceTelemetryMotion />}
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b100d] via-[#0b100d]/25 to-transparent"
@@ -274,7 +292,7 @@ export function PerformanceBoard2D() {
 /**
  * Animated Unified Agency Pipeline Banner + 2×2 Agency Value Pillars Grid for Section 02 (Who We Are).
  */
-export function AgencyPillarsGrid() {
+export function AgencyPillarsGrid({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const pillars = [
     {
       num: '01',
@@ -305,8 +323,13 @@ export function AgencyPillarsGrid() {
   return (
     <div className="space-y-4">
       <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12 bg-[#08100c]">
-        <div className="relative aspect-[16/8] w-full overflow-hidden">
-          <AgencyPipelineMotion />
+        <div className="relative aspect-[16/9] w-full overflow-hidden">
+          <CharacterMediaStage
+            mode="pipeline"
+            reducedMotion={reducedMotion}
+            stageClassName="inset-x-0 top-6 bottom-12"
+            fallback={<AgencyPipelineMotion />}
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080a08]/75 via-transparent to-transparent"

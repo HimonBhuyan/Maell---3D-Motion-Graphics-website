@@ -1,5 +1,7 @@
 export type CartCargoVariant = 'services' | 'performance' | 'reels' | 'build' | 'contact';
 
+export type CharacterStageMode = 'hero' | 'pipeline' | 'performance' | 'reels';
+
 export interface ScrollMotionState {
   velocity: number;
   smoothVelocity: number;
@@ -35,6 +37,18 @@ export interface PencilAnchorState {
   active: boolean;
 }
 
+export interface CharacterAnchorState {
+  id: string;
+  domEl: HTMLElement | null;
+  mode: CharacterStageMode;
+  /** 0 = character calmly holds crisp 3D media frame; 1 = morphed into full 3D particle/shard/ring effects */
+  morphProgress: number;
+  /** Normalized cursor look target [-1..1] */
+  mouseX: number;
+  mouseY: number;
+  active: boolean;
+}
+
 /**
  * Shared mutable scroll velocity state updated smoothly from Lenis (or native scroll fallback).
  * Read imperatively inside GSAP ticks and Three.js rAF — zero React re-renders.
@@ -50,6 +64,9 @@ export const cartAnchors = new Map<string, CartAnchorState>();
 
 /** Live registry of active 3D Brushed-Gold Maello Pencils */
 export const pencilAnchors = new Map<string, PencilAnchorState>();
+
+/** Live registry of 3D Maello Characters handling media elements & morphing them into 3D effects on scroll */
+export const characterAnchors = new Map<string, CharacterAnchorState>();
 
 /**
  * Tracks whether the shared transparent Three.js PBR WebGL overlay is mounted and rendering.

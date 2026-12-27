@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   cartAnchors,
+  characterAnchors,
   isWebGLStageActive,
   pencilAnchors,
   scrollMotionState,
@@ -11,11 +12,11 @@ import {
   triggerCartLockFoley,
   triggerPencilWhisperFoley,
 } from '../animations/storyStageStore';
-import type { CartCargoVariant } from '../animations/storyStageStore';
+import type { CartCargoVariant, CharacterStageMode } from '../animations/storyStageStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export type { CartCargoVariant };
+export type { CartCargoVariant, CharacterStageMode };
 
 function useWebGLReady(reducedMotion: boolean): boolean {
   const active = useSyncExternalStore(subscribeWebGLStage, isWebGLStageActive, () => false);
@@ -1101,6 +1102,179 @@ export function CartPullTrack({
           <div className={`relative mx-auto w-full ${innerMaxClass} px-5 sm:px-6`}>{children}</div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * 3D Character Media-to-Effects Transform Stage:
+ * Places the articulated 3D PBR Maello Character directly inside a visual slot holding a
+ * glossy 3D media frame. Tracks mouse cursor subtly, and on scroll down morphs the held
+ * frame into orbiting 3D glass/gold shards, gyroscopic energy rings, 72 swirling particles,
+ * and mode-specific 3D agency sculptures (reversible on scroll up).
+ */
+export function CharacterMediaStage({
+  mode,
+  fromTop = false,
+  reducedMotion = false,
+  fallback,
+  stageClassName = 'inset-0',
+}: {
+  mode: CharacterStageMode;
+  /** True for above-the-fold Hero visuals so morph starts at 0% at scrollY=0 and triggers as you scroll down */
+  fromTop?: boolean;
+  reducedMotion?: boolean;
+  fallback?: ReactNode;
+  /** Keeps 3D character neatly framed clear of bottom/top card captions */
+  stageClassName?: string;
+}) {
+  const uid = useId().replace(/:/g, '');
+  const webglReady = useWebGLReady(reducedMotion);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageBoxRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const badgeTextRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const stageBox = stageBoxRef.current;
+    if (!root || !stageBox || reducedMotion) return;
+
+    const key = `char-${mode}-${uid}`;
+    const proxy = { p: 0 };
+    let mx = 0;
+    let my = 0;
+
+    const sync = () => {
+      const p = proxy.p;
+      characterAnchors.set(key, {
+        id: key,
+        domEl: stageBox,
+        mode,
+        morphProgress: p,
+        mouseX: mx,
+        mouseY: my,
+        active: true,
+      });
+
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${Math.max(0.06, p).toFixed(3)})`;
+      }
+      if (badgeTextRef.current) {
+        badgeTextRef.current.textContent =
+          p < 0.18
+            ? '3D Frame · Scroll to Morph'
+            : p < 0.85
+              ? 'Transforming → 3D FX'
+              : '3D FX Active';
+      }
+    };
+
+    sync();
+
+    const onPointerMove = (e: globalThis.MouseEvent) => {
+      const rect = root.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      mx = Math.max(-1, Math.min(1, nx));
+      my = Math.max(-1, Math.min(1, ny));
+      const existing = characterAnchors.get(key);
+      if (existing) {
+        existing.mouseX = mx;
+        existing.mouseY = my;
+      }
+    };
+
+    const onPointerLeave = () => {
+      mx = 0;
+      my = 0;
+      const existing = characterAnchors.get(key);
+      if (existing) {
+        existing.mouseX = 0;
+        existing.mouseY = 0;
+      }
+    };
+
+    root.addEventListener('mousemove', onPointerMove);
+    root.addEventListener('mouseleave', onPointerLeave);
+
+    const tween = gsap.to(proxy, {
+      p: 1,
+      ease: 'none',
+      onUpdate: sync,
+      scrollTrigger: {
+        trigger: fromTop ? document.documentElement : root,
+        start: fromTop ? 'top top' : 'top 84%',
+        end: fromTop ? '+=440' : 'top 22%',
+        scrub: 0.65,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    return () => {
+      root.removeEventListener('mousemove', onPointerMove);
+      root.removeEventListener('mouseleave', onPointerLeave);
+      characterAnchors.delete(key);
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [fromTop, mode, reducedMotion, uid]);
+
+  return (
+    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#070d0a]">
+      {/* Subtle Studio Architectural Glow Backdrop Beneath the 3D Character */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 58% at 50% 42%, rgba(23,169,103,0.22), transparent 68%), radial-gradient(ellipse 55% 45% at 50% 62%, rgba(221,182,83,0.16), transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(221,182,83,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(221,182,83,0.18) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+      />
+
+      {/* Fallback animated SVG shown until WebGL initializes or under prefers-reduced-motion */}
+      {(!webglReady || reducedMotion) && fallback && (
+        <div className="absolute inset-0">{fallback}</div>
+      )}
+
+      {/* Exact Scissor Box Tracked Live by the Single Shared Three.js PBR WebGL Stage */}
+      <div
+        ref={stageBoxRef}
+        aria-hidden="true"
+        className={`pointer-events-none absolute ${stageClassName}`}
+      />
+
+      {/* Live Scroll-Morph FX Status Micro-Indicator */}
+      {!reducedMotion && webglReady && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-3.5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1"
+        >
+          <span
+            ref={badgeTextRef}
+            className="rounded-full border border-[#ddb653]/30 bg-[#080d0a]/72 px-2.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.16em] text-[#f4da8b] uppercase backdrop-blur-md"
+          >
+            3D Frame · Scroll to Morph
+          </span>
+          <div className="h-[2px] w-20 overflow-hidden rounded-full bg-white/15">
+            <div
+              ref={barRef}
+              className="h-full origin-left bg-gradient-to-r from-[#17a967] to-[#f4da8b]"
+              style={{ transform: 'scaleX(0.06)' }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

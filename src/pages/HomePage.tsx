@@ -291,7 +291,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <HeroAgencyBoard />
+              <HeroAgencyBoard reducedMotion={reducedMotion} />
             </div>
           </div>
 
@@ -376,7 +376,7 @@ export function HomePage() {
               </div>
 
               <div className="lg:col-span-7">
-                <AgencyPillarsGrid />
+                <AgencyPillarsGrid reducedMotion={reducedMotion} />
               </div>
             </div>
           </CartPullTrack>
@@ -551,7 +551,7 @@ export function HomePage() {
 
               <div className="lg:col-span-5">
                 <Tilt3DCard maxTilt={4}>
-                  <PerformanceBoard2D />
+                  <PerformanceBoard2D reducedMotion={reducedMotion} />
                 </Tilt3DCard>
               </div>
             </div>
