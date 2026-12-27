@@ -14,6 +14,7 @@ interface KineticHeadingProps {
   lines: KineticLine[];
   className?: string;
   immediate?: boolean;
+  noScrollHide?: boolean;
 }
 
 /**
@@ -25,12 +26,13 @@ export function KineticHeading({
   lines,
   className = '',
   immediate = false,
+  noScrollHide = false,
 }: KineticHeadingProps) {
   const containerRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || noScrollHide) return;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) return;
@@ -75,7 +77,7 @@ export function KineticHeading({
     }, el);
 
     return () => ctx.revert();
-  }, [immediate]);
+  }, [immediate, noScrollHide]);
 
   const Tag = as;
 
