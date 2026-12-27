@@ -1,15 +1,32 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useSyncExternalStore } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  cartAnchors,
+  isWebGLStageActive,
+  pencilAnchors,
+  scrollMotionState,
+  subscribeWebGLStage,
+  triggerCartLockFoley,
+  triggerPencilWhisperFoley,
+} from '../animations/storyStageStore';
+import type { CartCargoVariant } from '../animations/storyStageStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export type CartCargoVariant = 'services' | 'performance' | 'reels' | 'build' | 'contact';
+export type { CartCargoVariant };
+
+function useWebGLReady(reducedMotion: boolean): boolean {
+  const active = useSyncExternalStore(subscribeWebGLStage, isWebGLStageActive, () => false);
+  return !reducedMotion && active;
+}
 
 /**
- * Tasteful, restrained 3D perspective tilt wrapper (±6° max) for editorial
- * photography cards — adds depth without overwhelming the social media agency look.
+ * Multi-layer Apple-TV-style 3D perspective card wrapper:
+ * - Smooth cursor-tracked ±6° 3D tilt (`preserve-3d`).
+ * - Dynamic metallic specular glass glare gliding across the surface.
+ * - True Z-depth separation via `.maello-tilt-inner .maello-photo-overlay { transform: translateZ(26px) }`.
  */
 export function Tilt3DCard({
   children,
@@ -26,10 +43,15 @@ export function Tilt3DCard({
     const el = innerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const nx = px * 2 - 1;
+    const ny = py * 2 - 1;
     el.style.setProperty('--rx', `${(-ny * maxTilt).toFixed(2)}deg`);
     el.style.setProperty('--ry', `${(nx * maxTilt).toFixed(2)}deg`);
+    el.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+    el.style.setProperty('--glare-op', '1');
   };
 
   const onLeave = () => {
@@ -37,6 +59,7 @@ export function Tilt3DCard({
     if (!el) return;
     el.style.setProperty('--rx', '0deg');
     el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--glare-op', '0');
   };
 
   return (
@@ -44,26 +67,31 @@ export function Tilt3DCard({
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       className={className}
-      style={{ perspective: '1050px' }}
+      style={{ perspective: '1100px' }}
     >
       <div
         ref={innerRef}
-        className="maello-subtle-tilt h-full w-full"
+        className="maello-subtle-tilt maello-tilt-inner relative h-full w-full"
         style={{
           transformStyle: 'preserve-3d',
           transform: 'rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))',
         }}
       >
         {children}
+        {/* Dynamic Cursor-Tracked Specular Glass Glare Overlay */}
+        <div
+          aria-hidden="true"
+          className="maello-tilt-glare pointer-events-none absolute inset-0 z-20 rounded-3xl"
+        />
       </div>
     </div>
   );
 }
 
 /**
- * Scroll-driven LARGE 3D Brushed-Gold Maello Pencil that physically glides
- * left-to-right as you scroll down, drawing a luminous golden calligraphy stroke
- * with a glowing nib spark and unveiling the written copy behind its tip (reversible).
+ * Scroll-driven 3D PBR Hexagonal Brushed-Gold Maello Pencil (with instant SVG fallback)
+ * that glides left-to-right on scroll down, rolling along its faceted gold barrel while
+ * drawing a luminous golden calligraphy stroke and unveiling the copy behind its nib.
  */
 export function PencilWriteFlow({
   handwrittenText,
@@ -79,9 +107,12 @@ export function PencilWriteFlow({
   const bodyTopId = `pencilBodyTop-${uid}`;
   const woodGradId = `pencilWood-${uid}`;
   const collarGradId = `pencilCollar-${uid}`;
+
+  const webglReady = useWebGLReady(reducedMotion);
   const containerRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const pencilRef = useRef<HTMLDivElement>(null);
+  const nibMarkerRef = useRef<HTMLDivElement>(null);
   const sparkRef = useRef<HTMLDivElement>(null);
   const textClipRef = useRef<HTMLDivElement>(null);
 
@@ -89,9 +120,10 @@ export function PencilWriteFlow({
     const container = containerRef.current;
     const path = pathRef.current;
     const pencil = pencilRef.current;
+    const nibMarker = nibMarkerRef.current;
     const spark = sparkRef.current;
     const textClip = textClipRef.current;
-    if (!container || !path || !pencil || !spark || !textClip) return;
+    if (!container || !path || !pencil || !nibMarker || !spark || !textClip) return;
 
     const length = path.getTotalLength();
 
@@ -108,10 +140,15 @@ export function PencilWriteFlow({
     path.style.strokeDashoffset = `${length}`;
     textClip.style.clipPath = 'inset(0 100% 0 0)';
 
+    const anchorKey = `pencil-${uid}`;
     const proxy = { p: 0 };
+    let prevP = 0;
 
     const update = () => {
       const p = proxy.p;
+      const delta = Math.abs(p - prevP);
+      prevP = p;
+
       path.style.strokeDashoffset = `${length * (1 - p)}`;
       textClip.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
 
@@ -120,14 +157,36 @@ export function PencilWriteFlow({
       const yPx = (pt.y / 44) * 40;
       const nibWiggle = Math.sin(p * Math.PI * 12) * 5;
       const liftOut = p > 0.93 ? (p - 0.93) / 0.07 : 0;
+      const deg = -32 + nibWiggle + liftOut * 14;
+      const opacity = Math.min(1, p * 7) * (1 - liftOut * 0.28);
+      const scale = 1 - liftOut * 0.08;
 
       pencil.style.left = `${xPct.toFixed(2)}%`;
-      pencil.style.transform = `translate(-2px, ${(yPx - 24 - liftOut * 18).toFixed(1)}px) rotate(${(-32 + nibWiggle + liftOut * 14).toFixed(1)}deg) scale(${(1 - liftOut * 0.08).toFixed(2)})`;
-      pencil.style.opacity = `${Math.min(1, p * 7) * (1 - liftOut * 0.28)}`;
+      pencil.style.transform = `translate(-2px, ${(yPx - 24 - liftOut * 18).toFixed(1)}px) rotate(${deg.toFixed(1)}deg) scale(${scale.toFixed(2)})`;
+      pencil.style.opacity = `${opacity.toFixed(3)}`;
+
+      nibMarker.style.left = `${xPct.toFixed(2)}%`;
+      nibMarker.style.top = `${(yPx - liftOut * 16).toFixed(1)}px`;
 
       spark.style.left = `${xPct.toFixed(2)}%`;
       spark.style.top = `${yPx.toFixed(1)}px`;
-      spark.style.opacity = `${Math.min(1, p * 10) * (1 - liftOut)}`;
+      spark.style.opacity = `${(Math.min(1, p * 10) * (1 - liftOut)).toFixed(3)}`;
+
+      const isWriting = p > 0.01 && p < 0.985;
+      pencilAnchors.set(anchorKey, {
+        id: anchorKey,
+        nibEl: nibMarker,
+        angleRad: (deg * Math.PI) / 180,
+        rollRad: p * Math.PI * 6,
+        scale,
+        sparkIntensity: isWriting ? Math.min(1, 0.35 + delta * 35) : 0,
+        opacity,
+        active: p > 0.01 && p < 0.995,
+      });
+
+      if (isWriting && delta > 0.002) {
+        triggerPencilWhisperFoley(delta);
+      }
     };
 
     update();
@@ -146,21 +205,20 @@ export function PencilWriteFlow({
     });
 
     return () => {
+      pencilAnchors.delete(anchorKey);
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, uid]);
 
   return (
     <div ref={containerRef} className={`relative select-none ${className}`}>
-      {/* Written Editorial Line Unveiled Synchronously Behind the Moving Pencil Nib */}
       <div ref={textClipRef} className="pb-2">
         <p className="font-serif-display text-base font-semibold tracking-wide text-[#ddb653] italic sm:text-lg">
           {handwrittenText}
         </p>
       </div>
 
-      {/* Live-Drawing Golden Calligraphy Ink Path */}
       <div className="relative h-10 w-full max-w-2xl">
         <svg
           viewBox="0 0 600 44"
@@ -192,6 +250,14 @@ export function PencilWriteFlow({
           />
         </svg>
 
+        {/* 1×1 Nib Anchor Tracked Live by the 3D WebGL PBR Pencil Renderer */}
+        <div
+          ref={nibMarkerRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute h-px w-px"
+          style={{ left: '0%', top: '22px' }}
+        />
+
         {/* Golden Contact Spark Glowing Right Beneath the Graphite Nib */}
         <div
           ref={sparkRef}
@@ -200,11 +266,13 @@ export function PencilWriteFlow({
           style={{ opacity: 0 }}
         />
 
-        {/* LARGE 3D-Shaded Brushed-Gold & Emerald Maello Creative Pencil */}
+        {/* SVG Fallback Pencil (Smoothly Hidden When Live 3D WebGL PBR Pencil Is Active) */}
         <div
           ref={pencilRef}
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform"
+          className={`pointer-events-none absolute top-0 left-0 z-20 will-change-transform ${
+            webglReady ? 'invisible' : ''
+          }`}
           style={{ opacity: 0, transformOrigin: '2px 50%' }}
         >
           <svg
@@ -232,23 +300,8 @@ export function PencilWriteFlow({
             <rect x="42" y="10" width="102" height="28" rx="1.5" fill={`url(#${bodyTopId})`} />
             <rect x="42" y="10" width="102" height="8" fill="#fff7d6" fillOpacity="0.48" />
             <rect x="42" y="30" width="102" height="8" fill="#463007" fillOpacity="0.45" />
-            <text
-              x="92"
-              y="27"
-              textAnchor="middle"
-              fill="#241a05"
-              fillOpacity="0.65"
-              fontSize="9"
-              fontWeight="800"
-              letterSpacing="2.4"
-            >
-              MAELLO
-            </text>
             <rect x="144" y="9" width="17" height="30" rx="2" fill={`url(#${collarGradId})`} />
-            <line x1="149" y1="10" x2="149" y2="38" stroke="#082417" strokeWidth="1.4" />
-            <line x1="155" y1="10" x2="155" y2="38" stroke="#082417" strokeWidth="1.4" />
             <rect x="161" y="11" width="16" height="26" rx="6" fill="#18201b" />
-            <rect x="163" y="13" width="10" height="5" rx="2.5" fill="#ffffff" fillOpacity="0.16" />
           </svg>
         </div>
       </div>
@@ -257,290 +310,387 @@ export function PencilWriteFlow({
 }
 
 /**
- * Renders rich 3D-shaded social media agency props stacked inside the Large Maello Cart,
- * tailored to each section (Services, Performance, Reels, Build, Contact).
+ * 3D Pencil Pop-Up Choreography for "How We Work" (#process):
+ * As the visitor scrolls down, the real 3D Brushed-Gold Maello Pencil sweeps across a
+ * full-width glowing golden ribbon spanning all 5 process steps, physically flipping each
+ * step card upright in 3D (rotateX 54° -> 0°) the exact moment the nib passes over it!
  */
-function CartCargoIllustration({
-  variant,
-  goldId,
-  emeraldId,
-  darkDeckId,
+export function ProcessPencilStage({
+  steps,
+  reducedMotion = false,
+  onCardMouseMove,
 }: {
-  variant: CartCargoVariant;
-  goldId: string;
-  emeraldId: string;
-  darkDeckId: string;
+  steps: ReadonlyArray<{ num: string; title: string; desc: string }>;
+  reducedMotion?: boolean;
+  onCardMouseMove: (e: MouseEvent<HTMLElement>) => void;
 }) {
-  if (variant === 'performance') {
-    return (
-      <g>
-        <rect
-          x="74"
-          y="48"
-          width="24"
-          height="52"
-          rx="4"
-          fill={`url(#${emeraldId})`}
-          stroke="#ddb653"
-          strokeWidth="1.8"
-        />
-        <rect
-          x="104"
-          y="30"
-          width="26"
-          height="70"
-          rx="4"
-          fill={`url(#${goldId})`}
-          stroke="#fff2c2"
-          strokeWidth="1.6"
-        />
-        <rect
-          x="136"
-          y="16"
-          width="28"
-          height="84"
-          rx="4"
-          fill={`url(#${emeraldId})`}
-          stroke="#ddb653"
-          strokeWidth="1.8"
-        />
-        <rect
-          x="174"
-          y="26"
-          width="66"
-          height="72"
-          rx="8"
-          transform="rotate(5 207 62)"
-          fill={`url(#${darkDeckId})`}
-          stroke={`url(#${goldId})`}
-          strokeWidth="2.2"
-        />
-        <circle cx="207" cy="60" r="18" fill="none" stroke="#ddb653" strokeWidth="2.4" />
-        <circle cx="207" cy="60" r="10" fill="none" stroke="#17a967" strokeWidth="2.4" />
-        <circle cx="207" cy="60" r="4" fill="#f7e29a" />
-      </g>
-    );
-  }
+  const uid = useId().replace(/:/g, '');
+  const ribbonGradId = `processRibbon-${uid}`;
+  const webglReady = useWebGLReady(reducedMotion);
 
-  if (variant === 'reels') {
-    return (
-      <g>
-        <rect
-          x="78"
-          y="12"
-          width="54"
-          height="88"
-          rx="9"
-          transform="rotate(-6 105 56)"
-          fill={`url(#${darkDeckId})`}
-          stroke={`url(#${goldId})`}
-          strokeWidth="2.4"
-        />
-        <polygon points="99,42 118,54 99,66" fill="#ddb653" />
-        <rect x="88" y="76" width="32" height="4" rx="2" fill="#17a967" />
+  const stageRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const nibMarkerRef = useRef<HTMLDivElement>(null);
+  const sparkRef = useRef<HTMLDivElement>(null);
+  const svgPencilRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const dotRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
-        <g transform="translate(142 22) rotate(5)">
-          <rect
-            x="0"
-            y="18"
-            width="82"
-            height="58"
-            rx="6"
-            fill="#141e19"
-            stroke={`url(#${goldId})`}
-            strokeWidth="2.2"
-          />
-          <rect
-            x="0"
-            y="6"
-            width="82"
-            height="14"
-            rx="3"
-            transform="rotate(-9 0 18)"
-            fill={`url(#${goldId})`}
-          />
-          <line x1="18" y1="7" x2="10" y2="18" stroke="#111714" strokeWidth="5" />
-          <line x1="40" y1="4" x2="32" y2="15" stroke="#111714" strokeWidth="5" />
-          <line x1="62" y1="1" x2="54" y2="12" stroke="#111714" strokeWidth="5" />
-          <circle cx="41" cy="48" r="13" fill="none" stroke="#17a967" strokeWidth="2.2" />
-          <polygon points="37,42 48,48 37,54" fill="#f7e29a" />
-        </g>
-      </g>
-    );
-  }
+  useEffect(() => {
+    const stage = stageRef.current;
+    const path = pathRef.current;
+    const nibMarker = nibMarkerRef.current;
+    const spark = sparkRef.current;
+    const svgPencil = svgPencilRef.current;
+    if (!stage || !path || !nibMarker || !spark || !svgPencil) return;
 
-  if (variant === 'build') {
-    return (
-      <g>
-        <g transform="translate(76 20) rotate(-4)">
-          <rect
-            x="0"
-            y="0"
-            width="104"
-            height="76"
-            rx="8"
-            fill={`url(#${darkDeckId})`}
-            stroke={`url(#${goldId})`}
-            strokeWidth="2.2"
-          />
-          <rect x="0" y="0" width="104" height="16" rx="8" fill="#173b2b" />
-          <circle cx="12" cy="8" r="2.8" fill="#ddb653" />
-          <circle cx="22" cy="8" r="2.8" fill="#17a967" />
-          <circle cx="32" cy="8" r="2.8" fill="#f5f5f0" fillOpacity="0.45" />
-          <rect x="12" y="26" width="44" height="22" rx="4" fill={`url(#${emeraldId})`} />
-          <rect x="62" y="26" width="30" height="8" rx="3" fill="#ddb653" />
-          <rect x="62" y="39" width="24" height="6" rx="3" fill="#f5f5f0" fillOpacity="0.35" />
-          <rect x="12" y="54" width="80" height="10" rx="4" fill="#ddb653" fillOpacity="0.28" />
-        </g>
-        <rect
-          x="184"
-          y="26"
-          width="46"
-          height="68"
-          rx="6"
-          transform="rotate(9 207 60)"
-          fill={`url(#${goldId})`}
-          stroke="#fff2c6"
-          strokeWidth="1.6"
-        />
-        <rect
-          x="192"
-          y="36"
-          width="30"
-          height="18"
-          rx="3"
-          transform="rotate(9 207 60)"
-          fill="#113b29"
-        />
-      </g>
-    );
-  }
+    const length = path.getTotalLength();
 
-  if (variant === 'contact') {
-    return (
-      <g>
-        <g transform="translate(88 22) rotate(-3)">
-          <rect
-            x="0"
-            y="10"
-            width="136"
-            height="74"
-            rx="10"
-            fill={`url(#${goldId})`}
-            stroke="#fff3c8"
-            strokeWidth="2"
-          />
-          <path
-            d="M 4 14 L 68 54 L 132 14"
-            fill="none"
-            stroke="#5c3e09"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-          <circle
-            cx="68"
-            cy="52"
-            r="15"
-            fill={`url(#${emeraldId})`}
-            stroke="#fff2c2"
-            strokeWidth="2"
-          />
-          <text
-            x="68"
-            y="57"
-            textAnchor="middle"
-            fill="#f7e29a"
-            fontSize="13"
-            fontWeight="800"
-            fontFamily="Georgia, serif"
-          >
-            M
-          </text>
-        </g>
-      </g>
-    );
-  }
+    if (reducedMotion) {
+      path.style.strokeDasharray = `${length}`;
+      path.style.strokeDashoffset = '0';
+      spark.style.opacity = '0';
+      svgPencil.style.opacity = '0';
+      cardRefs.current.forEach((card) => {
+        if (!card) return;
+        card.style.transform = 'none';
+        card.style.opacity = '1';
+      });
+      return;
+    }
+
+    path.style.strokeDasharray = `${length}`;
+    path.style.strokeDashoffset = `${length}`;
+
+    const anchorKey = `process-pencil-${uid}`;
+    const proxy = { p: 0 };
+    let prevP = 0;
+
+    const update = () => {
+      const p = proxy.p;
+      const delta = Math.abs(p - prevP);
+      prevP = p;
+
+      path.style.strokeDashoffset = `${length * (1 - p)}`;
+
+      const pt = path.getPointAtLength(length * p);
+      const xPct = (pt.x / 1000) * 100;
+      const yPx = (pt.y / 54) * 48;
+      const wiggle = Math.sin(p * Math.PI * 16) * 4.5;
+      const liftOut = p > 0.94 ? (p - 0.94) / 0.06 : 0;
+      const deg = -30 + wiggle + liftOut * 14;
+      const opacity = Math.min(1, p * 9) * (1 - liftOut * 0.45);
+      const scale = 1.08 - liftOut * 0.1;
+
+      nibMarker.style.left = `${xPct.toFixed(2)}%`;
+      nibMarker.style.top = `${(yPx - liftOut * 16).toFixed(1)}px`;
+
+      spark.style.left = `${xPct.toFixed(2)}%`;
+      spark.style.top = `${yPx.toFixed(1)}px`;
+      spark.style.opacity = `${(Math.min(1, p * 10) * (1 - liftOut)).toFixed(3)}`;
+
+      svgPencil.style.left = `${xPct.toFixed(2)}%`;
+      svgPencil.style.transform = `translate(-2px, ${(yPx - 24 - liftOut * 16).toFixed(1)}px) rotate(${deg.toFixed(1)}deg) scale(${scale.toFixed(2)})`;
+      svgPencil.style.opacity = `${opacity.toFixed(3)}`;
+
+      // Pop each of the 5 process cards upright in 3D the exact moment the pencil tip passes!
+      const count = steps.length;
+      for (let i = 0; i < count; i++) {
+        const card = cardRefs.current[i];
+        const dot = dotRefs.current[i];
+        const triggerAt = 0.04 + (i / count) * 0.82;
+        const localT = Math.max(0, Math.min(1, (p - triggerAt) / 0.22));
+        const eased = 1 - Math.pow(1 - localT, 3);
+
+        if (card) {
+          const rx = (1 - eased) * 56;
+          const ty = (1 - eased) * 32;
+          const sc = 0.9 + eased * 0.1;
+          card.style.transform =
+            eased >= 0.998
+              ? 'none'
+              : `perspective(1100px) translate3d(0, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+          card.style.opacity = `${(0.24 + eased * 0.76).toFixed(3)}`;
+          card.style.borderColor = localT > 0.15 && localT < 0.95 ? 'rgba(221, 182, 83, 0.78)' : '';
+        }
+        if (dot) {
+          dot.style.transform = `scale(${(0.5 + eased * 0.65).toFixed(2)})`;
+          dot.style.opacity = `${(0.25 + eased * 0.75).toFixed(2)}`;
+        }
+      }
+
+      const isWriting = p > 0.01 && p < 0.985;
+      pencilAnchors.set(anchorKey, {
+        id: anchorKey,
+        nibEl: nibMarker,
+        angleRad: (deg * Math.PI) / 180,
+        rollRad: p * Math.PI * 10,
+        scale,
+        sparkIntensity: isWriting ? Math.min(1, 0.4 + delta * 40) : 0,
+        opacity,
+        active: p > 0.01 && p < 0.995,
+      });
+
+      if (isWriting && delta > 0.002) {
+        triggerPencilWhisperFoley(delta);
+      }
+    };
+
+    update();
+
+    const tween = gsap.to(proxy, {
+      p: 1,
+      ease: 'none',
+      onUpdate: update,
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top 84%',
+        end: 'top 24%',
+        scrub: 0.7,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    return () => {
+      pencilAnchors.delete(anchorKey);
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [reducedMotion, steps.length, uid]);
 
   return (
-    <g>
-      <rect
-        x="76"
-        y="20"
-        width="64"
-        height="78"
-        rx="8"
-        transform="rotate(-7 108 59)"
-        fill={`url(#${emeraldId})`}
-        stroke={`url(#${goldId})`}
-        strokeWidth="2.2"
-      />
-      <circle cx="102" cy="46" r="12" fill="#0d1c15" stroke="#ddb653" strokeWidth="1.8" />
-      <polygon points="99,41 108,46 99,51" fill="#ddb653" />
-      <rect x="88" y="66" width="36" height="5" rx="2.5" fill="#f5f5f0" fillOpacity="0.85" />
-      <rect x="88" y="75" width="24" height="4" rx="2" fill="#f7e29a" fillOpacity="0.7" />
+    <div ref={stageRef} className="mt-10">
+      {/* Full-Width Glowing Process Ribbon Swept by the Real 3D Brushed-Gold Maello Pencil */}
+      <div className="relative mx-auto mb-5 h-12 w-full">
+        <svg
+          viewBox="0 0 1000 54"
+          preserveAspectRatio="none"
+          className="h-full w-full overflow-visible"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={ribbonGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#17a967" />
+              <stop offset="50%" stopColor="#ddb653" />
+              <stop offset="100%" stopColor="#fae49e" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 10 30 C 180 10, 310 46, 500 26 C 690 8, 820 44, 990 24"
+            fill="none"
+            stroke="rgba(221,182,83,0.16)"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            ref={pathRef}
+            d="M 10 30 C 180 10, 310 46, 500 26 C 690 8, 820 44, 990 24"
+            fill="none"
+            stroke={`url(#${ribbonGradId})`}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+        </svg>
 
-      <rect
-        x="128"
-        y="14"
-        width="74"
-        height="86"
-        rx="9"
-        transform="rotate(2 165 57)"
-        fill={`url(#${darkDeckId})`}
-        stroke={`url(#${goldId})`}
-        strokeWidth="2.4"
-      />
-      <rect
-        x="142"
-        y="28"
-        width="46"
-        height="28"
-        rx="5"
-        fill="#17a967"
-        fillOpacity="0.3"
-        stroke="#17a967"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M 148 48 L 158 38 L 167 43 L 181 31"
-        fill="none"
-        stroke="#f7e29a"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="142" y="66" width="46" height="6" rx="3" fill="#ddb653" />
-      <rect x="142" y="77" width="32" height="5" rx="2.5" fill="#f5f5f0" fillOpacity="0.45" />
+        {/* Live 1×1 Nib Anchor for Real 3D WebGL Pencil */}
+        <div
+          ref={nibMarkerRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute h-px w-px"
+          style={{ left: '1%', top: '26px' }}
+        />
 
-      <rect
-        x="194"
-        y="30"
-        width="44"
-        height="66"
-        rx="7"
-        transform="rotate(10 216 63)"
-        fill={`url(#${goldId})`}
-        stroke="#fff3c8"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M 216 48 L 220 58 L 230 61 L 220 64 L 216 74 L 212 64 L 202 61 L 212 58 Z"
-        fill="#0d1611"
-      />
-    </g>
+        <div
+          ref={sparkRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fae49e] shadow-[0_0_18px_6px_rgba(221,182,83,0.88)]"
+          style={{ opacity: 0 }}
+        />
+
+        {/* SVG Fallback Pencil when WebGL is loading or unavailable */}
+        <div
+          ref={svgPencilRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-0 left-0 z-20 will-change-transform ${
+            webglReady ? 'invisible' : ''
+          }`}
+          style={{ opacity: 0, transformOrigin: '2px 50%' }}
+        >
+          <svg
+            viewBox="0 0 180 48"
+            className="h-12 w-44 drop-shadow-[0_14px_18px_rgba(0,0,0,0.68)]"
+          >
+            <polygon points="1,24 16,18 16,30" fill="#18201b" />
+            <polygon points="16,18 42,10 42,38 16,30" fill="#d8a872" />
+            <rect x="42" y="10" width="102" height="28" rx="1.5" fill="#ddb653" />
+            <rect x="144" y="9" width="17" height="30" rx="2" fill="#17a967" />
+            <rect x="161" y="11" width="16" height="26" rx="6" fill="#18201b" />
+          </svg>
+        </div>
+      </div>
+
+      {/* 5 Process Step Cards Flipping Upright in 3D as the Pencil Nib Passes Each One */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {steps.map((step, idx) => (
+          <div
+            key={step.num}
+            ref={(el) => {
+              cardRefs.current[idx] = el;
+            }}
+            onMouseMove={onCardMouseMove}
+            className="maello-glass-panel flex flex-col justify-between rounded-3xl p-6 transition-colors duration-300 will-change-transform"
+            style={{ transformOrigin: '50% 100%' }}
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="font-serif-display text-2xl font-bold text-[#ddb653]">
+                  {step.num}
+                </span>
+                <span
+                  ref={(el) => {
+                    dotRefs.current[idx] = el;
+                  }}
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[#17a967] shadow-[0_0_12px_#17a967]"
+                />
+              </div>
+              <div className="my-4 h-px w-full bg-gradient-to-r from-[#ddb653]/55 via-[#17a967]/35 to-transparent" />
+              <h3 className="text-base font-bold text-[#f5f5f0]">{step.title}</h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">{step.desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
 /**
- * In-Body Full-Viewport Scroll-Down Cart Pull:
- * - Zero top header rail! The LARGE 3D Maello Tow-Cart drives directly through the
- *   SECTION BODY on the exact same horizontal level as the content.
- * - Initially the section body is 100% EMPTY (both cart and content sit off-screen).
- * - As you scroll down, the large 3D cart rolls right into the body from Right → Left
- *   (or Left → Right), tethered horizontally by a taut braided golden tow-cable bolted
- *   directly to the leading SIDE wall of the section content — pulling all writing,
- *   headings, buttons, and photo cards straight across the empty body into center,
- *   then smoothly unhitching and rolling off the opposite exit edge (fully reversible).
+ * Fallback 2D Cart Cargo Illustration (rendered only when WebGL is loading/unavailable).
+ */
+function FallbackCartSvg({
+  goldId,
+  emeraldId,
+  darkDeckId,
+  wheelLRef,
+  wheelRRef,
+}: {
+  goldId: string;
+  emeraldId: string;
+  darkDeckId: string;
+  wheelLRef: React.RefObject<SVGGElement | null>;
+  wheelRRef: React.RefObject<SVGGElement | null>;
+}) {
+  return (
+    <svg viewBox="0 0 360 185" className="h-full w-full drop-shadow-[0_22px_28px_rgba(0,0,0,0.75)]">
+      <defs>
+        <linearGradient id={goldId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#fff2be" />
+          <stop offset="48%" stopColor="#ddb653" />
+          <stop offset="100%" stopColor="#896012" />
+        </linearGradient>
+        <linearGradient id={emeraldId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#2de08b" />
+          <stop offset="100%" stopColor="#093c24" />
+        </linearGradient>
+        <linearGradient id={darkDeckId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#1d2822" />
+          <stop offset="100%" stopColor="#0a0e0c" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="182" cy="176" rx="126" ry="7" fill="#000000" fillOpacity="0.48" />
+      <rect
+        x="88"
+        y="24"
+        width="160"
+        height="84"
+        rx="10"
+        fill={`url(#${darkDeckId})`}
+        stroke={`url(#${goldId})`}
+        strokeWidth="2.5"
+      />
+      <path
+        d="M 24 44 L 46 44 L 62 122 L 288 122 L 308 66 L 52 66"
+        fill="rgba(17, 59, 41, 0.28)"
+        stroke={`url(#${goldId})`}
+        strokeWidth="5.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 42 114 L 304 114 L 312 132 L 298 144 L 50 144 L 36 130 Z"
+        fill={`url(#${darkDeckId})`}
+        stroke={`url(#${goldId})`}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <rect x="86" y="136" width="184" height="4" rx="2" fill="#17a967" />
+      <circle
+        cx="22"
+        cy="128"
+        r="8.5"
+        fill="#0d120f"
+        stroke={`url(#${goldId})`}
+        strokeWidth="3.5"
+      />
+      <g ref={wheelLRef} style={{ transformOrigin: '96px 146px' }}>
+        <circle
+          cx="96"
+          cy="146"
+          r="29"
+          fill="#111613"
+          stroke="#29332d"
+          strokeWidth="6"
+          strokeDasharray="9 5"
+        />
+        <circle
+          cx="96"
+          cy="146"
+          r="22"
+          fill="#0a0e0c"
+          stroke={`url(#${goldId})`}
+          strokeWidth="4.5"
+        />
+        <line x1="96" y1="125" x2="96" y2="167" stroke="#ddb653" strokeWidth="3" />
+        <line x1="75" y1="146" x2="117" y2="146" stroke="#ddb653" strokeWidth="3" />
+        <circle cx="96" cy="146" r="7.5" fill={`url(#${emeraldId})`} />
+      </g>
+      <g ref={wheelRRef} style={{ transformOrigin: '258px 146px' }}>
+        <circle
+          cx="258"
+          cy="146"
+          r="29"
+          fill="#111613"
+          stroke="#29332d"
+          strokeWidth="6"
+          strokeDasharray="9 5"
+        />
+        <circle
+          cx="258"
+          cy="146"
+          r="22"
+          fill="#0a0e0c"
+          stroke={`url(#${goldId})`}
+          strokeWidth="4.5"
+        />
+        <line x1="258" y1="125" x2="258" y2="167" stroke="#ddb653" strokeWidth="3" />
+        <line x1="237" y1="146" x2="279" y2="146" stroke="#ddb653" strokeWidth="3" />
+        <circle cx="258" cy="146" r="7.5" fill={`url(#${emeraldId})`} />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Full-Combo In-Body 3D PBR Scroll-Down Cart Pull:
+ * - Zero top header track: the REAL 3D PBR Maello Tow-Cart drives directly across the
+ *   section body on the exact same horizontal level as the content.
+ * - Starts 100% EMPTY (both cart & content sit completely off-screen).
+ * - Feeds live Lenis scroll velocity into cart pitch, 3D cargo sway, rear-tire 3D golden
+ *   sparks, dynamic perspective yaw, and staggered "train-car" momentum across `[data-cart-stagger]`
+ *   children before locking cleanly at 0px and triggering a subtle brass lock chime (if unmuted).
+ * - Optional `stickyShowcase`: adds a silky desktop CSS sticky runway so signature sections
+ *   hold calmly in view while the 3D cart completes its full cross-screen haul.
  */
 export function CartPullTrack({
   label,
@@ -548,6 +698,7 @@ export function CartPullTrack({
   variant = 'services',
   maxWidth = '7xl',
   scrollEnd = 'top 14%',
+  stickyShowcase = false,
   reducedMotion = false,
   children,
 }: {
@@ -556,24 +707,24 @@ export function CartPullTrack({
   variant?: CartCargoVariant;
   maxWidth?: '7xl' | '5xl';
   scrollEnd?: string;
+  stickyShowcase?: boolean;
   reducedMotion?: boolean;
   children: ReactNode;
 }) {
   const uid = useId().replace(/:/g, '');
   const cartGoldId = `cartGold-${uid}`;
-  const cartGoldDarkId = `cartGoldDark-${uid}`;
   const cartEmeraldId = `cartEmerald-${uid}`;
   const cartDeckId = `cartDeck-${uid}`;
-  const beamId = `cartBeam-${uid}`;
   const cableGradId = `cartCable-${uid}`;
 
+  const webglReady = useWebGLReady(reducedMotion);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const bodyRailRef = useRef<HTMLDivElement>(null);
   const towTrailRef = useRef<HTMLDivElement>(null);
   const cartRef = useRef<HTMLDivElement>(null);
   const wheelLRef = useRef<SVGGElement>(null);
   const wheelRRef = useRef<SVGGElement>(null);
-  const wheelSparksRef = useRef<SVGGElement>(null);
   const emptyHintRef = useRef<HTMLDivElement>(null);
   const cableSvgRef = useRef<SVGSVGElement>(null);
   const cableGlowRef = useRef<SVGPathElement>(null);
@@ -585,13 +736,14 @@ export function CartPullTrack({
   const cargoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const runway = runwayRef.current;
     const wrap = wrapRef.current;
     const bodyRail = bodyRailRef.current;
     const towTrail = towTrailRef.current;
     const cart = cartRef.current;
     const cargo = cargoRef.current;
     const sideClamp = sideClampRef.current;
-    if (!wrap || !bodyRail || !towTrail || !cart || !cargo || !sideClamp) return;
+    if (!runway || !wrap || !bodyRail || !towTrail || !cart || !cargo || !sideClamp) return;
 
     if (reducedMotion) {
       cargo.style.transform = 'none';
@@ -601,7 +753,10 @@ export function CartPullTrack({
 
     const isLTR = direction === 'left-to-right';
     const maxWpx = maxWidth === '5xl' ? 1024 : 1280;
+    const anchorKey = `cart-${uid}`;
+    const staggerEls = Array.from(cargo.querySelectorAll<HTMLElement>('[data-cart-stagger]'));
     const proxy = { p: 0 };
+    let wasLocked = false;
 
     const update = () => {
       const p = proxy.p;
@@ -617,7 +772,6 @@ export function CartPullTrack({
       const contentW = Math.max(240, Math.min(W, maxWpx) - (isNarrow ? 40 : 48));
       const padX = Math.max(16, (W - contentW) * 0.5);
 
-      // Vertical body lane: sits right in the middle of short sections and upper-middle of tall sections
       const railY = Math.round(Math.min(wrapH * 0.48, isNarrow ? 210 : 275));
       const cartTopY = railY - cartH;
       const hitchY = railY - 0.305 * cartH;
@@ -625,21 +779,32 @@ export function CartPullTrack({
       bodyRail.style.top = `${railY}px`;
       towTrail.style.top = `${railY}px`;
 
-      // Phase 1 (0.00 -> 0.88): Rigid in-body train hauls entire section from 100% OFF-SCREEN -> centered (0px)
-      // Phase 2 (0.88 -> 1.00): Content locks centered; cart smoothly unhitches and exits off the far side
+      // Live smoothed scroll velocity adds authentic inertia, pitch, cargo sway & sparks
+      const velNorm = Math.max(-1, Math.min(1, scrollMotionState.smoothVelocity / 28));
+      const velAbs = Math.abs(velNorm);
+
+      // Phase 1 (0.00 -> 0.88): In-body train pulls section from 100% OFF-SCREEN -> centered (0px)
+      // Phase 2 (0.88 -> 1.00): Section locks centered; cart smoothly unhitches & glides off exit
       const pullT = Math.min(1, p / 0.88);
-      const eased = 1 - Math.pow(1 - pullT, 1.7);
+      const eased = 1 - Math.pow(1 - pullT, 1.72);
       const exitT = p > 0.88 ? Math.min(1, (p - 0.88) / 0.12) : 0;
 
-      // Exact rigid train start distance so BOTH cart and content begin 100% off-screen (EMPTY body!)
+      // Subtle mechanical brass lock chime once upon arrival (only when user unmuted sound)
+      if (pullT >= 0.995 && !wasLocked) {
+        wasLocked = true;
+        triggerCartLockFoley();
+      } else if (pullT < 0.72) {
+        wasLocked = false;
+      }
+
       const cartStartX = isLTR ? -(cartW * 0.5 + 24) : W + cartW * 0.5 + 24;
       const pullDist = isLTR
         ? W - padX - (cartStartX - rearOffset - towBarLen)
         : cartStartX + rearOffset + towBarLen - padX;
 
-      // Entire section body (writing, headlines, cards & photos) glides horizontally from off-screen -> 0px
       const cargoX = (isLTR ? -1 : 1) * pullDist * (1 - eased);
-      const cargoRotY = (isLTR ? 1 : -1) * 6.5 * (1 - eased);
+      const velLean = (isLTR ? 1 : -1) * velNorm * 3.8 * (1 - eased);
+      const cargoRotY = (isLTR ? 1 : -1) * 6.5 * (1 - eased) + velLean;
 
       if (pullT >= 0.999) {
         cargo.style.transform = 'none';
@@ -648,27 +813,43 @@ export function CartPullTrack({
       }
       cargo.style.opacity = '1';
 
-      // Leading vertical side edge of the sliding section body where the horizontal tow-cable bolts on!
+      // Staggered "Train-Car" Momentum on cards inside the pulled section!
+      if (staggerEls.length > 0) {
+        const lagFactor = 1 - eased;
+        const lagStep = isNarrow ? 14 : 28;
+        for (let i = 0; i < staggerEls.length; i++) {
+          const el = staggerEls[i];
+          if (pullT >= 0.999) {
+            el.style.transform = '';
+          } else {
+            const lagX = (isLTR ? -1 : 1) * (i * lagStep) * lagFactor * (1 + velAbs * 0.45);
+            const lagRotY = (isLTR ? 1 : -1) * Math.min(8, i * 1.4) * lagFactor;
+            el.style.transform = `translate3d(${lagX.toFixed(1)}px, 0px, 0px) rotateY(${lagRotY.toFixed(2)}deg)`;
+          }
+        }
+      }
+
       const cargoSideX = isLTR ? W - padX + cargoX : padX + cargoX;
 
-      // Cart leads straight ahead of the content's leading side edge, then glides cleanly off exit
-      const exitPush = exitT * (cartW * 0.85 + 90);
+      const exitPush = exitT * (cartW * 0.88 + 96);
       const cartHitchBaseX = isLTR ? cargoSideX + towBarLen : cargoSideX - towBarLen;
       const cartCenterX = isLTR
         ? cartHitchBaseX + rearOffset + exitPush
         : cartHitchBaseX - rearOffset - exitPush;
       const cartHitchX = isLTR ? cartCenterX - rearOffset : cartCenterX + rearOffset;
 
-      const bounceY = Math.sin(pullT * Math.PI * 18) * 2.8 * (1 - exitT);
-      const tiltPitch = (isLTR ? -1 : 1) * 2.2 * (1 - pullT) * Math.sin(pullT * Math.PI);
+      const bounceY = Math.sin(pullT * Math.PI * 18) * (2.6 + velAbs * 1.8) * (1 - exitT);
+      const pitchRad =
+        (isLTR ? 1 : -1) *
+        (0.045 * (1 - pullT) * Math.sin(pullT * Math.PI) + velNorm * 0.085) *
+        (1 - exitT);
 
       cart.style.top = `${(cartTopY + bounceY).toFixed(1)}px`;
       cart.style.left = `${cartCenterX.toFixed(1)}px`;
-      cart.style.transform = `translateX(-50%) rotate(${tiltPitch.toFixed(2)}deg) scaleX(${isLTR ? 1 : -1})`;
-      cart.style.opacity = `${(1 - exitT * 0.92).toFixed(2)}`;
+      cart.style.transform = `translateX(-50%) scaleX(${isLTR ? 1 : -1})`;
 
-      // Chunky spoked tires rotate in direct lockstep with horizontal distance travelled
       const distTravelled = Math.abs(cartCenterX - cartStartX);
+      const wheelRad = distTravelled / 54;
       const wheelDeg = (isLTR ? 1 : -1) * (distTravelled / 0.85);
       if (wheelLRef.current) {
         wheelLRef.current.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
@@ -677,12 +858,28 @@ export function CartPullTrack({
         wheelRRef.current.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
       }
 
-      if (wheelSparksRef.current) {
-        const sparkOpacity = pullT > 0.02 && pullT < 0.96 ? 0.92 * (1 - exitT) : 0;
-        wheelSparksRef.current.style.opacity = sparkOpacity.toFixed(2);
-      }
+      // Dynamic 3D perspective yaw angle as cart sweeps across the viewport (shows true 3D depth!)
+      const screenNormX = Math.max(-1, Math.min(1, (cartCenterX / W) * 2 - 1));
+      const yawRad = -screenNormX * 0.28;
+      const cargoSwayRad = -velNorm * 0.14 * (1 - exitT);
+      const sparkIntensity =
+        pullT > 0.02 && pullT < 0.97 ? Math.min(1, (0.35 + velAbs * 0.85) * (1 - exitT)) : 0;
 
-      // Studio body floor line + golden tire trail fade away once cart finishes delivering
+      // Sync live state to the shared 3D PBR WebGL Overlay
+      cartAnchors.set(anchorKey, {
+        id: anchorKey,
+        domEl: cart,
+        variant,
+        direction,
+        wheelRad,
+        pitchRad,
+        yawRad,
+        cargoSwayRad,
+        sparkIntensity,
+        opacity: 1 - exitT * 0.85,
+        active: p > 0.004 && p < 0.996,
+      });
+
       const railFade = 1 - exitT;
       bodyRail.style.opacity = `${(0.75 * railFade).toFixed(2)}`;
 
@@ -692,23 +889,21 @@ export function CartPullTrack({
       towTrail.style.width = `${Math.max(0, trailEnd - trailStart).toFixed(1)}px`;
       towTrail.style.opacity = `${railFade.toFixed(2)}`;
 
-      // Empty-body prompt visible ONLY while body is empty, fades out swiftly as cart pulls content in
       if (emptyHintRef.current) {
         emptyHintRef.current.style.top = `${Math.max(24, railY - 46)}px`;
         const hintOpacity = Math.max(0, 1 - pullT * 4.2);
         emptyHintRef.current.style.opacity = hintOpacity.toFixed(2);
       }
 
-      // Side Tow-Hitch Clamp bolted vertically onto the leading edge of the sliding content
       sideClamp.style.top = `${hitchY.toFixed(1)}px`;
       sideClamp.style.left = `${(isLTR ? W - padX : padX).toFixed(1)}px`;
       sideClamp.style.opacity = `${(pullT > 0.01 ? 1 - exitT : 0).toFixed(2)}`;
 
-      // Straight HORIZONTAL taut braided golden tow-cable connecting Cart Rear Bumper -> Content Side Clamp
+      // Horizontal taut braided tow-cable tightens visually under fast scroll velocity!
       const y1 = hitchY + bounceY;
       const y2 = hitchY;
       const midX = (cartHitchX + cargoSideX) * 0.5;
-      const sag = 3 + Math.sin(pullT * Math.PI * 10) * 1.5;
+      const sag = Math.max(1, 4.5 - velAbs * 3.5 + Math.sin(pullT * Math.PI * 10) * 1.2);
       const pathD = `M ${cartHitchX.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${((y1 + y2) * 0.5 + sag).toFixed(1)} ${cargoSideX.toFixed(1)} ${y2.toFixed(1)}`;
       const cableAlpha = pullT > 0.01 ? Math.max(0, 1 - exitT * 1.45) : 0;
 
@@ -717,7 +912,7 @@ export function CartPullTrack({
       }
       if (cableGlowRef.current) {
         cableGlowRef.current.setAttribute('d', pathD);
-        cableGlowRef.current.style.opacity = `${(0.85 * cableAlpha).toFixed(2)}`;
+        cableGlowRef.current.style.opacity = `${((0.75 + velAbs * 0.25) * cableAlpha).toFixed(2)}`;
       }
       if (cablePathRef.current) {
         cablePathRef.current.setAttribute('d', pathD);
@@ -747,9 +942,9 @@ export function CartPullTrack({
       ease: 'none',
       onUpdate: update,
       scrollTrigger: {
-        trigger: wrap,
+        trigger: runway,
         start: 'top 92%',
-        end: scrollEnd,
+        end: stickyShowcase ? 'bottom 95%' : scrollEnd,
         scrub: 0.72,
         invalidateOnRefresh: true,
       },
@@ -762,354 +957,149 @@ export function CartPullTrack({
     window.addEventListener('resize', onResize);
 
     return () => {
+      cartAnchors.delete(anchorKey);
       window.removeEventListener('resize', onResize);
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, [direction, maxWidth, reducedMotion, scrollEnd]);
+  }, [direction, maxWidth, reducedMotion, scrollEnd, stickyShowcase, uid, variant]);
 
   const innerMaxClass = maxWidth === '5xl' ? 'max-w-5xl' : 'max-w-7xl';
 
   return (
-    <div ref={wrapRef} className="relative w-full overflow-x-clip">
-      {/* IN-BODY HORIZONTAL STUDIO FLOOR RAIL (Fades Out Once Content Arrives) */}
-      {!reducedMotion && (
-        <>
-          <div
-            ref={bodyRailRef}
-            aria-hidden="true"
-            className="maello-cart-rail pointer-events-none absolute inset-x-0 z-10 h-[3px] bg-gradient-to-r from-transparent via-white/18 to-transparent"
-            style={{ top: '220px' }}
-          />
-          <div
-            ref={towTrailRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute z-10 h-[3px] rounded-full bg-gradient-to-r from-[#17a967] via-[#ddb653] to-[#f8e49e] shadow-[0_0_16px_rgba(221,182,83,0.72)]"
-            style={{ top: '220px', left: '0px', width: '0px' }}
-          />
-        </>
-      )}
-
-      {/* EMPTY-BODY SCROLL CUE — Visible Only While Section Body Starts Empty */}
-      {!reducedMotion && (
-        <div
-          ref={emptyHintRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center gap-2 px-6 text-center"
-          style={{ top: '170px' }}
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ddb653]/30 bg-[#0b120e]/75 px-4 py-1.5 text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_8px_#17a967]" />
-            {label}
-          </span>
-        </div>
-      )}
-
-      {/* LIVE HORIZONTAL BRAIDED TOW-CABLE SVG RIGHT INSIDE THE SECTION BODY */}
-      {!reducedMotion && (
-        <svg
-          ref={cableSvgRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible"
-        >
-          <defs>
-            <linearGradient id={cableGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#17a967" />
-              <stop offset="50%" stopColor="#ddb653" />
-              <stop offset="100%" stopColor="#f8e49e" />
-            </linearGradient>
-          </defs>
-          <path
-            ref={cableGlowRef}
-            fill="none"
-            stroke="rgba(221,182,83,0.48)"
-            strokeWidth="12"
-            strokeLinecap="round"
-          />
-          <path
-            ref={cablePathRef}
-            fill="none"
-            stroke={`url(#${cableGradId})`}
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <path
-            ref={cableBraidRef}
-            fill="none"
-            stroke="#1b1507"
-            strokeWidth="2.4"
-            strokeDasharray="6 8"
-            strokeLinecap="round"
-          />
-          <circle ref={cartHitchDotRef} r="6.5" fill="#f7e29a" stroke="#111613" strokeWidth="2.2" />
-          <circle
-            ref={cargoHitchDotRef}
-            r="6.5"
-            fill="#17a967"
-            stroke="#f7e29a"
-            strokeWidth="2.2"
-          />
-        </svg>
-      )}
-
-      {/* LARGE 3D-SHADED MAELLO STUDIO TOW-CART DRIVING DIRECTLY THROUGH THE SECTION BODY */}
-      {!reducedMotion && (
-        <div
-          ref={cartRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute z-30 will-change-transform"
-          style={{
-            top: '80px',
-            left: direction === 'left-to-right' ? '-220px' : 'calc(100% + 220px)',
-          }}
-        >
-          <svg
-            viewBox="0 0 360 185"
-            className="h-[104px] w-[200px] drop-shadow-[0_22px_28px_rgba(0,0,0,0.75)] sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
-          >
-            <defs>
-              <linearGradient id={cartGoldId} x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fff2be" />
-                <stop offset="48%" stopColor="#ddb653" />
-                <stop offset="100%" stopColor="#896012" />
-              </linearGradient>
-              <linearGradient id={cartGoldDarkId} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#cfa43f" />
-                <stop offset="100%" stopColor="#5e400a" />
-              </linearGradient>
-              <linearGradient id={cartEmeraldId} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#2de08b" />
-                <stop offset="60%" stopColor="#148f56" />
-                <stop offset="100%" stopColor="#093c24" />
-              </linearGradient>
-              <linearGradient id={cartDeckId} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#1d2822" />
-                <stop offset="100%" stopColor="#0a0e0c" />
-              </linearGradient>
-              <linearGradient id={beamId} x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#f8e49e" stopOpacity="0.56" />
-                <stop offset="100%" stopColor="#f8e49e" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
-            <ellipse cx="182" cy="176" rx="126" ry="7" fill="#000000" fillOpacity="0.52" />
-            <polygon points="304,104 358,76 358,158 304,126" fill={`url(#${beamId})`} />
-
-            <g ref={wheelSparksRef} style={{ opacity: 0 }}>
-              <line
-                x1="12"
-                y1="158"
-                x2="58"
-                y2="158"
-                stroke="#ddb653"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeOpacity="0.8"
-              />
-              <line
-                x1="28"
-                y1="168"
-                x2="66"
-                y2="168"
-                stroke="#17a967"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeOpacity="0.82"
-              />
-              <circle cx="38" cy="148" r="2.6" fill="#f7e29a" />
-              <circle cx="22" cy="162" r="2" fill="#2de08b" />
-            </g>
-
-            <polygon
-              points="56,64 268,64 256,118 68,118"
-              fill="#0b1510"
-              fillOpacity="0.78"
-              stroke={`url(#${cartGoldDarkId})`}
-              strokeWidth="2.2"
+    <div ref={runwayRef} className={stickyShowcase && !reducedMotion ? 'lg:min-h-[125vh]' : ''}>
+      <div
+        ref={wrapRef}
+        className={`relative w-full overflow-x-clip ${
+          stickyShowcase && !reducedMotion ? 'lg:sticky lg:top-24' : ''
+        }`}
+      >
+        {/* IN-BODY HORIZONTAL STUDIO FLOOR RAIL */}
+        {!reducedMotion && (
+          <>
+            <div
+              ref={bodyRailRef}
+              aria-hidden="true"
+              className="maello-cart-rail pointer-events-none absolute inset-x-0 z-10 h-[3px] bg-gradient-to-r from-transparent via-white/18 to-transparent"
+              style={{ top: '220px' }}
             />
-
-            <CartCargoIllustration
-              variant={variant}
-              goldId={cartGoldId}
-              emeraldId={cartEmeraldId}
-              darkDeckId={cartDeckId}
+            <div
+              ref={towTrailRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute z-10 h-[3px] rounded-full bg-gradient-to-r from-[#17a967] via-[#ddb653] to-[#f8e49e] shadow-[0_0_16px_rgba(221,182,83,0.72)]"
+              style={{ top: '220px', left: '0px', width: '0px' }}
             />
+          </>
+        )}
 
-            <path
-              d="M 24 44 L 46 44 L 62 122 L 288 122 L 308 66 L 52 66"
-              fill="rgba(17, 59, 41, 0.28)"
-              stroke={`url(#${cartGoldId})`}
-              strokeWidth="5.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <rect x="18" y="38" width="22" height="11" rx="5.5" fill={`url(#${cartEmeraldId})`} />
-
-            <line
-              x1="56"
-              y1="88"
-              x2="298"
-              y2="88"
-              stroke={`url(#${cartGoldId})`}
-              strokeWidth="3"
-              strokeOpacity="0.85"
-            />
-            <line
-              x1="122"
-              y1="66"
-              x2="128"
-              y2="120"
-              stroke="#ddb653"
-              strokeOpacity="0.58"
-              strokeWidth="2.4"
-            />
-            <line
-              x1="184"
-              y1="66"
-              x2="184"
-              y2="120"
-              stroke="#ddb653"
-              strokeOpacity="0.58"
-              strokeWidth="2.4"
-            />
-            <line
-              x1="246"
-              y1="66"
-              x2="240"
-              y2="120"
-              stroke="#ddb653"
-              strokeOpacity="0.58"
-              strokeWidth="2.4"
-            />
-
-            <path
-              d="M 42 114 L 304 114 L 312 132 L 298 144 L 50 144 L 36 130 Z"
-              fill={`url(#${cartDeckId})`}
-              stroke={`url(#${cartGoldId})`}
-              strokeWidth="3"
-              strokeLinejoin="round"
-            />
-            <rect x="86" y="136" width="184" height="4" rx="2" fill="#17a967" />
-
-            <rect x="126" y="119" width="104" height="16" rx="4" fill={`url(#${cartGoldId})`} />
-            <text
-              x="178"
-              y="130.5"
-              textAnchor="middle"
-              fill="#0b100d"
-              fontSize="10"
-              fontWeight="900"
-              letterSpacing="2.8"
-            >
-              MAELLO
-            </text>
-
-            <rect
-              x="298"
-              y="108"
-              width="12"
-              height="18"
-              rx="4"
-              fill="#fff3c6"
-              stroke="#ddb653"
-              strokeWidth="2"
-            />
-
-            <rect x="26" y="122" width="16" height="12" rx="3" fill={`url(#${cartGoldId})`} />
-            <circle
-              cx="22"
-              cy="128"
-              r="8.5"
-              fill="#0d120f"
-              stroke={`url(#${cartGoldId})`}
-              strokeWidth="3.5"
-            />
-
-            <g ref={wheelLRef} style={{ transformOrigin: '96px 146px' }}>
-              <circle
-                cx="96"
-                cy="146"
-                r="29"
-                fill="#111613"
-                stroke="#29332d"
-                strokeWidth="6"
-                strokeDasharray="9 5"
-              />
-              <circle
-                cx="96"
-                cy="146"
-                r="22"
-                fill="#0a0e0c"
-                stroke={`url(#${cartGoldId})`}
-                strokeWidth="4.5"
-              />
-              <line x1="96" y1="125" x2="96" y2="167" stroke="#ddb653" strokeWidth="3" />
-              <line x1="75" y1="146" x2="117" y2="146" stroke="#ddb653" strokeWidth="3" />
-              <line x1="81" y1="131" x2="111" y2="161" stroke="#ddb653" strokeWidth="2.4" />
-              <line x1="111" y1="131" x2="81" y2="161" stroke="#ddb653" strokeWidth="2.4" />
-              <circle
-                cx="96"
-                cy="146"
-                r="7.5"
-                fill={`url(#${cartEmeraldId})`}
-                stroke="#f7e29a"
-                strokeWidth="2"
-              />
-            </g>
-
-            <g ref={wheelRRef} style={{ transformOrigin: '258px 146px' }}>
-              <circle
-                cx="258"
-                cy="146"
-                r="29"
-                fill="#111613"
-                stroke="#29332d"
-                strokeWidth="6"
-                strokeDasharray="9 5"
-              />
-              <circle
-                cx="258"
-                cy="146"
-                r="22"
-                fill="#0a0e0c"
-                stroke={`url(#${cartGoldId})`}
-                strokeWidth="4.5"
-              />
-              <line x1="258" y1="125" x2="258" y2="167" stroke="#ddb653" strokeWidth="3" />
-              <line x1="237" y1="146" x2="279" y2="146" stroke="#ddb653" strokeWidth="3" />
-              <line x1="243" y1="131" x2="273" y2="161" stroke="#ddb653" strokeWidth="2.4" />
-              <line x1="273" y1="131" x2="243" y2="161" stroke="#ddb653" strokeWidth="2.4" />
-              <circle
-                cx="258"
-                cy="146"
-                r="7.5"
-                fill={`url(#${cartEmeraldId})`}
-                stroke="#f7e29a"
-                strokeWidth="2"
-              />
-            </g>
-          </svg>
-        </div>
-      )}
-
-      {/* FULL-WIDTH SLIDING SECTION BODY (Starts 100% Off-Screen -> Pulled Horizontally to 0px!) */}
-      <div ref={cargoRef} className="relative z-20 w-full will-change-transform">
-        {/* Metallic Side Tow-Clamp Bolted Directly to the Leading Side Edge of the Section Body */}
+        {/* EMPTY-BODY SCROLL CUE */}
         {!reducedMotion && (
           <div
-            ref={sideClampRef}
+            ref={emptyHintRef}
             aria-hidden="true"
-            className="maello-hitch-clamp pointer-events-none absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-[#ddb653]/75 bg-[#0c1410]/95 px-2 py-3 shadow-[0_8px_22px_rgba(0,0,0,0.55)]"
-            style={{ top: '165px', left: direction === 'left-to-right' ? '92%' : '8%' }}
+            className="pointer-events-none absolute inset-x-0 z-10 flex flex-col items-center gap-2 px-6 text-center"
+            style={{ top: '170px' }}
           >
-            <span className="h-2.5 w-2.5 rounded-full bg-[#17a967] shadow-[0_0_10px_#17a967]" />
-            <span className="h-8 w-[2px] rounded-full bg-gradient-to-b from-[#ddb653] via-[#f7e29a] to-[#17a967]" />
-            <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ddb653]/30 bg-[#0b120e]/75 px-4 py-1.5 text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase backdrop-blur-md">
+              <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_8px_#17a967]" />
+              {label}
+            </span>
           </div>
         )}
 
-        {/* Centered Editorial Section Body Pulled Cleanly Into View */}
-        <div className={`relative mx-auto w-full ${innerMaxClass} px-5 sm:px-6`}>{children}</div>
+        {/* LIVE HORIZONTAL BRAIDED TOW-CABLE SVG RIGHT INSIDE THE SECTION BODY */}
+        {!reducedMotion && (
+          <svg
+            ref={cableSvgRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-30 h-full w-full overflow-visible"
+          >
+            <defs>
+              <linearGradient id={cableGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#17a967" />
+                <stop offset="50%" stopColor="#ddb653" />
+                <stop offset="100%" stopColor="#f8e49e" />
+              </linearGradient>
+            </defs>
+            <path
+              ref={cableGlowRef}
+              fill="none"
+              stroke="rgba(221,182,83,0.48)"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+            <path
+              ref={cablePathRef}
+              fill="none"
+              stroke={`url(#${cableGradId})`}
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              ref={cableBraidRef}
+              fill="none"
+              stroke="#1b1507"
+              strokeWidth="2.4"
+              strokeDasharray="6 8"
+              strokeLinecap="round"
+            />
+            <circle
+              ref={cartHitchDotRef}
+              r="6.5"
+              fill="#f7e29a"
+              stroke="#111613"
+              strokeWidth="2.2"
+            />
+            <circle
+              ref={cargoHitchDotRef}
+              r="6.5"
+              fill="#17a967"
+              stroke="#f7e29a"
+              strokeWidth="2.2"
+            />
+          </svg>
+        )}
+
+        {/* CART ANCHOR BOX (Tracked Live by Real 3D WebGL PBR Cart; Shows SVG Fallback Before WebGL Ready) */}
+        {!reducedMotion && (
+          <div
+            ref={cartRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute z-30 h-[104px] w-[200px] will-change-transform sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
+            style={{
+              top: '80px',
+              left: direction === 'left-to-right' ? '-220px' : 'calc(100% + 220px)',
+            }}
+          >
+            <div className={`h-full w-full ${webglReady ? 'invisible' : ''}`}>
+              <FallbackCartSvg
+                goldId={cartGoldId}
+                emeraldId={cartEmeraldId}
+                darkDeckId={cartDeckId}
+                wheelLRef={wheelLRef}
+                wheelRRef={wheelRRef}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* FULL-WIDTH SLIDING SECTION BODY (Starts 100% Off-Screen -> Pulled Horizontally to 0px!) */}
+        <div ref={cargoRef} className="relative z-20 w-full will-change-transform">
+          {!reducedMotion && (
+            <div
+              ref={sideClampRef}
+              aria-hidden="true"
+              className="maello-hitch-clamp pointer-events-none absolute z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-[#ddb653]/75 bg-[#0c1410]/95 px-2 py-3 shadow-[0_8px_22px_rgba(0,0,0,0.55)]"
+              style={{ top: '165px', left: direction === 'left-to-right' ? '92%' : '8%' }}
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-[#17a967] shadow-[0_0_10px_#17a967]" />
+              <span className="h-8 w-[2px] rounded-full bg-gradient-to-b from-[#ddb653] via-[#f7e29a] to-[#17a967]" />
+              <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
+            </div>
+          )}
+
+          <div className={`relative mx-auto w-full ${innerMaxClass} px-5 sm:px-6`}>{children}</div>
+        </div>
       </div>
     </div>
   );

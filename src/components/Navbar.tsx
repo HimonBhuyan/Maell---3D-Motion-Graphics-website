@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
 import { smoothScrollTo } from '../hooks/useLenis';
 import type { SoundscapeController } from '../hooks/useSoundscape';
 import type { ThemeController } from '../hooks/useTheme';
@@ -73,6 +73,28 @@ export function Navbar({ activeSection, soundscape, themeController, onOpenBrief
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
+          {soundscape.hasAudioAssets && (
+            <button
+              type="button"
+              onClick={soundscape.toggle}
+              aria-label={
+                soundscape.enabled ? 'Mute studio sound effects' : 'Enable studio sound effects'
+              }
+              title={soundscape.enabled ? 'Studio Foley: On' : 'Studio Foley: Muted'}
+              className={`maello-theme-trigger inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653] ${
+                soundscape.enabled
+                  ? 'border-[#ddb653]/65 bg-[#ddb653]/15 text-[#ddb653]'
+                  : 'border-white/15 bg-white/[0.04] text-[#9ca39c] hover:border-[#ddb653]/45 hover:text-[#ddb653]'
+              }`}
+            >
+              {soundscape.enabled ? (
+                <Volume2 className="h-4 w-4" />
+              ) : (
+                <VolumeX className="h-4 w-4" />
+              )}
+            </button>
+          )}
+
           <ThemeSelector
             controller={themeController}
             onSelect={() => soundscape.playInteraction()}

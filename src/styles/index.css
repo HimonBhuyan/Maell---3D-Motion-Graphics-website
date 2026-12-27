@@ -205,6 +205,24 @@ body {
   will-change: transform;
 }
 
+/* Layered 3D depth separation & dynamic specular glass glare on Tilt3DCard */
+.maello-tilt-inner .maello-photo-overlay {
+  transform: translateZ(26px);
+  transform-style: preserve-3d;
+}
+
+.maello-tilt-glare {
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(255, 245, 210, 0.16),
+    rgba(221, 182, 83, 0.06) 35%,
+    transparent 65%
+  );
+  opacity: var(--glare-op, 0);
+  transition: opacity 0.3s ease;
+  mix-blend-mode: screen;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .maello-marquee {
     animation: none;
@@ -212,6 +230,14 @@ body {
 
   .maello-subtle-tilt {
     transform: none !important;
+  }
+
+  .maello-tilt-inner .maello-photo-overlay {
+    transform: none !important;
+  }
+
+  .maello-tilt-glare {
+    display: none;
   }
 }
 

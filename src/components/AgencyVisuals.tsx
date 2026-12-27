@@ -53,18 +53,23 @@ export function HeroAgencyBoard() {
   return (
     <div className="grid gap-4 sm:grid-cols-12">
       {/* Primary Editorial Portrait Studio Card */}
-      <Tilt3DCard maxTilt={5} className="sm:col-span-7">
-        <div className="maello-photo-card group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_28px_70px_rgba(0,0,0,0.5)]">
-          <div className="relative aspect-[4/5] w-full overflow-hidden">
-            <img
-              src="/images/hero-agency-studio.jpg"
-              alt="Maello social media production studio filming luxury brand content on a brass gimbal"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/45"
-            />
+      <Tilt3DCard maxTilt={5.5} className="sm:col-span-7">
+        <div
+          style={{ transformStyle: 'preserve-3d' }}
+          className="maello-photo-card group relative h-full rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_28px_70px_rgba(0,0,0,0.5)]"
+        >
+          <div className="relative aspect-[4/5] w-full" style={{ transformStyle: 'preserve-3d' }}>
+            <div className="absolute inset-0 overflow-hidden rounded-3xl">
+              <img
+                src="/images/hero-agency-studio.jpg"
+                alt="Maello social media production studio filming luxury brand content on a brass gimbal"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/45"
+              />
+            </div>
 
             {/* Top Instagram Handle Bar */}
             <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between gap-2">
@@ -367,7 +372,8 @@ export function AgencyPillarsGrid() {
           return (
             <div
               key={item.num}
-              className="maello-glass-panel rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1"
+              data-cart-stagger
+              className="maello-glass-panel rounded-3xl p-5 transition-transform duration-300 will-change-transform hover:-translate-y-1"
             >
               <div className="flex items-center justify-between">
                 <span className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#ddb653]/35 bg-[#113b29]/55 text-[#ddb653]">

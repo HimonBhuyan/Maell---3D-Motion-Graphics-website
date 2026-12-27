@@ -20,6 +20,11 @@ export default defineConfig({
               priority: 40,
             },
             {
+              name: 'three-vendor',
+              test: /node_modules[\\/]three[\\/]/,
+              priority: 30,
+            },
+            {
               name: 'motion-vendor',
               test: /node_modules[\\/](gsap|lenis|motion)[\\/]/,
               priority: 20,

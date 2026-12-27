@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { scrollMotionState } from '../animations/storyStageStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,14 +37,20 @@ export function smoothScrollTo(target: string | number): void {
 }
 
 /**
- * Initializes Lenis smooth scrolling synchronized with GSAP's ticker and ScrollTrigger.
- * Automatically disables smooth-scroll hijacking when reduced-motion is preferred.
+ * Initializes Lenis smooth scrolling synchronized with GSAP's ticker and ScrollTrigger,
+ * streaming live smoothed scroll velocity into scrollMotionState for 3D physics inertia.
  */
 export function useLenis(): void {
   useEffect(() => {
+    scrollMotionState.lastScrollY = window.scrollY;
+
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (mq?.matches) {
-      const onNativeScroll = () => ScrollTrigger.update();
+      const onNativeScroll = () => {
+        scrollMotionState.velocity = 0;
+        scrollMotionState.smoothVelocity = 0;
+        ScrollTrigger.update();
+      };
       window.addEventListener('scroll', onNativeScroll, { passive: true });
       return () => window.removeEventListener('scroll', onNativeScroll);
     }
@@ -56,10 +63,26 @@ export function useLenis(): void {
     });
 
     activeLenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
+    lenis.on('scroll', (instance) => {
+      scrollMotionState.velocity = instance.velocity;
+      ScrollTrigger.update();
+    });
 
     const update = (time: number) => {
       lenis.raf(time * 1000);
+
+      // Capture native touch scroll velocity when syncTouch is false
+      const curY = window.scrollY;
+      const deltaY = curY - scrollMotionState.lastScrollY;
+      scrollMotionState.lastScrollY = curY;
+
+      const rawVel =
+        Math.abs(lenis.velocity) > 0.05 ? lenis.velocity : Math.max(-45, Math.min(45, deltaY));
+      scrollMotionState.velocity = rawVel;
+      scrollMotionState.smoothVelocity += (rawVel - scrollMotionState.smoothVelocity) * 0.14;
+      if (Math.abs(scrollMotionState.smoothVelocity) < 0.01) {
+        scrollMotionState.smoothVelocity = 0;
+      }
     };
 
     gsap.ticker.add(update);
