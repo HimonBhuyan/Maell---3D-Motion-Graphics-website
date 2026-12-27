@@ -1,40 +1,36 @@
-import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react';
-import { SCENE_CHAPTERS } from '../animations/scrollAnimations';
+import { ArrowUpRight } from 'lucide-react';
 import { smoothScrollTo } from '../hooks/useLenis';
 import type { SoundscapeController } from '../hooks/useSoundscape';
 import type { ThemeController } from '../hooks/useTheme';
 import { ThemeSelector } from './ThemeSelector';
 
 interface NavbarProps {
-  activeScene: number;
+  activeSection: string;
   soundscape: SoundscapeController;
   themeController: ThemeController;
   onOpenBrief: () => void;
 }
 
 const NAV_ITEMS = [
-  { label: 'Who We Are', target: '#scene-02', index: 1 },
-  { label: 'Services', target: '#scene-03', index: 2 },
-  { label: 'Performance', target: '#scene-04', index: 3 },
-  { label: 'Content', target: '#scene-05', index: 4 },
-  { label: 'Process', target: '#scene-07', index: 6 },
-  { label: 'Reviews', target: '#reviews', index: 7 },
-];
+  { label: 'About', target: '#about', id: 'about' },
+  { label: 'Services', target: '#services', id: 'services' },
+  { label: 'Performance', target: '#performance', id: 'performance' },
+  { label: 'Content & UGC', target: '#content', id: 'content' },
+  { label: 'Process', target: '#process', id: 'process' },
+  { label: 'Reviews', target: '#reviews', id: 'reviews' },
+] as const;
 
 /**
- * Sticky editorial navigation bar with live gold scroll-progress hairline,
- * active chapter dot indicator, optional soundscape toggle, and Start a Brief CTA.
+ * Clean sticky social media agency navigation bar with live gold scroll-progress hairline,
+ * active section indicator, theme selector, and Start a Brief CTA.
  */
-export function Navbar({ activeScene, soundscape, themeController, onOpenBrief }: NavbarProps) {
-  const current = SCENE_CHAPTERS[activeScene] ?? SCENE_CHAPTERS[0];
-
+export function Navbar({ activeSection, soundscape, themeController, onOpenBrief }: NavbarProps) {
   return (
-    <header className="maello-navbar fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#080a08]/72 backdrop-blur-xl">
+    <header className="maello-navbar fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#080a08]/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <button
           type="button"
           onClick={() => smoothScrollTo(0)}
-          data-cursor="EXPLORE"
           className="flex min-h-[40px] cursor-pointer items-center gap-2.5 rounded-lg px-1 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ddb653]"
         >
           <span
@@ -46,17 +42,12 @@ export function Navbar({ activeScene, soundscape, themeController, onOpenBrief }
           </span>
         </button>
 
-        {/* Compact mobile chapter badge */}
-        <span className="text-[11px] font-semibold tracking-[0.18em] text-[#ddb653] uppercase md:hidden">
-          {current.num} / 08 · {current.label}
-        </span>
-
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 text-[11px] font-medium tracking-[0.2em] uppercase md:flex"
+          className="hidden items-center gap-7 text-[11px] font-medium tracking-[0.18em] uppercase lg:flex"
         >
           {NAV_ITEMS.map((item) => {
-            const isActive = activeScene === item.index;
+            const isActive = activeSection === item.id;
             return (
               <button
                 key={item.target}
@@ -65,7 +56,6 @@ export function Navbar({ activeScene, soundscape, themeController, onOpenBrief }
                   soundscape.playInteraction();
                   smoothScrollTo(item.target);
                 }}
-                data-cursor="EXPLORE"
                 className={`relative cursor-pointer py-2 transition-colors focus:outline-none focus-visible:text-[#ddb653] ${
                   isActive ? 'text-[#ddb653]' : 'text-[#9ca39c] hover:text-[#f5f5f0]'
                 }`}
@@ -90,45 +80,11 @@ export function Navbar({ activeScene, soundscape, themeController, onOpenBrief }
 
           <button
             type="button"
-            onClick={soundscape.toggle}
-            disabled={!soundscape.hasAudioAssets}
-            title={
-              soundscape.hasAudioAssets
-                ? soundscape.enabled
-                  ? 'Mute ambient soundscape'
-                  : 'Enable ambient soundscape'
-                : 'Ambient soundscape disabled (ready for licensed audio asset)'
-            }
-            aria-label={
-              soundscape.hasAudioAssets
-                ? soundscape.enabled
-                  ? 'Mute ambient soundscape'
-                  : 'Enable ambient soundscape'
-                : 'Ambient soundscape standby'
-            }
-            className={`hidden h-9 w-9 items-center justify-center rounded-full border transition-colors sm:inline-flex ${
-              soundscape.hasAudioAssets
-                ? soundscape.enabled
-                  ? 'cursor-pointer border-[#ddb653] bg-[#ddb653]/15 text-[#ddb653]'
-                  : 'cursor-pointer border-white/15 text-[#9ca39c] hover:border-[#ddb653] hover:text-[#ddb653]'
-                : 'cursor-not-allowed border-white/10 text-[#5d665d]'
-            }`}
-          >
-            {soundscape.enabled ? (
-              <Volume2 className="h-3.5 w-3.5" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" />
-            )}
-          </button>
-
-          <button
-            type="button"
             onClick={() => {
               soundscape.playInteraction();
               onOpenBrief();
             }}
-            data-cursor="BOOK"
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-4 py-2 text-xs font-bold tracking-wide text-[#0b0c0b] shadow-[0_0_24px_rgba(221,182,83,0.28)] transition-all hover:scale-105 hover:shadow-[0_0_32px_rgba(221,182,83,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653]"
+            className="maello-cta-shimmer inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-4 py-2 text-xs font-bold tracking-wide text-[#0b0c0b] shadow-[0_0_24px_rgba(221,182,83,0.22)] transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653]"
           >
             Start a Brief
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -136,7 +92,7 @@ export function Navbar({ activeScene, soundscape, themeController, onOpenBrief }
         </div>
       </div>
 
-      {/* Live continuous golden scroll-progress hairline driven via CSS custom property */}
+      {/* Live continuous golden scroll-progress hairline */}
       <div aria-hidden="true" className="h-[1.5px] w-full bg-white/[0.04]">
         <div
           className="h-full origin-left bg-gradient-to-r from-[#17a967] via-[#ddb653] to-[#f4df9b] transition-transform duration-75"

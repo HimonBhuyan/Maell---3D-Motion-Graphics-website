@@ -1,4 +1,4 @@
-export type GalleryMediaType = 'placeholder' | 'image' | 'video' | 'gltf';
+export type GalleryMediaType = 'placeholder' | 'image' | 'video';
 
 export interface GalleryMediaItem {
   id: string;
@@ -9,49 +9,14 @@ export interface GalleryMediaItem {
   formatSpec: string;
   description: string;
   mediaType: GalleryMediaType;
-  /** Optional asset URL for ImageTexture, VideoTexture (.mp4/.webm), or GLTF/GLB model. */
+  /** Optional asset URL for real client image or video clip (.mp4/.webm). */
   src?: string;
   poster?: string;
 }
 
 /**
- * Shared 3D anchor coordinates for Scene 03's six service sculptures,
- * arranged as a crisp, balanced 3×2 studio gallery formation filling the
- * right half beside the Services panel (and consumed by CameraRig zoom).
- */
-export const SERVICE_SCULPTURE_ANCHORS: ReadonlyArray<{
-  pos: [number, number, number];
-  color: string;
-  accent: string;
-}> = [
-  { pos: [1.15, 0.92, -27.4], color: '#17a967', accent: '#ddb653' },
-  { pos: [2.35, 0.96, -28.1], color: '#ddb653', accent: '#17a967' },
-  { pos: [3.52, 0.88, -28.8], color: '#ddb653', accent: '#1f2b25' },
-  { pos: [1.18, -0.88, -28.0], color: '#17a967', accent: '#ddb653' },
-  { pos: [2.38, -0.92, -28.7], color: '#ddb653', accent: '#17a967' },
-  { pos: [3.55, -0.84, -29.4], color: '#113b29', accent: '#ddb653' },
-];
-
-/**
- * Scene 04 floating 3D callout labels — strictly metric categories and ad platforms
- * from the Maello brochure (zero invented numerical results).
- */
-export const PERFORMANCE_CALLOUTS: ReadonlyArray<{
-  label: string;
-  kind: 'Metric' | 'Platform';
-  nodeIndex: number;
-}> = [
-  { label: 'ROAS', kind: 'Metric', nodeIndex: 1 },
-  { label: 'CPA', kind: 'Metric', nodeIndex: 5 },
-  { label: 'CTR', kind: 'Metric', nodeIndex: 9 },
-  { label: 'Meta', kind: 'Platform', nodeIndex: 13 },
-  { label: 'Google', kind: 'Platform', nodeIndex: 16 },
-  { label: 'YouTube', kind: 'Platform', nodeIndex: 20 },
-];
-
-/**
- * Scene 05 Video-Ready 3D Gallery catalog.
- * Uses honest studio format placeholders until real client image, video, or GLB assets are supplied.
+ * Social Media & UGC Content Format Showcase catalog.
+ * Uses honest studio format placeholders until real client media is supplied.
  */
 export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
   {
@@ -62,7 +27,7 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '03 · UGC Videos',
     formatSpec: '9:16 Vertical · Reels & Meta Ads',
     description:
-      'Placeholder slot ready for muted looping UGC hook variation video clips (VideoTexture / MP4).',
+      'Format slot ready for short-form UGC hook variation clips designed to capture attention in the first 3 seconds.',
     mediaType: 'placeholder',
   },
   {
@@ -73,7 +38,7 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '02 · Social Media Management',
     formatSpec: '9:16 Vertical · Instagram & Facebook',
     description:
-      'Placeholder slot ready for designed reels and short-form social edits (VideoTexture / ImageTexture).',
+      'Format slot ready for edited brand reels, trend cuts, and short-form social stories.',
     mediaType: 'placeholder',
   },
   {
@@ -83,7 +48,8 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     sub: 'Creator Shoot Format',
     category: '03 · UGC Videos',
     formatSpec: '9:16 & 4:5 · Paid Ad Ready',
-    description: 'Placeholder slot ready for authentic creator product demos and testimonial cuts.',
+    description:
+      'Format slot ready for authentic creator product demos, unboxings, and testimonial cuts.',
     mediaType: 'placeholder',
   },
   {
@@ -93,7 +59,8 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     sub: 'Monthly Calendar Format',
     category: '02 · Social Media Management',
     formatSpec: '4:5 Portrait · Instagram & LinkedIn',
-    description: 'Placeholder slot ready for high-resolution carousel slides (ImageTexture).',
+    description:
+      'Format slot ready for high-resolution educational and storytelling carousel posts.',
     mediaType: 'placeholder',
   },
   {
@@ -104,18 +71,18 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '03 · UGC Videos',
     formatSpec: 'Multi-hook Ad Variations · Meta',
     description:
-      'Placeholder slot ready for edited hook variations sized for Meta and Reels testing.',
+      'Format slot ready for A/B tested ad creatives sized for Meta and Reels performance campaigns.',
     mediaType: 'placeholder',
   },
   {
-    id: 'packaging-3d',
+    id: 'brand-collateral',
     index: 5,
-    label: 'Brand Showcase',
-    sub: 'GLB / 3D Asset Slot',
+    label: 'Brand Visuals',
+    sub: 'Design System Format',
     category: '06 · Graphic Designing',
-    formatSpec: 'GLTF / GLB Interactive Slot',
+    formatSpec: 'Packaging · Identity · Ad Kits',
     description:
-      'Placeholder slot supporting interactive GLTF/GLB packaging or brand collateral models.',
+      'Format slot ready for brand identity guidelines, packaging design, and static ad creative suites.',
     mediaType: 'placeholder',
   },
   {
@@ -125,7 +92,8 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     sub: 'On-Brand Presence',
     category: '02 · Social Media Management',
     formatSpec: '1:1 & 4:5 · Monthly Grid',
-    description: 'Placeholder slot ready for curated social feed artwork and community campaigns.',
+    description:
+      'Format slot ready for curated social feed artwork, story highlights, and community campaigns.',
     mediaType: 'placeholder',
   },
   {
@@ -136,7 +104,7 @@ export const GALLERY_ITEMS: ReadonlyArray<GalleryMediaItem> = [
     category: '05 · Brand Events',
     formatSpec: '16:9 & 9:16 · Event Coverage',
     description:
-      'Placeholder slot ready for brand launch, pop-up, and store activation highlight footage.',
+      'Format slot ready for brand launch, pop-up, and store activation highlight reels.',
     mediaType: 'placeholder',
   },
 ];

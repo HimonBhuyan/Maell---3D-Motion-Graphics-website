@@ -12,7 +12,7 @@
   --scroll-progress: 0;
 }
 
-/* Custom ultra-thin luxury obsidian & gold scrollbar */
+/* Custom thin obsidian & gold scrollbar */
 html {
   scrollbar-width: thin;
   scrollbar-color: rgba(221, 182, 83, 0.42) #080a08;
@@ -75,18 +75,22 @@ body {
   font-family: 'Playfair Display', Georgia, serif;
 }
 
-/* Luxury obsidian-emerald architectural glass surface with smoked specular sheen */
+/* Subtle flat 2D ambient editorial gradient */
+.maello-ambient-glow {
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 10%, rgba(23, 169, 103, 0.12), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 65%, rgba(221, 182, 83, 0.08), transparent 70%);
+}
+
+/* Luxury obsidian-emerald architectural surface */
 .maello-glass-panel {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(14, 21, 17, 0.78) 0%, rgba(8, 10, 9, 0.88) 100%);
+  background: linear-gradient(145deg, rgba(16, 23, 19, 0.88) 0%, rgba(10, 13, 11, 0.94) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(221, 182, 83, 0.24),
-    inset 0 -1px 0 rgba(23, 169, 103, 0.08),
-    0 32px 96px rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    inset 0 1px 0 rgba(221, 182, 83, 0.2),
+    0 20px 54px rgba(0, 0, 0, 0.45);
 }
 
 .maello-glass-panel::after,
@@ -96,12 +100,12 @@ body {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(221, 182, 83, 0.085),
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(221, 182, 83, 0.08),
     transparent 68%
   );
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.35s ease;
   pointer-events: none;
 }
 
@@ -110,39 +114,39 @@ body {
   opacity: 1;
 }
 
-.maello-glass-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(221, 182, 83, 0.34),
-    rgba(255, 255, 255, 0.04) 40%,
-    rgba(23, 169, 103, 0.22)
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
 .maello-glass-emerald {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(13, 44, 30, 0.84) 0%, rgba(7, 19, 14, 0.9) 100%);
+  background: linear-gradient(145deg, rgba(14, 46, 32, 0.9) 0%, rgba(8, 22, 16, 0.95) 100%);
   border: 1px solid rgba(23, 169, 103, 0.28);
   box-shadow:
-    inset 0 1px 0 rgba(221, 182, 83, 0.28),
-    0 32px 96px rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    inset 0 1px 0 rgba(221, 182, 83, 0.24),
+    0 20px 54px rgba(0, 0, 0, 0.45);
 }
 
-/* Luxury metallic sheen sweep on primary CTAs */
+/* Brushed champagne-gold foil surface for Contact CTA */
+.maello-gold-foil {
+  background: linear-gradient(135deg, #edd382 0%, #ddb653 48%, #c79a35 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.65),
+    0 28px 80px rgba(0, 0, 0, 0.48);
+}
+
+/* Clean 2D hover elevation on interactive cards */
+.maello-interactive-card {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+}
+
+.maello-interactive-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(221, 182, 83, 0.55);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+}
+
+/* Subtle metallic sheen sweep on primary CTAs */
 .maello-cta-shimmer {
   position: relative;
   overflow: hidden;
@@ -155,11 +159,11 @@ body {
   background: linear-gradient(
     115deg,
     transparent 25%,
-    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.32) 50%,
     transparent 75%
   );
   transform: translateX(-130%);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -167,48 +171,7 @@ body {
   transform: translateX(130%);
 }
 
-/* Brushed champagne-gold foil luxury surface for Scene 08 CTA */
-.maello-gold-foil {
-  background: linear-gradient(135deg, #edd382 0%, #ddb653 48%, #c79a35 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 250, 232, 0.65),
-    0 36px 100px rgba(0, 0, 0, 0.75);
-}
-
-/* Interactive metallic sheen on service cards */
-.maello-interactive-card {
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s ease,
-    box-shadow 0.35s ease;
-}
-
-.maello-interactive-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(221, 182, 83, 0.16),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-
-.maello-interactive-card:hover::after {
-  opacity: 1;
-}
-
-.maello-interactive-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-}
-
-/* Brochure-style golden horizontal eyebrow rule */
+/* Editorial golden horizontal eyebrow rule */
 .maello-eyebrow-rule {
   display: inline-flex;
   align-items: center;
@@ -223,33 +186,28 @@ body {
   background: linear-gradient(90deg, rgba(221, 182, 83, 0.9), rgba(221, 182, 83, 0.15));
 }
 
-@keyframes scrollLinePulse {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
+/* Smooth 2D capability marquee ticker */
+@keyframes maelloMarquee {
+  from {
+    transform: translateX(0);
   }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(120%);
-    opacity: 0;
+  to {
+    transform: translateX(-33.333%);
   }
 }
 
-.animate-scroll-pulse {
-  animation: scrollLinePulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+.maello-marquee {
+  animation: maelloMarquee 30s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-scroll-pulse {
+  .maello-marquee {
     animation: none;
   }
 }
 
 /* ============================================================================
- * MULTI-THEME ATMOSPHERE OVERRIDES (Obsidian default, Royal Midnight,
- * Noir Crimson, and Ivory Atelier luxury daylight mode)
+ * MULTI-THEME OVERRIDES (Obsidian default, Royal Midnight, Noir Crimson, Ivory)
  * ============================================================================ */
 
 [data-theme='midnight'] {
@@ -265,33 +223,29 @@ body {
   background-color: #070b14;
 }
 
+[data-theme='midnight'] .maello-ambient-glow {
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 10%, rgba(56, 189, 248, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 65%, rgba(230, 194, 103, 0.08), transparent 70%);
+}
+
 [data-theme='midnight'] .maello-navbar {
-  background-color: rgba(7, 11, 20, 0.78);
+  background-color: rgba(7, 11, 20, 0.85);
   border-color: rgba(56, 189, 248, 0.14);
 }
 
 [data-theme='midnight'] .maello-glass-panel {
-  background: linear-gradient(145deg, rgba(12, 22, 42, 0.82) 0%, rgba(7, 11, 20, 0.9) 100%);
+  background: linear-gradient(145deg, rgba(12, 22, 42, 0.88) 0%, rgba(7, 11, 20, 0.94) 100%);
   border-color: rgba(56, 189, 248, 0.16);
 }
 
 [data-theme='midnight'] .maello-glass-emerald {
-  background: linear-gradient(145deg, rgba(13, 36, 68, 0.86) 0%, rgba(7, 15, 30, 0.92) 100%);
+  background: linear-gradient(145deg, rgba(13, 36, 68, 0.9) 0%, rgba(7, 15, 30, 0.95) 100%);
   border-color: rgba(56, 189, 248, 0.3);
 }
 
-[data-theme='midnight'] .maello-hero-scrim {
-  background: radial-gradient(
-    ellipse at 18% 34%,
-    rgba(7, 11, 20, 0.84) 0%,
-    rgba(7, 11, 20, 0.34) 44%,
-    transparent 72%
-  );
-}
-
-[data-theme='midnight'] .maello-theme-popover,
-[data-theme='midnight'] .maello-hud-pill {
-  background-color: rgba(9, 15, 28, 0.9);
+[data-theme='midnight'] .maello-theme-popover {
+  background-color: rgba(9, 15, 28, 0.96);
   border-color: rgba(56, 189, 248, 0.25);
 }
 
@@ -308,18 +262,24 @@ body {
   background-color: #0d0709;
 }
 
+[data-theme='crimson'] .maello-ambient-glow {
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 10%, rgba(217, 70, 95, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 65%, rgba(228, 180, 140, 0.08), transparent 70%);
+}
+
 [data-theme='crimson'] .maello-navbar {
-  background-color: rgba(13, 7, 9, 0.78);
+  background-color: rgba(13, 7, 9, 0.85);
   border-color: rgba(228, 180, 140, 0.16);
 }
 
 [data-theme='crimson'] .maello-glass-panel {
-  background: linear-gradient(145deg, rgba(30, 12, 18, 0.82) 0%, rgba(13, 7, 9, 0.9) 100%);
+  background: linear-gradient(145deg, rgba(30, 12, 18, 0.88) 0%, rgba(13, 7, 9, 0.94) 100%);
   border-color: rgba(228, 180, 140, 0.18);
 }
 
 [data-theme='crimson'] .maello-glass-emerald {
-  background: linear-gradient(145deg, rgba(58, 16, 28, 0.86) 0%, rgba(18, 8, 12, 0.92) 100%);
+  background: linear-gradient(145deg, rgba(58, 16, 28, 0.9) 0%, rgba(18, 8, 12, 0.95) 100%);
   border-color: rgba(217, 70, 95, 0.34);
 }
 
@@ -327,41 +287,37 @@ body {
   background: linear-gradient(135deg, #f3cfb2 0%, #e4b48c 50%, #c68d65 100%);
 }
 
-[data-theme='crimson'] .maello-hero-scrim {
-  background: radial-gradient(
-    ellipse at 18% 34%,
-    rgba(13, 7, 9, 0.84) 0%,
-    rgba(13, 7, 9, 0.34) 44%,
-    transparent 72%
-  );
-}
-
-[data-theme='crimson'] .maello-theme-popover,
-[data-theme='crimson'] .maello-hud-pill {
-  background-color: rgba(22, 9, 13, 0.92);
+[data-theme='crimson'] .maello-theme-popover {
+  background-color: rgba(22, 9, 13, 0.96);
   border-color: rgba(228, 180, 140, 0.28);
 }
 
-/* IVORY ATELIER — High-Contrast Luxury Daylight Museum Editorial Mode */
+/* IVORY ATELIER — Crisp Warm Daylight Editorial Mode */
 [data-theme='ivory'] {
   color-scheme: light;
-  --maello-bg: #f4f1ea;
-  --maello-card: #fbf9f4;
+  --maello-bg: #f6f3ec;
+  --maello-card: #ffffff;
   --maello-forest: #113b29;
   --maello-emerald: #116b43;
-  --maello-gold: #a87b1f;
+  --maello-gold: #9e7015;
   --maello-ivory: #111613;
   --maello-muted: #4b554e;
 }
 
 [data-theme='ivory'] body,
 [data-theme='ivory'] .maello-page-root {
-  background-color: #f4f1ea;
+  background-color: #f6f3ec;
   color: #111613;
 }
 
+[data-theme='ivory'] .maello-ambient-glow {
+  background:
+    radial-gradient(ellipse 60% 45% at 80% 10%, rgba(17, 107, 67, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 15% 65%, rgba(168, 123, 31, 0.09), transparent 70%);
+}
+
 [data-theme='ivory'] .maello-navbar {
-  background-color: rgba(244, 241, 234, 0.84);
+  background-color: rgba(246, 243, 236, 0.88);
   border-color: rgba(17, 22, 19, 0.1);
 }
 
@@ -373,89 +329,76 @@ body {
 }
 
 [data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\],
-[data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\]\/90,
-[data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\]\/85,
-[data-theme='ivory'] .maello-page-root .text-white {
+[data-theme='ivory'] .maello-page-root .text-\[\#f5f5f0\]\/90 {
   color: #141b17;
 }
 
-[data-theme='ivory'] .maello-page-root .text-\[\#d2d8d2\],
 [data-theme='ivory'] .maello-page-root .text-\[\#cfd6cf\],
 [data-theme='ivory'] .maello-page-root .text-\[\#d7e2db\],
-[data-theme='ivory'] .maello-page-root .text-\[\#e2e7e2\],
-[data-theme='ivory'] .maello-page-root .text-\[\#e3e9e3\] {
+[data-theme='ivory'] .maello-page-root .text-\[\#c6ccc6\],
+[data-theme='ivory'] .maello-page-root .text-\[\#e2e7e2\] {
   color: #2f3a34;
 }
 
 [data-theme='ivory'] .maello-page-root .text-\[\#b8c0b8\],
 [data-theme='ivory'] .maello-page-root .text-\[\#b8bfb8\],
 [data-theme='ivory'] .maello-page-root .text-\[\#a8b2a8\],
-[data-theme='ivory'] .maello-page-root .text-\[\#a3aca3\],
 [data-theme='ivory'] .maello-page-root .text-\[\#9ca39c\],
 [data-theme='ivory'] .maello-navbar .text-\[\#9ca39c\] {
   color: #515d56;
 }
 
 [data-theme='ivory'] .maello-page-root .text-\[\#ddb653\],
-[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\]\/90,
-[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\]\/75,
-[data-theme='ivory'] .maello-page-root .text-\[\#f6de8d\],
+[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\]\/85,
+[data-theme='ivory'] .maello-page-root .text-\[\#ddb653\]\/80,
 [data-theme='ivory'] .maello-navbar .text-\[\#ddb653\] {
   color: #9e7015;
 }
 
 [data-theme='ivory'] .maello-glass-panel {
-  background: linear-gradient(145deg, rgba(255, 253, 248, 0.86) 0%, rgba(244, 240, 232, 0.92) 100%);
-  border: 1px solid rgba(17, 22, 19, 0.11);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 24px 64px rgba(17, 22, 19, 0.1);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 245, 239, 0.96) 100%);
+  border: 1px solid rgba(17, 22, 19, 0.1);
+  box-shadow: 0 18px 44px rgba(17, 22, 19, 0.08);
 }
 
 [data-theme='ivory'] .maello-glass-emerald {
-  background: linear-gradient(145deg, rgba(235, 246, 240, 0.9) 0%, rgba(247, 244, 236, 0.94) 100%);
-  border: 1px solid rgba(17, 107, 67, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 24px 64px rgba(17, 59, 41, 0.12);
+  background: linear-gradient(145deg, rgba(235, 246, 240, 0.94) 0%, rgba(249, 246, 239, 0.96) 100%);
+  border: 1px solid rgba(17, 107, 67, 0.22);
+  box-shadow: 0 18px 44px rgba(17, 59, 41, 0.09);
 }
 
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#080b09\]\/70,
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#080b09\]\/80,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#0c120f\]\/80,
+[data-theme='ivory'] .maello-glass-panel .bg-\[\#0b100d\]\/75,
 [data-theme='ivory'] .maello-glass-panel .bg-\[\#0d110e\]\/80,
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#0c100d\],
 [data-theme='ivory'] .maello-glass-panel .bg-\[\#0b0e0c\]\/60,
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#111512\]\/80,
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#121714\],
-[data-theme='ivory'] .maello-glass-emerald .bg-\[\#080b09\]\/70,
-[data-theme='ivory'] .maello-glass-emerald .bg-\[\#080b09\]\/80 {
-  background-color: rgba(255, 255, 255, 0.72);
-  border-color: rgba(17, 22, 19, 0.12);
-}
-
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#113b29\]\/45,
-[data-theme='ivory'] .maello-glass-panel .bg-\[\#17a967\]\/14 {
-  background-color: rgba(17, 107, 67, 0.09);
-  border-color: rgba(17, 107, 67, 0.25);
+[data-theme='ivory'] .maello-glass-emerald .bg-\[\#080b09\]\/65 {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-color: rgba(17, 22, 19, 0.1);
 }
 
 [data-theme='ivory'] .maello-page-root .border-white\/10,
-[data-theme='ivory'] .maello-page-root .border-white\/15,
-[data-theme='ivory'] .maello-page-root .divide-white\/10 > :not(:last-child) {
+[data-theme='ivory'] .maello-page-root .border-white\/15 {
   border-color: rgba(17, 22, 19, 0.12);
 }
 
-[data-theme='ivory'] .maello-hero-scrim {
-  background: radial-gradient(
-    ellipse at 18% 34%,
-    rgba(244, 241, 234, 0.88) 0%,
-    rgba(244, 241, 234, 0.42) 44%,
-    transparent 72%
-  );
+/* Preserve crisp dark visuals inside featured dark preview cards in Ivory mode */
+[data-theme='ivory'] .from-\[\#0e261b\] .text-\[\#f5f5f0\],
+[data-theme='ivory'] .from-\[\#121f19\] .text-\[\#f5f5f0\],
+[data-theme='ivory'] .from-\[\#11241a\] .text-\[\#f5f5f0\],
+[data-theme='ivory'] .from-\[\#0e1c16\] .text-\[\#f5f5f0\],
+[data-theme='ivory'] .from-\[\#0f241b\] .text-\[\#f5f5f0\],
+[data-theme='ivory'] .from-\[\#121915\] .text-\[\#f5f5f0\],
+[data-theme='ivory'] .from-\[\#123d2a\] .text-\[\#f5f5f0\] {
+  color: #f5f5f0;
 }
 
-[data-theme='ivory'] .maello-page-root h1 {
-  filter: none;
+[data-theme='ivory'] .from-\[\#0e261b\] .text-\[\#ddb653\],
+[data-theme='ivory'] .from-\[\#121f19\] .text-\[\#ddb653\],
+[data-theme='ivory'] .from-\[\#11241a\] .text-\[\#ddb653\],
+[data-theme='ivory'] .from-\[\#0f241b\] .text-\[\#ddb653\],
+[data-theme='ivory'] .from-\[\#121915\] .text-\[\#ddb653\],
+[data-theme='ivory'] .from-\[\#123d2a\] .text-\[\#ddb653\] {
+  color: #ddb653;
 }
 
 [data-theme='ivory'] .maello-theme-trigger {
@@ -465,34 +408,20 @@ body {
 }
 
 [data-theme='ivory'] .maello-theme-popover {
-  background-color: rgba(251, 249, 244, 0.96);
-  border-color: rgba(168, 123, 31, 0.28);
-  box-shadow: 0 24px 64px rgba(17, 22, 19, 0.18);
+  background-color: rgba(255, 255, 255, 0.97);
+  border-color: rgba(158, 112, 21, 0.25);
+  box-shadow: 0 20px 54px rgba(17, 22, 19, 0.16);
 }
 
 [data-theme='ivory'] .maello-theme-popover button {
   color: #141b17;
 }
 
-[data-theme='ivory'] .maello-theme-popover button:hover {
-  background-color: rgba(17, 22, 19, 0.06);
-}
-
-[data-theme='ivory'] .maello-hud-pill {
-  background-color: rgba(251, 249, 244, 0.86);
-  border-color: rgba(17, 22, 19, 0.14);
-  color: #46524b;
-}
-
-[data-theme='ivory'] .maello-hud-pill .text-\[\#f5f5f0\] {
-  color: #111613;
-}
-
 [data-theme='ivory'] .maello-gold-foil .text-\[\#ddb653\] {
   color: #edd382;
 }
 
-/* Keep dark-surface dialogs (BriefDrawer, ServiceDetailDrawer, MediaPreviewModal) legible in Ivory */
+/* Keep dark dialogs (BriefDrawer, ServiceDetailDrawer, MediaPreviewModal, Reviews Modal) legible in Ivory */
 [data-theme='ivory'] [role='dialog'] .text-\[\#f5f5f0\],
 [data-theme='ivory'] [role='dialog'] h3 {
   color: #f5f5f0;
@@ -506,122 +435,4 @@ body {
 [data-theme='ivory'] [role='dialog'] .text-\[\#b8bfb8\],
 [data-theme='ivory'] [role='dialog'] .text-\[\#9ca39c\] {
   color: #b8bfb8;
-}
-
-[data-theme='ivory'] #scene-01 .bg-\[\#080a08\]\/65 {
-  background-color: rgba(255, 253, 248, 0.78);
-  border-color: rgba(168, 123, 31, 0.55);
-}
-
-[data-theme='ivory'] aside .bg-white\/25 {
-  background-color: rgba(17, 22, 19, 0.28);
-}
-
-/* ============================================================================
- * PURE 2D + CSS 3D PERSPECTIVE MOTION GRAPHICS KEYFRAMES (120 FPS Composited)
- * ============================================================================ */
-
-.maello-3d-tilt-stage {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-@keyframes maelloSpinSlow {
-  from {
-    transform: rotateZ(0deg);
-  }
-  to {
-    transform: rotateZ(360deg);
-  }
-}
-
-@keyframes maelloSpinReverse {
-  from {
-    transform: rotateZ(360deg);
-  }
-  to {
-    transform: rotateZ(0deg);
-  }
-}
-
-@keyframes maelloFloatSlow {
-  0%,
-  100% {
-    margin-top: 0px;
-  }
-  50% {
-    margin-top: -8px;
-  }
-}
-
-@keyframes maelloTwinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.25);
-  }
-}
-
-@keyframes maelloDashFlow {
-  from {
-    stroke-dashoffset: 48;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes maelloFlipIn3D {
-  from {
-    opacity: 0;
-    transform: perspective(900px) rotateY(-24deg) translateZ(-28px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(900px) rotateY(0deg) translateZ(34px) scale(1);
-  }
-}
-
-.maello-spin-slow {
-  animation: maelloSpinSlow 24s linear infinite;
-}
-
-.maello-spin-reverse {
-  animation: maelloSpinReverse 19s linear infinite;
-}
-
-.maello-spin-slower {
-  animation: maelloSpinSlow 32s linear infinite;
-}
-
-.maello-float-slow {
-  animation: maelloFloatSlow 4.8s ease-in-out infinite;
-}
-
-.maello-twinkle {
-  animation: maelloTwinkle 3.8s ease-in-out infinite;
-}
-
-.maello-dash-flow {
-  animation: maelloDashFlow 3.2s linear infinite;
-}
-
-.maello-3d-flip-in {
-  animation: maelloFlipIn3D 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .maello-spin-slow,
-  .maello-spin-reverse,
-  .maello-spin-slower,
-  .maello-float-slow,
-  .maello-twinkle,
-  .maello-dash-flow,
-  .maello-3d-flip-in {
-    animation: none;
-  }
 }

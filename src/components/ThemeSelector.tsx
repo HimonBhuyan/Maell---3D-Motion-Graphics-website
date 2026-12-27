@@ -9,8 +9,7 @@ interface ThemeSelectorProps {
 }
 
 /**
- * Luxury theme swatch popover mounted in the Navbar.
- * Switches both UI glass surfaces and the live 3D WebGL atmosphere & lighting in real time.
+ * Clean luxury theme swatch popover mounted in the Navbar.
  */
 export function ThemeSelector({ controller, onSelect }: ThemeSelectorProps) {
   const [open, setOpen] = useState(false);
@@ -53,7 +52,6 @@ export function ThemeSelector({ controller, onSelect }: ThemeSelectorProps) {
         aria-expanded={open}
         aria-label={`Select theme (current: ${preset.label})`}
         title={`Theme: ${preset.label}`}
-        data-cursor="EXPLORE"
         className="maello-theme-trigger inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-2.5 text-xs font-medium text-[#cfd6cf] transition-all hover:border-[#ddb653] hover:text-[#ddb653] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ddb653]"
       >
         <span
@@ -69,14 +67,13 @@ export function ThemeSelector({ controller, onSelect }: ThemeSelectorProps) {
       {open && (
         <div
           role="menu"
-          aria-label="Website & 3D scene theme"
+          aria-label="Website color theme"
           className="maello-theme-popover absolute top-full right-0 z-50 mt-3 w-64 origin-top-right rounded-2xl border border-[#ddb653]/30 bg-[#090e0b]/95 p-2 shadow-[0_24px_70px_rgba(0,0,0,0.78)] backdrop-blur-2xl"
         >
           <div className="flex items-center justify-between px-3 py-2">
             <span className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
-              Atmosphere Theme
+              Color Theme
             </span>
-            <span className="text-[10px] font-medium text-[#8a948a]">UI + 3D</span>
           </div>
 
           <div className="space-y-1">
@@ -89,7 +86,6 @@ export function ThemeSelector({ controller, onSelect }: ThemeSelectorProps) {
                   role="menuitemradio"
                   aria-checked={isSelected}
                   onClick={() => handleChoose(item.id)}
-                  data-cursor="EXPLORE"
                   className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all ${
                     isSelected
                       ? 'bg-[#ddb653]/15 text-[#f5f5f0] ring-1 ring-[#ddb653]/45'
