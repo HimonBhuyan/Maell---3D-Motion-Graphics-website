@@ -9,7 +9,6 @@ import { KineticHeading } from '../components/KineticHeading';
 import { MagneticCursor } from '../components/MagneticCursor';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
 import { Navbar } from '../components/Navbar';
-import { OpeningCurtain } from '../components/OpeningCurtain';
 import { ReviewsSection } from '../components/ReviewsSection';
 import { ServiceDetailDrawer } from '../components/ServiceDetailDrawer';
 import { GALLERY_ITEMS } from '../data/galleryData';
@@ -27,8 +26,9 @@ import { useTheme } from '../hooks/useTheme';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Dynamically code-split and lazy-load the WebGL stage for fast initial paint
+// Dynamically code-split and lazy-load both 3D WebGL stages for fast initial paint
 const ScrollScene = lazy(() => import('../scenes/ScrollScene'));
+const MaelloPlanetIntro = lazy(() => import('../components/MaelloPlanetIntro'));
 
 function updateCardSheen(e: MouseEvent<HTMLElement>): void {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -47,7 +47,8 @@ export function HomePage() {
   const themeController = useTheme();
   const storyRef = useRef<HTMLDivElement>(null);
 
-  const [canvasReady, setCanvasReady] = useState(false);
+  const [introOpen, setIntroOpen] = useState(true);
+  const [mountMainCanvas, setMountMainCanvas] = useState(false);
   const [focusedServiceIdx, setFocusedServiceIdx] = useState<number>(-1);
   const [selectedMedia, setSelectedMedia] = useState<GalleryMediaItem | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -107,6 +108,36 @@ export function HomePage() {
     handleReleaseServiceFocus
   );
 
+  // Lock background page scroll while the interactive 3D Maello Planet Intro gateway is open
+  useEffect(() => {
+    if (!introOpen) return;
+    const prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevOverflow;
+    };
+  }, [introOpen]);
+
+  const handleStartEnteringIntro = useCallback(() => {
+    soundscape.playInteraction();
+    setMountMainCanvas(true);
+  }, [soundscape]);
+
+  const handleFinishIntro = useCallback(() => {
+    setIntroOpen(false);
+    window.scrollTo(0, 0);
+    window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    soundscape.playInteraction();
+    window.scrollTo(0, 0);
+    setMountMainCanvas(false);
+    setIntroOpen(true);
+  }, [soundscape]);
+
   // Reversible subtle depth reveal on editorial glass panels
   useEffect(() => {
     const root = storyRef.current;
@@ -145,16 +176,29 @@ export function HomePage() {
 
   return (
     <div id="top" className="maello-page-root relative overflow-x-clip bg-[#080a08] text-[#f5f5f0]">
-      <OpeningCurtain ready={canvasReady} />
+      {introOpen && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#060705]">
+              <span className="font-serif-display text-3xl tracking-[0.34em] text-[#f8f6ef] uppercase">
+                M A E L L O
+              </span>
+            </div>
+          }
+        >
+          <MaelloPlanetIntro
+            onStartEntering={handleStartEnteringIntro}
+            onEntered={handleFinishIntro}
+          />
+        </Suspense>
+      )}
       <MagneticCursor />
 
-      <Suspense fallback={null}>
-        <ScrollScene
-          onSelectService={handleSelectService}
-          onSelectMedia={setSelectedMedia}
-          onCanvasReady={() => setCanvasReady(true)}
-        />
-      </Suspense>
+      {mountMainCanvas && (
+        <Suspense fallback={null}>
+          <ScrollScene onSelectService={handleSelectService} onSelectMedia={setSelectedMedia} />
+        </Suspense>
+      )}
 
       <Navbar
         activeScene={activeScene}
@@ -795,14 +839,24 @@ export function HomePage() {
 
             <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
               <span>Lavi Jurel · Founder, Maello · Full stack marketer</span>
-              <button
-                type="button"
-                onClick={() => smoothScrollTo(0)}
-                data-cursor="EXPLORE"
-                className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
-              >
-                Replay 3D Journey ↑
-              </button>
+              <div className="flex items-center gap-5">
+                <button
+                  type="button"
+                  onClick={handleReplayIntro}
+                  data-cursor="EXPLORE"
+                  className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
+                >
+                  Planet Intro
+                </button>
+                <button
+                  type="button"
+                  onClick={() => smoothScrollTo(0)}
+                  data-cursor="EXPLORE"
+                  className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
+                >
+                  Replay 3D Journey ↑
+                </button>
+              </div>
             </div>
           </div>
         </section>
