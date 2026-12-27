@@ -200,9 +200,18 @@ body {
   animation: maelloMarquee 30s linear infinite;
 }
 
+.maello-subtle-tilt {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .maello-marquee {
     animation: none;
+  }
+
+  .maello-subtle-tilt {
+    transform: none !important;
   }
 }
 

@@ -10,6 +10,7 @@ import {
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
+import { Tilt3DCard } from './ScrollStoryProps';
 
 const SERVICE_MEDIA: ReadonlyArray<{ src: string; alt: string; badge: string }> = [
   {
@@ -52,123 +53,129 @@ export function HeroAgencyBoard() {
   return (
     <div className="grid gap-4 sm:grid-cols-12">
       {/* Primary Editorial Portrait Studio Card */}
-      <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_28px_70px_rgba(0,0,0,0.5)] sm:col-span-7">
-        <div className="relative aspect-[4/5] w-full overflow-hidden">
-          <img
-            src="/images/hero-agency-studio.jpg"
-            alt="Maello social media production studio filming luxury brand content on a brass gimbal"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/45"
-          />
+      <Tilt3DCard maxTilt={5} className="sm:col-span-7">
+        <div className="maello-photo-card group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_28px_70px_rgba(0,0,0,0.5)]">
+          <div className="relative aspect-[4/5] w-full overflow-hidden">
+            <img
+              src="/images/hero-agency-studio.jpg"
+              alt="Maello social media production studio filming luxury brand content on a brass gimbal"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/45"
+            />
 
-          {/* Top Instagram Handle Bar */}
-          <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#080a08]/72 px-3 py-1.5 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
-              <span className="text-[11px] font-bold text-[#f5f5f0]">@maello_growth</span>
-            </div>
-            <span className="rounded-full border border-[#17a967]/50 bg-[#08150f]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#5ce8a2] uppercase backdrop-blur-md">
-              In Production
-            </span>
-          </div>
-
-          {/* Bottom Editorial Caption & Engagement Strip */}
-          <div className="maello-photo-overlay absolute inset-x-5 bottom-5">
-            <p className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
-              Creative Studio · Social & Reels
-            </p>
-            <p className="font-serif-display mt-1.5 text-2xl leading-tight font-bold text-[#f5f5f0]">
-              Content crafted to <span className="text-[#ddb653] italic">stop the scroll.</span>
-            </p>
-            <div className="mt-3.5 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-[#d4dcd5]">
-              <div className="flex items-center gap-3.5">
-                <span className="flex items-center gap-1 text-[#4ee69f]">
-                  <Heart className="h-3.5 w-3.5 fill-current" />
-                  Engage
-                </span>
-                <span className="flex items-center gap-1 text-[#ddb653]">
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  Community
-                </span>
-                <span className="flex items-center gap-1">
-                  <Share2 className="h-3.5 w-3.5" />
-                  Reach
-                </span>
+            {/* Top Instagram Handle Bar */}
+            <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#080a08]/72 px-3 py-1.5 backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-[#ddb653]" />
+                <span className="text-[11px] font-bold text-[#f5f5f0]">@maello_growth</span>
               </div>
-              <span className="font-mono text-[10px] text-[#ddb653]">9:16 · 4:5</span>
+              <span className="rounded-full border border-[#17a967]/50 bg-[#08150f]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-[#5ce8a2] uppercase backdrop-blur-md">
+                In Production
+              </span>
+            </div>
+
+            {/* Bottom Editorial Caption & Engagement Strip */}
+            <div className="maello-photo-overlay absolute inset-x-5 bottom-5">
+              <p className="text-[10px] font-bold tracking-[0.22em] text-[#ddb653] uppercase">
+                Creative Studio · Social & Reels
+              </p>
+              <p className="font-serif-display mt-1.5 text-2xl leading-tight font-bold text-[#f5f5f0]">
+                Content crafted to <span className="text-[#ddb653] italic">stop the scroll.</span>
+              </p>
+              <div className="mt-3.5 flex items-center justify-between border-t border-white/15 pt-3 text-[11px] text-[#d4dcd5]">
+                <div className="flex items-center gap-3.5">
+                  <span className="flex items-center gap-1 text-[#4ee69f]">
+                    <Heart className="h-3.5 w-3.5 fill-current" />
+                    Engage
+                  </span>
+                  <span className="flex items-center gap-1 text-[#ddb653]">
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Community
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Share2 className="h-3.5 w-3.5" />
+                    Reach
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] text-[#ddb653]">9:16 · 4:5</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </Tilt3DCard>
 
       {/* Right Column Stack: Vertical Lifestyle Reel + Performance Desk Card */}
       <div className="flex flex-col gap-4 sm:col-span-5">
         {/* Aesthetic Vertical Reel Card */}
-        <div className="maello-photo-card group relative flex-1 overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
-          <div className="relative h-full min-h-[210px] w-full overflow-hidden">
-            <img
-              src="/images/reel-lifestyle.jpg"
-              alt="Aesthetic luxury iced matcha and brushed-gold earrings styled for social brand feeds"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/92 via-[#070a08]/20 to-transparent"
-            />
-            <div className="maello-photo-overlay absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#ddb653]/55 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md">
-              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-            </div>
-            <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                UGC & Aesthetic Reels
-              </span>
-              <p className="font-serif-display mt-1 text-base font-bold text-[#f5f5f0]">
-                Feed-Native Art Direction
-              </p>
+        <Tilt3DCard maxTilt={6} className="flex-1">
+          <div className="maello-photo-card group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
+            <div className="relative h-full min-h-[210px] w-full overflow-hidden">
+              <img
+                src="/images/reel-lifestyle.jpg"
+                alt="Aesthetic luxury iced matcha and brushed-gold earrings styled for social brand feeds"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/92 via-[#070a08]/20 to-transparent"
+              />
+              <div className="maello-photo-overlay absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#ddb653]/55 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md">
+                <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+              </div>
+              <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
+                <span className="inline-flex items-center gap-1.5 text-[9px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                  UGC & Aesthetic Reels
+                </span>
+                <p className="font-serif-display mt-1 text-base font-bold text-[#f5f5f0]">
+                  Feed-Native Art Direction
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </Tilt3DCard>
 
         {/* Performance Strategy Desk Card */}
-        <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-[#17a967]/30 bg-[#08150f] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
-          <div className="relative h-44 w-full overflow-hidden">
-            <img
-              src="/images/service-performance.jpg"
-              alt="Performance marketing desk with glowing emerald and gold growth lines"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07120c]/96 via-[#07120c]/45 to-transparent"
-            />
-            <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
-                  Performance Ads
-                </span>
-                <TrendingUp className="h-3.5 w-3.5 text-[#4ee69f]" />
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {['Meta', 'Google', 'YouTube', 'ROAS', 'CPA', 'CTR'].map((tag, idx) => (
-                  <span
-                    key={tag}
-                    className={`rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur-sm ${
-                      idx < 3
-                        ? 'border-[#17a967]/50 bg-[#0b2419]/80 text-[#61eba6]'
-                        : 'border-[#ddb653]/45 bg-[#1a150a]/80 text-[#f3d47d]'
-                    }`}
-                  >
-                    {tag}
+        <Tilt3DCard maxTilt={5}>
+          <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-[#17a967]/30 bg-[#08150f] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
+            <div className="relative h-44 w-full overflow-hidden">
+              <img
+                src="/images/service-performance.jpg"
+                alt="Performance marketing desk with glowing emerald and gold growth lines"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07120c]/96 via-[#07120c]/45 to-transparent"
+              />
+              <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
+                    Performance Ads
                   </span>
-                ))}
+                  <TrendingUp className="h-3.5 w-3.5 text-[#4ee69f]" />
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {['Meta', 'Google', 'YouTube', 'ROAS', 'CPA', 'CTR'].map((tag, idx) => (
+                    <span
+                      key={tag}
+                      className={`rounded-full border px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase backdrop-blur-sm ${
+                        idx < 3
+                          ? 'border-[#17a967]/50 bg-[#0b2419]/80 text-[#61eba6]'
+                          : 'border-[#ddb653]/45 bg-[#1a150a]/80 text-[#f3d47d]'
+                      }`}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </Tilt3DCard>
       </div>
     </div>
   );
