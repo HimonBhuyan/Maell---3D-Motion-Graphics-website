@@ -18,7 +18,8 @@ const MAELLO_EMAIL = 'maello.growth@gmail.com';
 
 interface BriefDrawerProps {
   open: boolean;
-  preselectedService?: string | null;
+  preselectedServices?: string[] | null;
+  preselectedNote?: string | null;
   onClose: () => void;
 }
 
@@ -27,7 +28,12 @@ interface BriefDrawerProps {
  * click-to-chat message for Maello (8755939122) and a secondary mailto option.
  * Explicitly requires user confirmation inside WhatsApp rather than claiming sent.
  */
-export function BriefDrawer({ open, preselectedService, onClose }: BriefDrawerProps) {
+export function BriefDrawer({
+  open,
+  preselectedServices,
+  preselectedNote,
+  onClose,
+}: BriefDrawerProps) {
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [selectedServices, setSelectedServices] = useState<string[]>([SERVICES[0].title]);
@@ -36,6 +42,7 @@ export function BriefDrawer({ open, preselectedService, onClose }: BriefDrawerPr
   const [contactPref, setContactPref] = useState<string>(CONTACT_PREFERENCES[0]);
   const [error, setError] = useState('');
   const [preparedUrl, setPreparedUrl] = useState<string | null>(null);
+  const [hasCustomizedServices, setHasCustomizedServices] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -47,15 +54,19 @@ export function BriefDrawer({ open, preselectedService, onClose }: BriefDrawerPr
   }, [open, onClose]);
 
   const effectiveServices =
-    preselectedService && !selectedServices.includes(preselectedService)
-      ? [...selectedServices, preselectedService]
+    !hasCustomizedServices && preselectedServices && preselectedServices.length > 0
+      ? preselectedServices
       : selectedServices;
+
+  const effectiveDescription = description || preselectedNote || '';
 
   const toggleService = (title: string) => {
     setPreparedUrl(null);
-    setSelectedServices((prev) =>
-      prev.includes(title) ? prev.filter((item) => item !== title) : [...prev, title]
-    );
+    setHasCustomizedServices(true);
+    setSelectedServices(() => {
+      const base = effectiveServices;
+      return base.includes(title) ? base.filter((item) => item !== title) : [...base, title];
+    });
   };
 
   const buildBriefMessage = () => {
@@ -68,7 +79,7 @@ export function BriefDrawer({ open, preselectedService, onClose }: BriefDrawerPr
       `• Services Interested In: ${effectiveServices.join(', ')}`,
       `• Monthly Marketing Budget: ${budget}`,
       `• Preferred Contact Method: ${contactPref}`,
-      `• Project Description: ${description.trim() || 'Looking forward to discussing goals on a call.'}`,
+      `• Project Description: ${effectiveDescription.trim() || 'Looking forward to discussing goals on a call.'}`,
     ];
     return lines.join('\n');
   };
@@ -250,7 +261,7 @@ export function BriefDrawer({ open, preselectedService, onClose }: BriefDrawerPr
             </span>
             <textarea
               rows={3}
-              value={description}
+              value={effectiveDescription}
               onChange={(e) => {
                 setDescription(e.target.value);
                 setPreparedUrl(null);

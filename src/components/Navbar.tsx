@@ -72,7 +72,7 @@ export function Navbar({ activeSection, soundscape, themeController, onOpenBrief
           })}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           {soundscape.hasAudioAssets && (
             <button
               type="button"
@@ -81,7 +81,7 @@ export function Navbar({ activeSection, soundscape, themeController, onOpenBrief
                 soundscape.enabled ? 'Mute studio sound effects' : 'Enable studio sound effects'
               }
               title={soundscape.enabled ? 'Studio Foley: On' : 'Studio Foley: Muted'}
-              className={`maello-theme-trigger inline-flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653] ${
+              className={`maello-theme-trigger inline-flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653] ${
                 soundscape.enabled
                   ? 'border-[#ddb653]/65 bg-[#ddb653]/15 text-[#ddb653]'
                   : 'border-white/15 bg-white/[0.04] text-[#9ca39c] hover:border-[#ddb653]/45 hover:text-[#ddb653]'
@@ -102,13 +102,15 @@ export function Navbar({ activeSection, soundscape, themeController, onOpenBrief
 
           <button
             type="button"
+            data-cursor="BRIEF"
             onClick={() => {
               soundscape.playInteraction();
               onOpenBrief();
             }}
-            className="maello-cta-shimmer inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-4 py-2 text-xs font-bold tracking-wide text-[#0b0c0b] shadow-[0_0_24px_rgba(221,182,83,0.22)] transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653]"
+            className="maello-cta-shimmer inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-3 py-2 text-[11px] font-bold tracking-wide text-[#0b0c0b] shadow-[0_0_24px_rgba(221,182,83,0.22)] transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ddb653] sm:px-4 sm:text-xs"
           >
-            Start a Brief
+            <span className="hidden sm:inline">Start a Brief</span>
+            <span className="sm:hidden">Brief</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         </div>

@@ -145,11 +145,11 @@ export function useSoundscape(): SoundscapeController {
   );
 
   useEffect(() => {
-    registerStoryFoley({ playLockChime, playPencilWhisper });
+    registerStoryFoley({ playInteraction, playLockChime, playPencilWhisper });
     return () => {
       registerStoryFoley(null);
     };
-  }, [playLockChime, playPencilWhisper]);
+  }, [playInteraction, playLockChime, playPencilWhisper]);
 
   useEffect(() => {
     return () => {

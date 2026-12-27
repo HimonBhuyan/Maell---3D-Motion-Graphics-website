@@ -122,6 +122,7 @@ export function HorizontalServicesDeck({
     >
       <Tilt3DCard maxTilt={4.5} className="h-full">
         <article
+          data-cursor="VIEW"
           onMouseMove={onCardMouseMove}
           onClick={() => onSelectService(idx)}
           className="maello-glass-panel maello-interactive-card group flex h-full cursor-pointer flex-col justify-between rounded-3xl p-5"
@@ -346,6 +347,7 @@ export function CurvedReelsCarousel({
                   cardRefs.current[idx] = el;
                 }}
                 type="button"
+                data-cursor="PLAY"
                 onClick={() => onSelectMedia(media)}
                 className="maello-photo-card group absolute aspect-[3/4] w-[285px] cursor-pointer overflow-hidden rounded-3xl border border-white/15 bg-[#0b0f0c] text-left shadow-[0_28px_68px_rgba(0,0,0,0.58)] transition-[border-color] duration-300 will-change-transform hover:border-[#ddb653]/70"
               >

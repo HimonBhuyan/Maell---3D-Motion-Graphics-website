@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with your confirmed production domain before launch
+Sitemap: https://maello.example.com/sitemap.xml

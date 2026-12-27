@@ -19,8 +19,11 @@ import {
 } from '../components/AgencyVisuals';
 import { BriefDrawer } from '../components/BriefDrawer';
 import { KineticHeading } from '../components/KineticHeading';
+import { LuxuryCursor } from '../components/LuxuryCursor';
+import { MaelloStackBuilder } from '../components/MaelloStackBuilder';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
 import { Navbar } from '../components/Navbar';
+import { OpeningCurtain } from '../components/OpeningCurtain';
 import { ReviewsSection } from '../components/ReviewsSection';
 import {
   CartPullTrack,
@@ -80,8 +83,10 @@ export function HomePage() {
   const [focusedServiceIdx, setFocusedServiceIdx] = useState<number>(-1);
   const [selectedMedia, setSelectedMedia] = useState<GalleryMediaItem | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
+  const [briefSessionKey, setBriefSessionKey] = useState(0);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  const [briefPreselectedService, setBriefPreselectedService] = useState<string | null>(null);
+  const [briefPreselectedServices, setBriefPreselectedServices] = useState<string[] | null>(null);
+  const [briefPreselectedNote, setBriefPreselectedNote] = useState<string | null>(null);
 
   const { activeSection, reducedMotion } = useScrollProgress(mainRef);
 
@@ -101,8 +106,16 @@ export function HomePage() {
     [soundscape]
   );
 
-  const handleOpenBrief = useCallback((serviceTitle?: string) => {
-    setBriefPreselectedService(serviceTitle ?? null);
+  const handleOpenBrief = useCallback((services?: string | string[], note?: string) => {
+    if (Array.isArray(services)) {
+      setBriefPreselectedServices(services.length > 0 ? services : null);
+    } else if (services) {
+      setBriefPreselectedServices([services]);
+    } else {
+      setBriefPreselectedServices(null);
+    }
+    setBriefPreselectedNote(note ?? null);
+    setBriefSessionKey((k) => k + 1);
     setBriefOpen(true);
   }, []);
 
@@ -171,8 +184,17 @@ export function HomePage() {
   const focusedService = focusedServiceIdx >= 0 ? SERVICES[focusedServiceIdx] : null;
 
   return (
-    <div id="top" className="maello-page-root relative min-h-screen bg-[#080a08] text-[#f5f5f0]">
-      {/* Lazy-Loaded Single-Context Transparent 3D WebGL PBR Cart & Pencil Stage */}
+    <div
+      id="top"
+      className="maello-page-root relative min-h-screen overflow-x-clip bg-[#080a08] text-[#f5f5f0]"
+    >
+      {/* Synchronized Sub-Second Editorial Opening Curtain */}
+      <OpeningCurtain reducedMotion={reducedMotion} />
+
+      {/* Whisper-Thin Champagne-Gold Luxury Desktop Cursor (Auto-Disabled on Touch/Mobile) */}
+      <LuxuryCursor reducedMotion={reducedMotion} />
+
+      {/* Lazy-Loaded Single-Context Transparent 3D WebGL PBR Cart, Character & Pencil Stage */}
       {!reducedMotion && (
         <Suspense fallback={null}>
           <StoryStage3DOverlay reducedMotion={reducedMotion} />
@@ -207,8 +229,10 @@ export function HomePage() {
       <MediaPreviewModal item={selectedMedia} onClose={() => setSelectedMedia(null)} />
 
       <BriefDrawer
+        key={briefSessionKey}
         open={briefOpen}
-        preselectedService={briefPreselectedService}
+        preselectedServices={briefPreselectedServices}
+        preselectedNote={briefPreselectedNote}
         onClose={() => setBriefOpen(false)}
       />
 
@@ -256,7 +280,7 @@ export function HomePage() {
               <KineticHeading
                 as="h1"
                 immediate
-                className="mt-5 text-5xl leading-[1.02] font-bold tracking-[-0.025em] text-[#f5f5f0] sm:text-6xl lg:text-[4.8rem]"
+                className="mt-5 text-[2.75rem] leading-[1.02] font-bold tracking-[-0.025em] text-[#f5f5f0] sm:text-6xl lg:text-[4.8rem]"
                 lines={[{ text: 'Beyond' }, { text: 'the', accentText: 'ordinary.' }]}
               />
 
@@ -270,8 +294,9 @@ export function HomePage() {
                 <MagneticButton>
                   <button
                     type="button"
+                    data-cursor="BRIEF"
                     onClick={() => handleOpenBrief()}
-                    className="maello-cta-shimmer inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_10px_30px_rgba(221,182,83,0.22)] transition-transform hover:scale-[1.03]"
+                    className="maello-cta-shimmer inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#ebd07a] to-[#d8ac42] px-6 py-3 text-sm font-bold text-[#080a08] shadow-[0_10px_30px_rgba(221,182,83,0.22)] transition-transform hover:scale-[1.03] sm:px-7"
                   >
                     Start a Brief
                     <ArrowUpRight className="h-4 w-4" />
@@ -280,8 +305,9 @@ export function HomePage() {
                 <MagneticButton strength={5}>
                   <button
                     type="button"
+                    data-cursor="EXPLORE"
                     onClick={() => smoothScrollTo('#services')}
-                    className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-7 py-3 text-sm font-semibold text-[#f5f5f0] transition-colors hover:border-[#ddb653] hover:text-[#ddb653]"
+                    className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-6 py-3 text-sm font-semibold text-[#f5f5f0] transition-colors hover:border-[#ddb653] hover:text-[#ddb653] sm:px-7"
                   >
                     Explore Services
                     <ArrowRight className="h-4 w-4" />
@@ -672,8 +698,16 @@ export function HomePage() {
           </div>
         </section>
 
+        {/* INTERACTIVE STACK CONFIGURATOR — BUILD YOUR MAELLO POD */}
+        <MaelloStackBuilder
+          onInteract={() => soundscape.playInteraction()}
+          onLaunchBrief={(services, modeLabel) =>
+            handleOpenBrief(services, `Configured scope: ${modeLabel}.`)
+          }
+        />
+
         {/* 08 · CLIENT REVIEWS & CONTACT CTA — Cart Pulls Final Gold-Foil Card Left → Right */}
-        <section id="contact" className="border-t border-white/10 pt-20 pb-28 md:pb-20">
+        <section id="contact" className="border-t border-white/10 pt-20 pb-32 md:pb-20">
           <div className="px-5 sm:px-6">
             <ReviewsSection onModalStateChange={setReviewModalOpen} />
           </div>

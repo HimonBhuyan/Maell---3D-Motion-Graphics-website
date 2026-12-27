@@ -11,9 +11,15 @@ import {
   scrollMotionState,
   subscribeWebGLStage,
   triggerCartLockFoley,
+  triggerCharacterCelebrate,
+  triggerCompanionCelebrate,
   triggerPencilWhisperFoley,
 } from '../animations/storyStageStore';
-import type { CartCargoVariant, CharacterStageMode } from '../animations/storyStageStore';
+import type {
+  CartCargoVariant,
+  CharacterAnchorState,
+  CharacterStageMode,
+} from '../animations/storyStageStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -939,15 +945,22 @@ export function CartPullTrack({
 
     update();
 
+    const isNarrowViewport = () => window.innerWidth < 640;
+
     const tween = gsap.to(proxy, {
       p: 1,
       ease: 'none',
       onUpdate: update,
       scrollTrigger: {
         trigger: runway,
-        start: 'top 92%',
-        end: stickyShowcase ? 'bottom 95%' : scrollEnd,
-        scrub: 0.72,
+        start: 'top 94%',
+        end: () => {
+          if (stickyShowcase) return 'bottom 95%';
+          if (isNarrowViewport() && scrollEnd !== 'bottom 96%') return 'top 28%';
+          return scrollEnd;
+        },
+        scrub: 0.52,
+        fastScrollEnd: true,
         invalidateOnRefresh: true,
       },
     });
@@ -1062,7 +1075,7 @@ export function CartPullTrack({
           <div
             ref={cartRef}
             aria-hidden="true"
-            className="pointer-events-none absolute z-30 h-[104px] w-[200px] will-change-transform sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
+            className="pointer-events-none absolute z-30 h-[92px] w-[176px] will-change-transform sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
             style={{
               top: '80px',
               left: direction === 'left-to-right' ? '-220px' : 'calc(100% + 220px)',
@@ -1134,58 +1147,99 @@ export function CharacterMediaStage({
 
     const key = `char-${mode}-${uid}`;
     const proxy = { p: 0 };
-    let mx = 0;
-    let my = 0;
+    const anchor: CharacterAnchorState = {
+      id: key,
+      domEl: stageBox,
+      mode,
+      morphProgress: 0,
+      mouseX: 0,
+      mouseY: 0,
+      dragYaw: 0,
+      spinTarget: 0,
+      celebrateUntil: 0,
+      active: true,
+    };
+    characterAnchors.set(key, anchor);
 
     const sync = () => {
       const p = proxy.p;
-      characterAnchors.set(key, {
-        id: key,
-        domEl: stageBox,
-        mode,
-        morphProgress: p,
-        mouseX: mx,
-        mouseY: my,
-        active: true,
-      });
+      anchor.morphProgress = p;
 
       if (barRef.current) {
         barRef.current.style.transform = `scaleX(${Math.max(0.06, p).toFixed(3)})`;
       }
       if (badgeTextRef.current) {
         badgeTextRef.current.textContent =
-          p < 0.18 ? '3D Frame · Scroll to Morph' : p < 0.85 ? 'Transforming → 3D FX' : '3D FX Active';
+          p < 0.18
+            ? '3D Frame · Scroll to Morph'
+            : p < 0.85
+              ? 'Transforming → 3D FX'
+              : '3D FX Active';
       }
     };
 
     sync();
 
-    const onPointerMove = (e: globalThis.MouseEvent) => {
+    let dragging = false;
+    let activePointerId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+    let movedDist = 0;
+
+    const onMouseMove = (e: globalThis.MouseEvent) => {
       const rect = root.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      mx = Math.max(-1, Math.min(1, nx));
-      my = Math.max(-1, Math.min(1, ny));
-      const existing = characterAnchors.get(key);
-      if (existing) {
-        existing.mouseX = mx;
-        existing.mouseY = my;
+      anchor.mouseX = Math.max(-1, Math.min(1, nx));
+      anchor.mouseY = Math.max(-1, Math.min(1, ny));
+    };
+
+    const onMouseLeave = () => {
+      anchor.mouseX = 0;
+      anchor.mouseY = 0;
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      activePointerId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      movedDist = 0;
+    };
+
+    const onWindowPointerMove = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      movedDist += Math.hypot(dx, dy);
+      anchor.dragYaw += dx * 0.014;
+    };
+
+    const onWindowPointerUp = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      dragging = false;
+      activePointerId = null;
+      if (movedDist < 7) {
+        triggerCharacterCelebrate(key);
       }
     };
 
-    const onPointerLeave = () => {
-      mx = 0;
-      my = 0;
-      const existing = characterAnchors.get(key);
-      if (existing) {
-        existing.mouseX = 0;
-        existing.mouseY = 0;
-      }
+    const onWindowPointerCancel = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      dragging = false;
+      activePointerId = null;
     };
 
-    root.addEventListener('mousemove', onPointerMove);
-    root.addEventListener('mouseleave', onPointerLeave);
+    root.addEventListener('mousemove', onMouseMove);
+    root.addEventListener('mouseleave', onMouseLeave);
+    root.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerCancel);
 
     const tween = gsap.to(proxy, {
       p: 1,
@@ -1195,14 +1249,19 @@ export function CharacterMediaStage({
         trigger: fromTop ? document.documentElement : root,
         start: fromTop ? 'top top' : 'top 84%',
         end: fromTop ? '+=440' : 'top 22%',
-        scrub: 0.65,
+        scrub: 0.5,
+        fastScrollEnd: true,
         invalidateOnRefresh: true,
       },
     });
 
     return () => {
-      root.removeEventListener('mousemove', onPointerMove);
-      root.removeEventListener('mouseleave', onPointerLeave);
+      root.removeEventListener('mousemove', onMouseMove);
+      root.removeEventListener('mouseleave', onMouseLeave);
+      root.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerCancel);
       characterAnchors.delete(key);
       tween.scrollTrigger?.kill();
       tween.kill();
@@ -1210,7 +1269,13 @@ export function CharacterMediaStage({
   }, [fromTop, mode, reducedMotion, uid]);
 
   return (
-    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#070d0a]">
+    <div
+      ref={rootRef}
+      data-cursor="DRAG"
+      title="Click to flip · Drag to rotate"
+      className="relative h-full w-full cursor-grab overflow-hidden bg-[#070d0a] select-none active:cursor-grabbing"
+      style={{ touchAction: 'pan-y' }}
+    >
       {/* Subtle Studio Architectural Glow Backdrop Beneath the 3D Character */}
       <div
         aria-hidden="true"
@@ -1334,6 +1399,51 @@ export function CompanionCharacterDock({
       companionFlightState.mouseY = Math.max(-1, Math.min(1, (e.clientY / vh) * 2 - 1));
     };
 
+    let dragging = false;
+    let activePointerId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+    let movedDist = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      activePointerId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      movedDist = 0;
+    };
+
+    const onWindowPointerMove = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      movedDist += Math.hypot(dx, dy);
+      companionFlightState.dragYaw += dx * 0.014;
+    };
+
+    const onWindowPointerUp = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      dragging = false;
+      activePointerId = null;
+      if (movedDist < 7) {
+        triggerCompanionCelebrate();
+      }
+    };
+
+    const onWindowPointerCancel = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      dragging = false;
+      activePointerId = null;
+    };
+
+    root.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: true });
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerCancel);
+
     if (slot === 'hero') {
       window.addEventListener('mousemove', onMouse, { passive: true });
     }
@@ -1354,6 +1464,7 @@ export function CompanionCharacterDock({
           start: 'top 98%',
           end: 'top 24%',
           scrub: 0.4,
+          fastScrollEnd: true,
           invalidateOnRefresh: true,
         },
       });
@@ -1369,12 +1480,17 @@ export function CompanionCharacterDock({
           start: 'bottom 45%',
           end: 'bottom 5%',
           scrub: 0.35,
+          fastScrollEnd: true,
           invalidateOnRefresh: true,
         },
       });
     }
 
     return () => {
+      root.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerCancel);
       if (slot === 'hero') {
         window.removeEventListener('mousemove', onMouse);
         if (companionFlightState.heroDockEl === dock) {
@@ -1391,7 +1507,13 @@ export function CompanionCharacterDock({
   }, [reducedMotion, slot]);
 
   return (
-    <div ref={rootRef} className="relative h-full w-full overflow-hidden bg-[#070d0a]">
+    <div
+      ref={rootRef}
+      data-cursor="DRAG"
+      title="Click to flip · Drag to rotate"
+      className="relative h-full w-full cursor-grab overflow-hidden bg-[#070d0a] select-none active:cursor-grabbing"
+      style={{ touchAction: 'pan-y' }}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"

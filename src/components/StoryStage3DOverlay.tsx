@@ -17,6 +17,8 @@ interface ArticulatedCharacter3D {
   haloOuter: THREE.Mesh;
   eyeL: THREE.Mesh;
   eyeR: THREE.Mesh;
+  happyEyeL: THREE.Mesh;
+  happyEyeR: THREE.Mesh;
   armL: THREE.Group;
   armR: THREE.Group;
   thrusterRing: THREE.Mesh;
@@ -335,6 +337,18 @@ function buildMaelloCharacter3D(mats: MaterialLibrary): ArticulatedCharacter3D {
   eyeR.add(glintR);
   head.add(eyeR);
 
+  // Expressive Happy Curved ^ ^ LED Eyes (Shown During Click-to-Celebrate!)
+  const happyGeo = new THREE.TorusGeometry(0.064, 0.02, 8, 18, Math.PI);
+  const happyEyeL = new THREE.Mesh(happyGeo, mats.emeraldGlow);
+  happyEyeL.position.set(-0.14, -0.015, 0.445);
+  happyEyeL.visible = false;
+  head.add(happyEyeL);
+
+  const happyEyeR = new THREE.Mesh(happyGeo, mats.emeraldGlow);
+  happyEyeR.position.set(0.14, -0.015, 0.445);
+  happyEyeR.visible = false;
+  head.add(happyEyeR);
+
   // Sculpted Studio Earphone Pods
   const earGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.095, 20).rotateZ(Math.PI / 2);
   [-0.45, 0.45].forEach((x) => {
@@ -447,7 +461,19 @@ function buildMaelloCharacter3D(mats: MaterialLibrary): ArticulatedCharacter3D {
   thrusterRing.position.set(0, -0.84, 0);
   root.add(thrusterRing);
 
-  return { root, head, haloInner, haloOuter, eyeL, eyeR, armL, armR, thrusterRing };
+  return {
+    root,
+    head,
+    haloInner,
+    haloOuter,
+    eyeL,
+    eyeR,
+    happyEyeL,
+    happyEyeR,
+    armL,
+    armR,
+    thrusterRing,
+  };
 }
 
 function buildCharacterMediaRig(
@@ -939,7 +965,7 @@ function buildPencil3DRig(mats: MaterialLibrary): PencilRig3D {
   return { root, barrel, sparks, sparkSeed };
 }
 
-/** Shared helper that animates a CharacterMediaRig with Disney anticipation, spring morph & 3D FX */
+/** Shared helper animating CharacterMediaRig with anticipation, happy eyes, drag-to-spin & 3D FX */
 function updateCharacterMediaRig(
   rig: CharacterMediaRig3D,
   m: number,
@@ -948,48 +974,62 @@ function updateCharacterMediaRig(
   t: number,
   eyeScaleY: number,
   mode: CharacterStageMode,
-  flightBankZ = 0
+  flightBankZ = 0,
+  extraYaw = 0,
+  isCelebrating = false
 ): void {
-  // Disney anticipation: brief subtle tuck-in at m = 0.03..0.14 before explosive elastic open!
   const anticipation = m < 0.14 ? Math.sin((m / 0.14) * Math.PI) * 0.14 : 0;
   const fxEase = 1 - Math.pow(1 - Math.max(0, (m - 0.06) / 0.94), 2.15);
-  const hoverY = Math.sin(t * 2.3) * 0.065;
+  const celebrateBoost = isCelebrating ? 1 : 0;
+  const hoverY = Math.sin(t * 2.3) * 0.065 + celebrateBoost * Math.abs(Math.sin(t * 8)) * 0.09;
 
   rig.root.position.set(0, hoverY - anticipation * 0.18, 0);
   rig.root.rotation.z = flightBankZ;
 
   const c = rig.character;
-  c.root.rotation.y = mouseX * 0.3 + Math.sin(m * Math.PI) * 0.42;
+  c.root.rotation.y = mouseX * 0.3 + Math.sin(m * Math.PI) * 0.42 + extraYaw;
   c.head.rotation.y = mouseX * 0.42;
-  c.head.rotation.x = mouseY * 0.22 - fxEase * 0.16 + anticipation * 0.35;
-  c.haloInner.rotation.z = t * (0.9 + fxEase * 2.6);
-  c.haloOuter.rotation.z = -t * (0.65 + fxEase * 2.1);
+  c.head.rotation.x = mouseY * 0.22 - fxEase * 0.16 + anticipation * 0.35 - celebrateBoost * 0.14;
+  c.haloInner.rotation.z = t * (0.9 + fxEase * 2.6 + celebrateBoost * 4.5);
+  c.haloOuter.rotation.z = -t * (0.65 + fxEase * 2.1 + celebrateBoost * 3.8);
+
+  c.eyeL.visible = !isCelebrating;
+  c.eyeR.visible = !isCelebrating;
+  c.happyEyeL.visible = isCelebrating;
+  c.happyEyeR.visible = isCelebrating;
   c.eyeL.scale.y = eyeScaleY;
   c.eyeR.scale.y = eyeScaleY;
-  c.thrusterRing.scale.setScalar(1 + Math.sin(t * 6) * 0.06 + fxEase * 0.15);
+  c.thrusterRing.scale.setScalar(
+    1 + Math.sin(t * 6) * 0.06 + fxEase * 0.15 + celebrateBoost * 0.18
+  );
 
-  // Arms: brief inward tuck (anticipation) -> triumphant outward/upward sweep conducting 3D FX!
+  const cheerWave = celebrateBoost * (0.85 + Math.sin(t * 14) * 0.2);
   c.armL.rotation.set(
-    -0.2 + anticipation * 0.5 - fxEase * 0.88,
+    -0.2 + anticipation * 0.5 - fxEase * 0.88 - cheerWave * 0.4,
     0,
-    0.18 - anticipation * 0.28 + fxEase * 1.22
+    0.18 - anticipation * 0.28 + fxEase * 1.22 + cheerWave
   );
   c.armR.rotation.set(
-    -0.2 + anticipation * 0.5 - fxEase * 0.88,
+    -0.2 + anticipation * 0.5 - fxEase * 0.88 - cheerWave * 0.4,
     0,
-    -0.18 + anticipation * 0.28 - fxEase * 1.22
+    -0.18 + anticipation * 0.28 - fxEase * 1.22 - cheerWave
   );
 
   const frameStay = Math.max(0, 1 - m * 2.35);
   rig.mediaFrame.visible = frameStay > 0.02;
   rig.mediaFrame.scale.setScalar(Math.max(0.01, frameStay * (1 - anticipation * 0.2)));
-  rig.mediaFrame.rotation.set(mouseY * 0.18 + m * 1.2, mouseX * 0.25 + m * Math.PI * 1.6, m * 0.5);
+  rig.mediaFrame.rotation.set(
+    mouseY * 0.18 + m * 1.2,
+    mouseX * 0.25 + m * Math.PI * 1.6 + extraYaw,
+    m * 0.5
+  );
   rig.mediaFrame.position.set(0, -0.22 + m * 0.45, 0.56);
 
+  const activeFx = Math.max(fxEase, celebrateBoost * 0.55);
   const shardVis = Math.min(1, Math.max(0, (m - 0.08) / 0.34));
   rig.shardsGroup.visible = shardVis > 0.02;
   for (const s of rig.shards) {
-    const orbitAng = t * 0.85 + s.phase;
+    const orbitAng = t * 0.85 + s.phase + extraYaw * 0.5;
     const ox = s.targetPos.x * fxEase;
     const oy = s.targetPos.y * fxEase;
     const oz = s.targetPos.z * fxEase;
@@ -1003,24 +1043,24 @@ function updateCharacterMediaRig(
     s.mesh.rotation.set(
       s.spinAxis.x * (t * 1.4 + m * 3),
       s.spinAxis.y * (t * 1.4 + m * 3),
-      s.spinAxis.z * (t * 1.2)
+      s.spinAxis.z * 1.2
     );
     s.mesh.scale.setScalar(Math.max(0.01, shardVis * (0.75 + 0.35 * fxEase)));
   }
 
-  const ringScale = Math.max(0.01, fxEase);
-  rig.ringA.visible = fxEase > 0.03;
-  rig.ringB.visible = fxEase > 0.03;
+  const ringScale = Math.max(0.01, activeFx);
+  rig.ringA.visible = activeFx > 0.03;
+  rig.ringB.visible = activeFx > 0.03;
   rig.ringA.scale.setScalar(ringScale);
   rig.ringB.scale.setScalar(ringScale);
-  rig.ringA.rotation.set(0.65 + t * 0.4, t * 0.65, 0.3);
-  rig.ringB.rotation.set(-0.55 - t * 0.35, -t * 0.8, 0.7);
+  rig.ringA.rotation.set(0.65 + t * 0.4, t * 0.65 + extraYaw, 0.3);
+  rig.ringB.rotation.set(-0.55 - t * 0.35, -t * 0.8 - extraYaw, 0.7);
 
   const modeScale = Math.max(0.01, Math.min(1, (m - 0.15) / 0.55));
   rig.modeGroup.visible = modeScale > 0.02;
   rig.modeGroup.scale.setScalar(modeScale);
   rig.modeGroup.rotation.y =
-    mode === 'pipeline' || mode === 'hero' ? t * 0.72 : Math.sin(t * 0.9) * 0.18;
+    (mode === 'pipeline' || mode === 'hero' ? t * 0.72 : Math.sin(t * 0.9) * 0.18) + extraYaw * 0.4;
   rig.modeChildren.forEach((child, idx) => {
     if (mode === 'performance') {
       child.scale.y = Math.max(0.05, modeScale * (0.85 + Math.sin(t * 2.6 + idx) * 0.16));
@@ -1030,13 +1070,13 @@ function updateCharacterMediaRig(
   });
 
   const pMat = rig.particles.material as THREE.PointsMaterial;
-  pMat.opacity = Math.min(0.95, fxEase * 1.15);
-  if (fxEase > 0.03) {
+  pMat.opacity = Math.min(0.95, activeFx * 1.15);
+  if (activeFx > 0.03) {
     const pAttr = rig.particles.geometry.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < 72; i++) {
       const theta = rig.particleSeeds[i * 3] + t * (0.7 + (i % 5) * 0.12) + m * 2.4;
-      const rad = rig.particleSeeds[i * 3 + 1] * fxEase;
-      const yBase = rig.particleSeeds[i * 3 + 2] * fxEase;
+      const rad = rig.particleSeeds[i * 3 + 1] * activeFx;
+      const yBase = rig.particleSeeds[i * 3 + 2] * activeFx;
       pAttr.setXYZ(
         i,
         Math.cos(theta) * rad,
@@ -1078,15 +1118,14 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    renderer.setPixelRatio(dpr);
+    const resize = () => {
+      const maxDpr = window.innerWidth < 768 ? 1.35 : 1.75;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+    };
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.22;
     renderer.setClearColor(0x000000, 0);
-
-    const resize = () => {
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-    };
     resize();
 
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1139,12 +1178,14 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
 
     setWebGLStageActive(true);
 
-    // Damped spring state for silky weighted settle after scroll stops!
+    // Frame-rate-independent damped springs (identical smoothness on 60Hz, 120Hz & 144Hz!)
     let springFlight = 0;
     let springFlightVel = 0;
     let springMouseX = 0;
     let springMouseY = 0;
+    let springCompanionYaw = 0;
     const standaloneMorphSprings = new Map<string, number>();
+    const standaloneYawSprings = new Map<string, number>();
 
     let rafId = 0;
     let lastHadDraw = true;
@@ -1154,6 +1195,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       rafId = window.requestAnimationFrame(renderFrame);
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.getElapsedTime();
+      const perfNow = performance.now();
       mats.fresnelAura.uniforms.uTime.value = t;
 
       const vw = window.innerWidth;
@@ -1161,41 +1203,63 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       const blinkWave = Math.sin(t * 1.9);
       const eyeScaleY = blinkWave > 0.985 ? 0.15 : 1;
 
-      // Damped harmonic spring for continuous Hero → About companion flight
+      const smoothAlpha = 1 - Math.exp(-10 * dt);
+      const spinAlpha = 1 - Math.exp(-8.5 * dt);
+
       const targetFlight = companionFlightState.flightProgress;
-      const stiffness = 135;
-      const damping = 18;
+      const stiffness = 140;
+      const damping = 19;
       springFlightVel +=
         ((targetFlight - springFlight) * stiffness - springFlightVel * damping) * dt;
       springFlight = Math.max(0, Math.min(1, springFlight + springFlightVel * dt));
-      springMouseX += (companionFlightState.mouseX - springMouseX) * 0.1;
-      springMouseY += (companionFlightState.mouseY - springMouseY) * 0.1;
+      springMouseX += (companionFlightState.mouseX - springMouseX) * smoothAlpha;
+      springMouseY += (companionFlightState.mouseY - springMouseY) * smoothAlpha;
 
-      // Check continuous Hero → About companion visibility
+      const compTargetYaw = companionFlightState.dragYaw + companionFlightState.spinTarget;
+      springCompanionYaw += (compTargetYaw - springCompanionYaw) * spinAlpha;
+
+      // Desktop (>= 1024px): Continuous cross-screen 3D flight Hero -> About
+      // Mobile/Tablet (< 1024px): Cleanly dock directly into whichever Hero/About stage is visible!
       const heroDock = companionFlightState.heroDockEl;
       const aboutDock = companionFlightState.aboutDockEl;
       let companionRect: { left: number; top: number; width: number; height: number } | null = null;
+      let companionMorph = springFlight;
+      let companionBank = 0;
+
       if (heroDock && aboutDock && companionFlightState.exitOpacity > 0.03) {
         const hR = heroDock.getBoundingClientRect();
         const aR = aboutDock.getBoundingClientRect();
-        const f = springFlight;
-        // Smooth cubic bezier arc curving gracefully across the viewport during flight!
-        const arcBumpX = Math.sin(f * Math.PI) * (vw >= 1024 ? -vw * 0.08 : 0);
-        const arcBumpY = -Math.sin(f * Math.PI) * 34;
 
-        const cLeft = hR.left + (aR.left - hR.left) * f + arcBumpX;
-        const cTop = hR.top + (aR.top - hR.top) * f + arcBumpY;
-        const cW = hR.width + (aR.width - hR.width) * f;
-        const cH = hR.height + (aR.height - hR.height) * f;
-        if (
-          cW > 50 &&
-          cH > 50 &&
-          cLeft + cW > -60 &&
-          cLeft < vw + 60 &&
-          cTop + cH > -60 &&
-          cTop < vh + 60
-        ) {
-          companionRect = { left: cLeft, top: cTop, width: cW, height: cH };
+        if (vw < 1024) {
+          const heroInView = hR.bottom > 20 && hR.top < vh - 20;
+          const aboutInView = aR.bottom > 20 && aR.top < vh - 20;
+          if (aboutInView && (!heroInView || springFlight > 0.55)) {
+            companionRect = { left: aR.left, top: aR.top, width: aR.width, height: aR.height };
+            companionMorph = Math.max(0.55, springFlight);
+          } else if (heroInView) {
+            companionRect = { left: hR.left, top: hR.top, width: hR.width, height: hR.height };
+            companionMorph = Math.min(0.95, springFlight * 1.4);
+          }
+        } else {
+          const f = springFlight;
+          const arcBumpX = Math.sin(f * Math.PI) * (-vw * 0.08);
+          const arcBumpY = -Math.sin(f * Math.PI) * 34;
+
+          const cLeft = hR.left + (aR.left - hR.left) * f + arcBumpX;
+          const cTop = hR.top + (aR.top - hR.top) * f + arcBumpY;
+          const cW = hR.width + (aR.width - hR.width) * f;
+          const cH = hR.height + (aR.height - hR.height) * f;
+          if (
+            cW > 50 &&
+            cH > 50 &&
+            cLeft + cW > -60 &&
+            cLeft < vw + 60 &&
+            cTop + cH > -60 &&
+            cTop < vh + 60
+          ) {
+            companionRect = { left: cLeft, top: cTop, width: cW, height: cH };
+            companionBank = Math.sin(f * Math.PI) * 0.24 - springFlightVel * 0.14;
+          }
         }
       }
 
@@ -1288,19 +1352,20 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
 
           if (scW > 4 && scH > 4) {
             rig.root.visible = true;
-            const bankZ = Math.sin(springFlight * Math.PI) * 0.24 - springFlightVel * 0.14;
+            const compCelebrating = perfNow < companionFlightState.celebrateUntil;
             updateCharacterMediaRig(
               rig,
-              springFlight,
+              companionMorph,
               springMouseX,
               springMouseY,
               t,
               eyeScaleY,
               'hero',
-              bankZ
+              companionBank,
+              springCompanionYaw,
+              compCelebrating
             );
 
-            // Smooth scale exit when scrolling below About
             const exitScale = 0.72 + 0.28 * companionFlightState.exitOpacity;
             const baseScale = (companionRect.height / boxH) * 1.18 * exitScale;
             rig.root.scale.setScalar(baseScale);
@@ -1323,7 +1388,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         }
       }
 
-      // 2. RENDER STANDALONE 3D CHARACTER STAGES (REELS & PERFORMANCE) WITH SPRING DAMPING
+      // 2. RENDER STANDALONE 3D CHARACTER STAGES (REELS & PERFORMANCE) WITH 120HZ SPRING DAMPING
       for (const { state: ch, rect } of visibleChars) {
         const rig = charRigs.get(ch.mode);
         if (!rig) continue;
@@ -1337,12 +1402,30 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         if (scW <= 4 || scH <= 4) continue;
 
         const prevM = standaloneMorphSprings.get(ch.id) ?? ch.morphProgress;
-        const smoothM = prevM + (ch.morphProgress - prevM) * 0.14;
+        const smoothM = prevM + (ch.morphProgress - prevM) * smoothAlpha;
         standaloneMorphSprings.set(ch.id, smoothM);
+
+        const targetYaw = ch.dragYaw + ch.spinTarget;
+        const prevYaw = standaloneYawSprings.get(ch.id) ?? targetYaw;
+        const smoothYaw = prevYaw + (targetYaw - prevYaw) * spinAlpha;
+        standaloneYawSprings.set(ch.id, smoothYaw);
+
+        const chCelebrating = perfNow < ch.celebrateUntil;
 
         rig.root.visible = true;
         rig.root.scale.setScalar(1);
-        updateCharacterMediaRig(rig, smoothM, ch.mouseX, ch.mouseY, t, eyeScaleY, ch.mode, 0);
+        updateCharacterMediaRig(
+          rig,
+          smoothM,
+          ch.mouseX,
+          ch.mouseY,
+          t,
+          eyeScaleY,
+          ch.mode,
+          0,
+          smoothYaw,
+          chCelebrating
+        );
 
         const aspect = rect.width / rect.height;
         camera.aspect = aspect;

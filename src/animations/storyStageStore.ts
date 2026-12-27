@@ -40,23 +40,25 @@ export interface CharacterAnchorState {
   morphProgress: number;
   mouseX: number;
   mouseY: number;
+  dragYaw: number;
+  spinTarget: number;
+  celebrateUntil: number;
   active: boolean;
 }
 
 /**
  * Continuous flying 3D Maello Character companion bridging Hero (#hero) -> About (#about).
- * When both docks are mounted, the single 3D character physically flies across the viewport
- * from the Hero card into the About studio stage as the visitor scrolls down!
+ * Supports click-to-celebrate 360° flip with happy LED eyes and interactive drag-to-spin!
  */
 export interface CompanionFlightState {
   heroDockEl: HTMLElement | null;
   aboutDockEl: HTMLElement | null;
-  /** 0 = docked in Hero holding 3D media frame; 0.05..0.95 = banking in 3D flight across screen; 1 = landed in About conducting pipeline */
   flightProgress: number;
-  /** Normalized cursor look target [-1..1] */
   mouseX: number;
   mouseY: number;
-  /** Fades out gracefully once visitor scrolls past About into Services */
+  dragYaw: number;
+  spinTarget: number;
+  celebrateUntil: number;
   exitOpacity: number;
 }
 
@@ -72,6 +74,9 @@ export const companionFlightState: CompanionFlightState = {
   flightProgress: 0,
   mouseX: 0,
   mouseY: 0,
+  dragYaw: 0,
+  spinTarget: 0,
+  celebrateUntil: 0,
   exitOpacity: 1,
 };
 
@@ -105,6 +110,7 @@ export function subscribeWebGLStage(cb: (ready: boolean) => void): () => void {
 }
 
 type FoleyCallbacks = {
+  playInteraction: () => void;
   playLockChime: () => void;
   playPencilWhisper: (speed: number) => void;
 };
@@ -115,10 +121,28 @@ export function registerStoryFoley(callbacks: FoleyCallbacks | null): void {
   activeFoley = callbacks;
 }
 
+export function triggerInteractionFoley(): void {
+  activeFoley?.playInteraction();
+}
+
 export function triggerCartLockFoley(): void {
   activeFoley?.playLockChime();
 }
 
 export function triggerPencilWhisperFoley(speed: number): void {
   activeFoley?.playPencilWhisper(speed);
+}
+
+export function triggerCompanionCelebrate(): void {
+  companionFlightState.spinTarget += Math.PI * 2;
+  companionFlightState.celebrateUntil = performance.now() + 1250;
+  activeFoley?.playInteraction();
+}
+
+export function triggerCharacterCelebrate(id: string): void {
+  const ch = characterAnchors.get(id);
+  if (!ch) return;
+  ch.spinTarget += Math.PI * 2;
+  ch.celebrateUntil = performance.now() + 1250;
+  activeFoley?.playInteraction();
 }
