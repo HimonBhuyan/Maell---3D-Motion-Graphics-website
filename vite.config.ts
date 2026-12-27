@@ -6,10 +6,10 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    dedupe: ['react', 'react-dom', 'three'],
+    dedupe: ['react', 'react-dom'],
   },
   build: {
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 500,
     rolldownOptions: {
       output: {
         codeSplitting: {
@@ -18,16 +18,6 @@ export default defineConfig({
               name: 'react-vendor',
               test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
               priority: 40,
-            },
-            {
-              name: 'three-vendor',
-              test: /node_modules[\\/]three[\\/]/,
-              priority: 30,
-            },
-            {
-              name: 'r3f-drei-vendor',
-              test: /node_modules[\\/](@react-three[\\/]|postprocessing[\\/]|three-stdlib[\\/]|troika-)/,
-              priority: 25,
             },
             {
               name: 'motion-vendor',

@@ -1,34 +1,37 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, AtSign, Film, Mail, MessageCircle, Phone } from 'lucide-react';
 import { SCENE_CHAPTERS } from '../animations/scrollAnimations';
+import { AmbientMotionBackdrop } from '../components/AmbientMotionBackdrop';
 import { BriefDrawer } from '../components/BriefDrawer';
 import { KineticHeading } from '../components/KineticHeading';
+import { MaelloPlanetIntro } from '../components/MaelloPlanetIntro';
 import { MagneticCursor } from '../components/MagneticCursor';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
 import { Navbar } from '../components/Navbar';
 import { ReviewsSection } from '../components/ReviewsSection';
+import {
+  AgencyEcosystemStage2D,
+  BuildAtelierStage2D,
+  ContentGalleryStage2D,
+  FinaleConvergenceEmblem2D,
+  HeroOrbitalStage2D,
+  PerformanceNetworkStage2D,
+  ProcessTunnelRings2D,
+  ServicesDeck2D,
+} from '../components/SceneVisuals2D';
 import { ServiceDetailDrawer } from '../components/ServiceDetailDrawer';
 import { GALLERY_ITEMS } from '../data/galleryData';
 import type { GalleryMediaItem } from '../data/galleryData';
 import { PERFORMANCE_METRICS, PERFORMANCE_STEPS, SERVICES, WORK_PROCESS } from '../data/maelloData';
 import { smoothScrollTo, useLenis } from '../hooks/useLenis';
-import {
-  setActiveBuildTabStore,
-  setFocusedServiceStore,
-  setHoveredService,
-  useScrollProgress,
-} from '../hooks/useScrollProgress';
+import { useScrollProgress } from '../hooks/useScrollProgress';
 import { useSoundscape } from '../hooks/useSoundscape';
 import { useTheme } from '../hooks/useTheme';
 
 gsap.registerPlugin(ScrollTrigger);
-
-// Dynamically code-split and lazy-load both 3D WebGL stages for fast initial paint
-const ScrollScene = lazy(() => import('../scenes/ScrollScene'));
-const MaelloPlanetIntro = lazy(() => import('../components/MaelloPlanetIntro'));
 
 function updateCardSheen(e: MouseEvent<HTMLElement>): void {
   const rect = e.currentTarget.getBoundingClientRect();
@@ -39,7 +42,8 @@ function updateCardSheen(e: MouseEvent<HTMLElement>): void {
 }
 
 /**
- * Clean, calm, editorial 8-scene scroll-driven 3D multiverse film for Maello.
+ * Pure 2D luxury editorial experience powered by CSS 3D perspective transforms,
+ * GSAP ScrollTrigger 3D motion choreography, and Lenis smooth scrolling — zero WebGL.
  */
 export function HomePage() {
   useLenis();
@@ -48,27 +52,25 @@ export function HomePage() {
   const storyRef = useRef<HTMLDivElement>(null);
 
   const [introOpen, setIntroOpen] = useState(true);
-  const [mountMainCanvas, setMountMainCanvas] = useState(false);
+  const [hoveredServiceIdx, setHoveredServiceIdx] = useState<number>(-1);
   const [focusedServiceIdx, setFocusedServiceIdx] = useState<number>(-1);
   const [selectedMedia, setSelectedMedia] = useState<GalleryMediaItem | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [briefPreselectedService, setBriefPreselectedService] = useState<string | null>(null);
 
-  // Compact panel tabs for generous 3D negative space across Scenes 04, 05, 06
+  // Interactive tabs for Scenes 04, 05, 06
   const [perfTab, setPerfTab] = useState<'do' | 'track'>('do');
   const [contentTab, setContentTab] = useState<0 | 1>(0);
   const [buildTab, setBuildTab] = useState<0 | 1 | 2>(0);
 
   const handleReleaseServiceFocus = useCallback(() => {
-    setFocusedServiceStore(-1);
     setFocusedServiceIdx(-1);
   }, []);
 
   const handleSelectService = useCallback(
     (index: number) => {
       soundscape.playInteraction();
-      setFocusedServiceStore(index);
       setFocusedServiceIdx(index);
     },
     [soundscape]
@@ -77,11 +79,7 @@ export function HomePage() {
   const handleNavigateService = useCallback(
     (delta: -1 | 1) => {
       soundscape.playInteraction();
-      setFocusedServiceIdx((prev) => {
-        const next = (prev + delta + SERVICES.length) % SERVICES.length;
-        setFocusedServiceStore(next);
-        return next;
-      });
+      setFocusedServiceIdx((prev) => (prev + delta + SERVICES.length) % SERVICES.length);
     },
     [soundscape]
   );
@@ -91,9 +89,8 @@ export function HomePage() {
       soundscape.playInteraction();
       smoothScrollTo('#scene-03');
       window.setTimeout(() => {
-        setFocusedServiceStore(index);
         setFocusedServiceIdx(index);
-      }, 950);
+      }, 850);
     },
     [soundscape]
   );
@@ -108,7 +105,7 @@ export function HomePage() {
     handleReleaseServiceFocus
   );
 
-  // Lock background page scroll while the interactive 3D Maello Planet Intro gateway is open
+  // Lock background scroll while the 2D+3D Maello Planet Intro Portal is active
   useEffect(() => {
     if (!introOpen) return;
     const prevOverflow = document.documentElement.style.overflow;
@@ -120,7 +117,6 @@ export function HomePage() {
 
   const handleStartEnteringIntro = useCallback(() => {
     soundscape.playInteraction();
-    setMountMainCanvas(true);
   }, [soundscape]);
 
   const handleFinishIntro = useCallback(() => {
@@ -134,29 +130,72 @@ export function HomePage() {
   const handleReplayIntro = useCallback(() => {
     soundscape.playInteraction();
     window.scrollTo(0, 0);
-    setMountMainCanvas(false);
     setIntroOpen(true);
   }, [soundscape]);
 
-  // Reversible subtle depth reveal on editorial glass panels
+  // Reversible GSAP ScrollTrigger 3D transforms on Hero Orbital Sculpture & 2D Visual Stages
   useEffect(() => {
     const root = storyRef.current;
     if (!root || reducedMotion) return;
 
     const ctx = gsap.context(() => {
+      // Scrubbed 3D depth expansion on Hero orbital emblem as user scrolls out of Scene 01
+      const heroOrbit = root.querySelector<HTMLElement>('[data-hero-orbit]');
+      const heroSection = root.querySelector<HTMLElement>('#scene-01');
+      if (heroOrbit && heroSection) {
+        gsap.to(heroOrbit, {
+          rotateX: 18,
+          rotateY: -22,
+          scale: 1.24,
+          y: -48,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroSection,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.9,
+          },
+        });
+      }
+
+      // Reversible 3D perspective reveals on every editorial glass panel
       gsap.utils.toArray<HTMLElement>('[data-panel-reveal]').forEach((panel) => {
         gsap.fromTo(
           panel,
-          { y: 18, opacity: 0.45 },
+          { y: 26, rotateX: 6, opacity: 0.45, transformPerspective: 1000 },
           {
             y: 0,
+            rotateX: 0,
             opacity: 1,
-            duration: 0.7,
+            duration: 0.75,
             ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: panel,
-              start: 'top 94%',
+              start: 'top 92%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
+
+      // Reversible 3D swing-in reveals on every companion 2D visual stage
+      gsap.utils.toArray<HTMLElement>('[data-3d-reveal]').forEach((stage) => {
+        gsap.fromTo(
+          stage,
+          { y: 36, rotateY: -12, rotateX: 8, scale: 0.92, opacity: 0.35 },
+          {
+            y: 0,
+            rotateY: 0,
+            rotateX: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: stage,
+              start: 'top 90%',
               toggleActions: 'play none none reverse',
             },
           }
@@ -177,28 +216,14 @@ export function HomePage() {
   return (
     <div id="top" className="maello-page-root relative overflow-x-clip bg-[#080a08] text-[#f5f5f0]">
       {introOpen && (
-        <Suspense
-          fallback={
-            <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#060705]">
-              <span className="font-serif-display text-3xl tracking-[0.34em] text-[#f8f6ef] uppercase">
-                M A E L L O
-              </span>
-            </div>
-          }
-        >
-          <MaelloPlanetIntro
-            onStartEntering={handleStartEnteringIntro}
-            onEntered={handleFinishIntro}
-          />
-        </Suspense>
+        <MaelloPlanetIntro
+          onStartEntering={handleStartEnteringIntro}
+          onEntered={handleFinishIntro}
+        />
       )}
       <MagneticCursor />
 
-      {mountMainCanvas && (
-        <Suspense fallback={null}>
-          <ScrollScene onSelectService={handleSelectService} onSelectMedia={setSelectedMedia} />
-        </Suspense>
-      )}
+      <AmbientMotionBackdrop activeScene={activeScene} theme={themeController.theme} />
 
       <Navbar
         activeScene={activeScene}
@@ -228,7 +253,7 @@ export function HomePage() {
       />
 
       {/* Persistent Mobile Quick-Action Bar */}
-      {!briefOpen && !focusedService && !selectedMedia && !reviewModalOpen && (
+      {!introOpen && !briefOpen && !focusedService && !selectedMedia && !reviewModalOpen && (
         <div className="fixed inset-x-4 bottom-4 z-30 flex items-center gap-2 rounded-full border border-[#ddb653]/35 bg-[#080a08]/92 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.78)] backdrop-blur-xl md:hidden">
           <button
             type="button"
@@ -264,7 +289,7 @@ export function HomePage() {
         </span>
         <span className="h-3 w-px bg-white/15" aria-hidden="true" />
         <span className="text-[#8e988e]">
-          {focusedService ? 'Drag 360° · ← → Switch · Esc Exit' : 'Scroll or Drag 3D'}
+          {focusedService ? 'Hover to Tilt · ← → Switch · Esc Exit' : 'Scroll & Hover for 3D Depth'}
         </span>
       </div>
 
@@ -309,26 +334,26 @@ export function HomePage() {
       </aside>
 
       {/* Scrollable 8-Scene Narrative Container */}
-      <main ref={storyRef} className="pointer-events-none relative z-10">
-        {/* SCENE 01 — HERO */}
+      <main ref={storyRef} className="relative z-10">
+        {/* SCENE 01 — HERO (Left Editorial Copy, Right 2D-in-3D Orbital Multiverse) */}
         <section
           id="scene-01"
-          className="relative flex min-h-[96vh] flex-col justify-center px-5 pt-20 pb-8 sm:px-6"
+          className="relative flex min-h-[96vh] flex-col justify-center px-5 pt-24 pb-10 sm:px-6"
         >
           <div
             aria-hidden="true"
             className="maello-hero-scrim pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_34%,rgba(8,10,8,0.82)_0%,rgba(8,10,8,0.32)_44%,transparent_72%)]"
           />
 
-          <div className="pointer-events-auto relative mx-auto w-full max-w-7xl">
-            <div className="max-w-xl">
+          <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.3em] text-[#ddb653] uppercase">
                 Digital Marketing Agency
               </p>
               <KineticHeading
                 as="h1"
                 immediate
-                className="mt-5 text-5xl leading-[0.98] font-bold tracking-[-0.025em] text-[#f5f5f0] drop-shadow-[0_6px_28px_rgba(0,0,0,0.6)] sm:text-7xl lg:text-[5.2rem]"
+                className="mt-5 text-5xl leading-[0.98] font-bold tracking-[-0.025em] text-[#f5f5f0] drop-shadow-[0_6px_28px_rgba(0,0,0,0.5)] sm:text-7xl lg:text-[5.2rem]"
                 lines={[{ text: 'Beyond' }, { text: 'the', accentText: 'ordinary.' }]}
               />
               <p className="mt-6 max-w-md text-base leading-relaxed text-[#d2d8d2] sm:text-lg">
@@ -342,7 +367,7 @@ export function HomePage() {
                   data-cursor="EXPLORE"
                   className="maello-cta-shimmer inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17a967] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_0_28px_rgba(23,169,103,0.28)] transition-all hover:scale-105 hover:bg-[#1ec478]"
                 >
-                  Begin 3D Journey
+                  Begin Journey
                   <ArrowDown className="h-4 w-4" />
                 </button>
                 <button
@@ -358,7 +383,7 @@ export function HomePage() {
 
               <div className="mt-8 border-t border-white/10 pt-4 sm:mt-10">
                 <p className="maello-eyebrow-rule text-[10px] font-semibold tracking-[0.28em] text-[#ddb653]/90 uppercase">
-                  Service Brochure · Click to Inspect in 3D
+                  Service Brochure · Click to Inspect
                 </p>
                 <div className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
                   {SERVICES.map((s, idx) => (
@@ -380,16 +405,28 @@ export function HomePage() {
                 </div>
               </div>
             </div>
+
+            <div className="lg:col-span-6">
+              <HeroOrbitalStage2D />
+            </div>
           </div>
         </section>
 
-        {/* SCENE 02 — INTRODUCTION */}
-        <section id="scene-02" className="flex min-h-[96vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
+        {/* SCENE 02 — INTRODUCTION (Left 2D-in-3D Agency Ecosystem, Right Editorial Card) */}
+        <section id="scene-02" className="flex min-h-[96vh] items-center px-5 py-12 sm:px-6">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
+            <div className="order-2 lg:order-1 lg:col-span-6">
+              <AgencyEcosystemStage2D
+                hoveredIndex={hoveredServiceIdx}
+                onHover={setHoveredServiceIdx}
+                onSelect={handleJumpToService}
+              />
+            </div>
+
             <div
               data-panel-reveal
               onMouseMove={updateCardSheen}
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-5 lg:col-start-8"
+              className="maello-glass-panel order-1 rounded-3xl p-7 sm:p-10 lg:order-2 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 02 · Who We Are
@@ -413,8 +450,8 @@ export function HomePage() {
                     key={s.number}
                     type="button"
                     onClick={() => handleJumpToService(idx)}
-                    onMouseEnter={() => setHoveredService(idx)}
-                    onMouseLeave={() => setHoveredService(-1)}
+                    onMouseEnter={() => setHoveredServiceIdx(idx)}
+                    onMouseLeave={() => setHoveredServiceIdx(-1)}
                     data-cursor="INSPECT"
                     className="cursor-pointer rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3 py-1 transition-all hover:scale-105 hover:border-[#ddb653] hover:bg-[#113b29]/85"
                   >
@@ -426,15 +463,13 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 03 — SERVICES */}
-        <section id="scene-03" className="flex min-h-[104vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto w-full max-w-7xl">
+        {/* SCENE 03 — SERVICES (Left Cards, Right 2×3 Interactive 3D-Tilt Studio Deck) */}
+        <section id="scene-03" className="flex min-h-[100vh] items-center px-5 py-12 sm:px-6">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
             <div
               data-panel-reveal
               onMouseMove={updateCardSheen}
-              className={`maello-glass-panel pointer-events-auto max-w-lg rounded-3xl p-6 transition-opacity duration-300 sm:p-8 ${
-                focusedService ? 'opacity-20 lg:pointer-events-none' : 'opacity-100'
-              }`}
+              className="maello-glass-panel rounded-3xl p-6 sm:p-8 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 03 · Six Disciplines in Motion
@@ -444,7 +479,7 @@ export function HomePage() {
                 lines={[{ text: 'Full-stack craft,', accentText: 'built to convert.' }]}
               />
               <p className="mt-2.5 text-xs leading-relaxed text-[#a8b2a8]">
-                Click any discipline or 3D model to inspect it up close and drag 360°.
+                Click any discipline or studio card to open its interactive 3D-depth showcase.
               </p>
 
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
@@ -462,9 +497,8 @@ export function HomePage() {
                       type="button"
                       onClick={() => handleSelectService(idx)}
                       onMouseMove={updateCardSheen}
-                      onMouseEnter={() => setHoveredService(idx)}
-                      onMouseLeave={() => setHoveredService(-1)}
-                      onTouchStart={() => setHoveredService(idx)}
+                      onMouseEnter={() => setHoveredServiceIdx(idx)}
+                      onMouseLeave={() => setHoveredServiceIdx(-1)}
                       data-cursor="INSPECT"
                       className={`maello-interactive-card cursor-pointer rounded-2xl border p-3.5 text-left hover:border-[#ddb653] ${accentBorder}`}
                     >
@@ -487,16 +521,29 @@ export function HomePage() {
                 })}
               </div>
             </div>
+
+            <div className="lg:col-span-7">
+              <ServicesDeck2D
+                hoveredIndex={hoveredServiceIdx}
+                focusedIndex={focusedServiceIdx}
+                onHover={setHoveredServiceIdx}
+                onSelect={handleSelectService}
+              />
+            </div>
           </div>
         </section>
 
-        {/* SCENE 04 — PERFORMANCE MARKETING (Right Writing, 3D Attribution Network Left) */}
-        <section id="scene-04" className="flex min-h-[100vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
+        {/* SCENE 04 — PERFORMANCE MARKETING (Left 2D-in-3D Attribution Network, Right Card) */}
+        <section id="scene-04" className="flex min-h-[100vh] items-center px-5 py-12 sm:px-6">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
+            <div className="order-2 lg:order-1 lg:col-span-6">
+              <PerformanceNetworkStage2D />
+            </div>
+
             <div
               data-panel-reveal
               onMouseMove={updateCardSheen}
-              className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
+              className="maello-glass-emerald order-1 rounded-3xl p-7 sm:p-9 lg:order-2 lg:col-span-5 lg:col-start-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="rounded-full bg-[#ddb653] px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
@@ -513,7 +560,6 @@ export function HomePage() {
               />
               <p className="mt-3 text-sm leading-relaxed text-[#d7e2db]">{coreService.longDesc}</p>
 
-              {/* Clean Segmented Switcher to keep panel compact & open up the 3D Network */}
               <div className="mt-6 inline-flex rounded-full border border-white/15 bg-[#080b09]/80 p-1">
                 <button
                   type="button"
@@ -568,13 +614,13 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 05 — CONTENT & UGC (Left Writing, 3D Creator Media Gallery Right) */}
-        <section id="scene-05" className="flex min-h-[100vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
+        {/* SCENE 05 — CONTENT & UGC (Left Card, Right 3D-Tilted 2D Media Gallery) */}
+        <section id="scene-05" className="flex min-h-[100vh] items-center px-5 py-12 sm:px-6">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
             <div
               data-panel-reveal
               onMouseMove={updateCardSheen}
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
+              className="maello-glass-panel rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 05 · Content and Creators
@@ -625,7 +671,7 @@ export function HomePage() {
 
               <div className="mt-5 border-t border-white/10 pt-4">
                 <p className="mb-2 text-[10px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
-                  Expand 3D Gallery Formats
+                  Expand Gallery Formats
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {GALLERY_ITEMS.slice(0, 4).map((media) => (
@@ -643,16 +689,24 @@ export function HomePage() {
                 </div>
               </div>
             </div>
+
+            <div className="lg:col-span-7">
+              <ContentGalleryStage2D onSelectMedia={setSelectedMedia} />
+            </div>
           </div>
         </section>
 
-        {/* SCENE 06 — WEB, EVENTS & DESIGN (Right Writing, Interactive 3D Atelier Left) */}
-        <section id="scene-06" className="flex min-h-[96vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
+        {/* SCENE 06 — WEB, EVENTS & DESIGN (Left 3D-Flipping Atelier, Right Card) */}
+        <section id="scene-06" className="flex min-h-[96vh] items-center px-5 py-12 sm:px-6">
+          <div className="mx-auto grid w-full max-w-7xl items-center gap-10 lg:grid-cols-12">
+            <div className="order-2 lg:order-1 lg:col-span-6">
+              <BuildAtelierStage2D activeTab={buildTab} />
+            </div>
+
             <div
               data-panel-reveal
               onMouseMove={updateCardSheen}
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
+              className="maello-glass-panel order-1 rounded-3xl p-7 sm:p-9 lg:order-2 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 06 · Build and Create
@@ -667,11 +721,7 @@ export function HomePage() {
                   <button
                     key={item.number}
                     type="button"
-                    onClick={() => {
-                      const next = idx as 0 | 1 | 2;
-                      setBuildTab(next);
-                      setActiveBuildTabStore(next);
-                    }}
+                    onClick={() => setBuildTab(idx as 0 | 1 | 2)}
                     className={`flex-1 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                       buildTab === idx
                         ? 'bg-[#ddb653] text-[#080a08]'
@@ -708,13 +758,18 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 07 — HOW WE WORK */}
-        <section id="scene-07" className="flex min-h-[98vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto w-full max-w-3xl">
+        {/* SCENE 07 — HOW WE WORK (Centered Panel Backed by 3D Perspective Portal Rings) */}
+        <section
+          id="scene-07"
+          className="relative flex min-h-[98vh] items-center px-5 py-12 sm:px-6"
+        >
+          <ProcessTunnelRings2D activeStep={activeProcessStep} />
+
+          <div className="relative mx-auto w-full max-w-3xl">
             <div
               data-panel-reveal
               onMouseMove={updateCardSheen}
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10"
+              className="maello-glass-panel rounded-3xl p-7 sm:p-10"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 07 · How We Work
@@ -768,13 +823,15 @@ export function HomePage() {
         {/* SCENE 08 — CLIENT REVIEWS & CONTACT FINALE */}
         <section
           id="scene-08"
-          className="flex min-h-[96vh] flex-col justify-center px-5 pt-10 pb-24 sm:px-6 md:pb-12"
+          className="flex min-h-[96vh] flex-col justify-center px-5 pt-12 pb-24 sm:px-6 md:pb-14"
         >
+          <FinaleConvergenceEmblem2D />
+
           <ReviewsSection onModalStateChange={setReviewModalOpen} />
 
           <div
             data-panel-reveal
-            className="maello-gold-foil pointer-events-auto relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12"
+            className="maello-gold-foil relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12"
           >
             <svg
               aria-hidden="true"
@@ -854,7 +911,7 @@ export function HomePage() {
                   data-cursor="EXPLORE"
                   className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
                 >
-                  Replay 3D Journey ↑
+                  Replay Journey ↑
                 </button>
               </div>
             </div>
