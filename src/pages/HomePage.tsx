@@ -311,246 +311,243 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* 02 · ABOUT / WHO WE ARE — Large 3D Cart Pulls Brand Story + Gold Pencil Writes */}
-        <section id="about" className="px-5 py-16 sm:px-6 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <CartPullTrack
-              label="Maello Cart 01 · Pulling Brand Story & Studio"
-              direction="left-to-right"
-              variant="services"
-              reducedMotion={reducedMotion}
-            >
-              <div className="grid items-center gap-12 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
-                    Who We Are
-                  </p>
-                  <KineticHeading
-                    noScrollHide
-                    className="mt-4 text-3xl leading-[1.08] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
-                    lines={[
-                      { text: 'One agency.' },
-                      { text: '', accentText: 'Everything' },
-                      { text: 'your brand needs.' },
-                    ]}
-                  />
-
-                  <PencilWriteFlow
-                    handwrittenText="One dedicated creative & growth team — zero freelancer chaos."
-                    reducedMotion={reducedMotion}
-                    className="mt-4"
-                  />
-
-                  <p className="mt-3 text-sm leading-relaxed text-[#cfd6cf] sm:text-base">
-                    Maello is a full-stack digital marketing agency. We plan, create and run your
-                    marketing end to end, so you work with one team instead of five freelancers.
-                    Clear process, honest reporting, work that looks and performs beyond the
-                    ordinary.
-                  </p>
-
-                  <div className="mt-7 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#113b29]/70 font-serif-display text-base font-bold text-[#ddb653]">
-                      LJ
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-[#f5f5f0]">Lavi Jurel</p>
-                      <p className="text-xs text-[#9ca39c]">
-                        Founder, Maello · Full stack marketer
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7">
-                  <AgencyPillarsGrid />
-                </div>
-              </div>
-            </CartPullTrack>
-          </div>
-        </section>
-
-        {/* 03 · ALL SIX SERVICES — Large 3D Cart Hauls Headings, Writing & All 6 Discipline Cards */}
-        <section id="services" className="border-t border-white/10 px-5 py-16 sm:px-6 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <CartPullTrack
-              label="Maello Cart 02 · Pulling All Six Disciplines"
-              direction="right-to-left"
-              variant="services"
-              reducedMotion={reducedMotion}
-            >
-              <div className="flex flex-wrap items-end justify-between gap-6">
-                <div>
-                  <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
-                    Our Services
-                  </p>
-                  <KineticHeading
-                    noScrollHide
-                    className="mt-3 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
-                    lines={[{ text: 'Full-stack craft,', accentText: 'built to convert.' }]}
-                  />
-                  <PencilWriteFlow
-                    handwrittenText="Six social, creative & performance disciplines under one roof."
-                    reducedMotion={reducedMotion}
-                    className="mt-4"
-                  />
-                </div>
-                <p className="max-w-md text-sm leading-relaxed text-[#a8b2a8]">
-                  Click any discipline to inspect its full deliverables and ideal audience, or start
-                  a custom brief directly.
+        {/* 02 · ABOUT / WHO WE ARE — Starts Empty; Cart Pulls Right → Left on Scroll Down */}
+        <section id="about" className="py-16 lg:py-24">
+          <CartPullTrack
+            label="Maello Cart 01 · Pulling Brand Story From Right ←"
+            direction="right-to-left"
+            variant="services"
+            reducedMotion={reducedMotion}
+          >
+            <div className="grid items-center gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
+                  Who We Are
                 </p>
+                <KineticHeading
+                  noScrollHide
+                  className="mt-4 text-3xl leading-[1.08] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                  lines={[
+                    { text: 'One agency.' },
+                    { text: '', accentText: 'Everything' },
+                    { text: 'your brand needs.' },
+                  ]}
+                />
+
+                <PencilWriteFlow
+                  handwrittenText="One dedicated creative & growth team — zero freelancer chaos."
+                  reducedMotion={reducedMotion}
+                  className="mt-4"
+                />
+
+                <p className="mt-3 text-sm leading-relaxed text-[#cfd6cf] sm:text-base">
+                  Maello is a full-stack digital marketing agency. We plan, create and run your
+                  marketing end to end, so you work with one team instead of five freelancers. Clear
+                  process, honest reporting, work that looks and performs beyond the ordinary.
+                </p>
+
+                <div className="mt-7 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#113b29]/70 font-serif-display text-base font-bold text-[#ddb653]">
+                    LJ
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#f5f5f0]">Lavi Jurel</p>
+                    <p className="text-xs text-[#9ca39c]">Founder, Maello · Full stack marketer</p>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {SERVICES.map((service, idx) => (
-                  <Tilt3DCard key={service.number} maxTilt={4.5}>
-                    <article
-                      onMouseMove={updateCardSheen}
-                      onClick={() => handleSelectService(idx)}
-                      className="maello-glass-panel maello-interactive-card group flex h-full cursor-pointer flex-col justify-between rounded-3xl p-5"
-                    >
-                      <div>
-                        <ServicePreview2D index={idx} />
-                        <div className="mt-5 flex items-baseline justify-between gap-2">
-                          <div className="flex items-baseline gap-2.5">
-                            <span className="font-serif-display text-lg font-bold text-[#ddb653]">
-                              {service.number}
-                            </span>
-                            <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
-                              {service.title}
-                            </h3>
-                          </div>
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#ddb653] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <div className="lg:col-span-7">
+                <AgencyPillarsGrid />
+              </div>
+            </div>
+          </CartPullTrack>
+        </section>
+
+        {/* 03 · ALL SIX SERVICES — Starts Empty; Cart Pulls Left → Right on Scroll Down */}
+        <section id="services" className="border-t border-white/10 py-16 lg:py-24">
+          <CartPullTrack
+            label="Maello Cart 02 · Pulling All Six Disciplines From Left →"
+            direction="left-to-right"
+            variant="services"
+            reducedMotion={reducedMotion}
+          >
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
+                  Our Services
+                </p>
+                <KineticHeading
+                  noScrollHide
+                  className="mt-3 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                  lines={[{ text: 'Full-stack craft,', accentText: 'built to convert.' }]}
+                />
+                <PencilWriteFlow
+                  handwrittenText="Six social, creative & performance disciplines under one roof."
+                  reducedMotion={reducedMotion}
+                  className="mt-4"
+                />
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-[#a8b2a8]">
+                Click any discipline to inspect its full deliverables and ideal audience, or start a
+                custom brief directly.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {SERVICES.map((service, idx) => (
+                <Tilt3DCard key={service.number} maxTilt={4.5}>
+                  <article
+                    onMouseMove={updateCardSheen}
+                    onClick={() => handleSelectService(idx)}
+                    className="maello-glass-panel maello-interactive-card group flex h-full cursor-pointer flex-col justify-between rounded-3xl p-5"
+                  >
+                    <div>
+                      <ServicePreview2D index={idx} />
+                      <div className="mt-5 flex items-baseline justify-between gap-2">
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="font-serif-display text-lg font-bold text-[#ddb653]">
+                            {service.number}
+                          </span>
+                          <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
+                            {service.title}
+                          </h3>
                         </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">
-                          {service.longDesc}
-                        </p>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#ddb653] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </div>
-
-                      <div className="mt-5 border-t border-white/10 pt-4">
-                        <ul className="space-y-1.5 text-xs text-[#cfd6cf]">
-                          {service.deliverables.slice(0, 3).map((del) => (
-                            <li key={del} className="flex items-start gap-2">
-                              <span className="text-[#17a967]">◆</span>
-                              <span>{del}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ddb653]">
-                          View all deliverables
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                        </span>
-                      </div>
-                    </article>
-                  </Tilt3DCard>
-                ))}
-              </div>
-            </CartPullTrack>
-          </div>
-        </section>
-
-        {/* 04 · CORE SERVICE SPOTLIGHT: PERFORMANCE MARKETING (Large Cart Pulls Growth Suite) */}
-        <section id="performance" className="border-t border-white/10 px-5 py-16 sm:px-6 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <CartPullTrack
-              label="Maello Cart 03 · Delivering Paid Growth & Funnels"
-              direction="left-to-right"
-              variant="performance"
-              reducedMotion={reducedMotion}
-            >
-              <div className="grid items-center gap-10 lg:grid-cols-12">
-                <div
-                  onMouseMove={updateCardSheen}
-                  className="maello-glass-emerald rounded-3xl p-7 sm:p-10 lg:col-span-7"
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-[#ddb653] px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
-                      Core Service 01
-                    </span>
-                    <span className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
-                      Paid Acquisition & Scale
-                    </span>
-                  </div>
-
-                  <KineticHeading
-                    noScrollHide
-                    className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
-                    lines={[{ text: 'Performance', accentText: 'Marketing' }]}
-                  />
-                  <p className="mt-3 text-sm leading-relaxed text-[#d7e2db] sm:text-base">
-                    {coreService.longDesc}
-                  </p>
-
-                  <div className="mt-7 grid gap-5 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-white/10 bg-[#080b09]/65 p-5">
-                      <p className="text-[11px] font-bold tracking-[0.2em] text-[#17a967] uppercase">
-                        What We Do
+                      <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">
+                        {service.longDesc}
                       </p>
-                      <ul className="mt-3 space-y-2 text-xs text-[#f5f5f0]/90">
-                        {coreService.deliverables.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
+                    </div>
+
+                    <div className="mt-5 border-t border-white/10 pt-4">
+                      <ul className="space-y-1.5 text-xs text-[#cfd6cf]">
+                        {service.deliverables.slice(0, 3).map((del) => (
+                          <li key={del} className="flex items-start gap-2">
                             <span className="text-[#17a967]">◆</span>
-                            <span>{item}</span>
+                            <span>{del}</span>
                           </li>
                         ))}
                       </ul>
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#ddb653]">
+                        View all deliverables
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </span>
                     </div>
-
-                    <div className="rounded-2xl border border-white/10 bg-[#080b09]/65 p-5">
-                      <p className="text-[11px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
-                        What We Track
-                      </p>
-                      <ul className="mt-3 space-y-2 text-xs text-[#f5f5f0]/90">
-                        {PERFORMANCE_METRICS.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <span className="text-[#ddb653]">◆</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    {PERFORMANCE_STEPS.map((step) => (
-                      <div key={step.num} className="border-t border-[#ddb653]/60 pt-3">
-                        <span className="font-serif-display text-lg font-bold text-[#ddb653]">
-                          {step.num}
-                        </span>
-                        <p className="mt-0.5 text-xs font-semibold text-[#f5f5f0]">{step.label}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#ebd07a] to-[#d6aa3e] px-5 py-3.5 text-[#0b0c0b]">
-                    <p className="text-xs font-bold">{coreService.idealFor}</p>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenBrief(coreService.title)}
-                      className="shrink-0 cursor-pointer rounded-full bg-[#0b0c0b] px-4 py-1.5 text-[11px] font-bold text-[#ddb653] transition-transform hover:scale-105"
-                    >
-                      Request Audit →
-                    </button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5">
-                  <Tilt3DCard maxTilt={4}>
-                    <PerformanceBoard2D />
-                  </Tilt3DCard>
-                </div>
-              </div>
-            </CartPullTrack>
-          </div>
+                  </article>
+                </Tilt3DCard>
+              ))}
+            </div>
+          </CartPullTrack>
         </section>
 
-        {/* 05 · SOCIAL MEDIA MANAGEMENT & UGC CREATOR STUDIO */}
-        <section id="content" className="border-t border-white/10 px-5 py-20 sm:px-6 lg:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div data-fade-up className="max-w-2xl">
+        {/* 04 · PERFORMANCE MARKETING — Starts Empty; Cart Pulls Right → Left on Scroll Down */}
+        <section id="performance" className="border-t border-white/10 py-16 lg:py-24">
+          <CartPullTrack
+            label="Maello Cart 03 · Pulling Paid Growth From Right ←"
+            direction="right-to-left"
+            variant="performance"
+            reducedMotion={reducedMotion}
+          >
+            <div className="grid items-center gap-10 lg:grid-cols-12">
+              <div
+                onMouseMove={updateCardSheen}
+                className="maello-glass-emerald rounded-3xl p-7 sm:p-10 lg:col-span-7"
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="rounded-full bg-[#ddb653] px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
+                    Core Service 01
+                  </span>
+                  <span className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
+                    Paid Acquisition & Scale
+                  </span>
+                </div>
+
+                <KineticHeading
+                  noScrollHide
+                  className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                  lines={[{ text: 'Performance', accentText: 'Marketing' }]}
+                />
+                <p className="mt-3 text-sm leading-relaxed text-[#d7e2db] sm:text-base">
+                  {coreService.longDesc}
+                </p>
+
+                <div className="mt-7 grid gap-5 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-white/10 bg-[#080b09]/65 p-5">
+                    <p className="text-[11px] font-bold tracking-[0.2em] text-[#17a967] uppercase">
+                      What We Do
+                    </p>
+                    <ul className="mt-3 space-y-2 text-xs text-[#f5f5f0]/90">
+                      {coreService.deliverables.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className="text-[#17a967]">◆</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-[#080b09]/65 p-5">
+                    <p className="text-[11px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
+                      What We Track
+                    </p>
+                    <ul className="mt-3 space-y-2 text-xs text-[#f5f5f0]/90">
+                      {PERFORMANCE_METRICS.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <span className="text-[#ddb653]">◆</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {PERFORMANCE_STEPS.map((step) => (
+                    <div key={step.num} className="border-t border-[#ddb653]/60 pt-3">
+                      <span className="font-serif-display text-lg font-bold text-[#ddb653]">
+                        {step.num}
+                      </span>
+                      <p className="mt-0.5 text-xs font-semibold text-[#f5f5f0]">{step.label}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#ebd07a] to-[#d6aa3e] px-5 py-3.5 text-[#0b0c0b]">
+                  <p className="text-xs font-bold">{coreService.idealFor}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenBrief(coreService.title)}
+                    className="shrink-0 cursor-pointer rounded-full bg-[#0b0c0b] px-4 py-1.5 text-[11px] font-bold text-[#ddb653] transition-transform hover:scale-105"
+                  >
+                    Request Audit →
+                  </button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <Tilt3DCard maxTilt={4}>
+                  <PerformanceBoard2D />
+                </Tilt3DCard>
+              </div>
+            </div>
+          </CartPullTrack>
+        </section>
+
+        {/* 05 · SOCIAL MEDIA MANAGEMENT & UGC CREATOR STUDIO — Left → Right + Reels Right → Left */}
+        <section id="content" className="border-t border-white/10 py-16 lg:py-24">
+          <CartPullTrack
+            label="Maello Cart 04 · Pulling Social & UGC Studio From Left →"
+            direction="left-to-right"
+            variant="reels"
+            reducedMotion={reducedMotion}
+          >
+            <div className="max-w-2xl">
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 Content & Creators
               </p>
               <KineticHeading
+                noScrollHide
                 className="mt-3 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Content that gets', accentText: 'noticed.' }]}
               />
@@ -561,12 +558,10 @@ export function HomePage() {
               />
             </div>
 
-            {/* Side-by-Side Editorial Cards for Social Media Management & UGC Videos */}
             <div className="mt-10 grid gap-6 lg:grid-cols-2">
               {contentServices.map((item, idx) => (
                 <div
                   key={item.number}
-                  data-fade-up
                   onMouseMove={updateCardSheen}
                   className="maello-glass-panel group flex flex-col justify-between rounded-3xl p-6 sm:p-7"
                 >
@@ -602,137 +597,67 @@ export function HomePage() {
                 </div>
               ))}
             </div>
+          </CartPullTrack>
 
-            {/* Editorial Portrait Reels & Social Format Lookbook Pulled Into Frame by Large Studio Cart */}
-            <div className="mt-14">
-              <CartPullTrack
-                label="Maello Cart 04 · Pulling Reels & Social Lookbook"
-                direction="right-to-left"
-                variant="reels"
-                reducedMotion={reducedMotion}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
-                    Editorial Social & Reel Formats · Click to Inspect
-                  </p>
-                  <span className="text-xs text-[#9ca39c]">
-                    9:16 Reels · 4:5 Carousels · Ad Cuts
-                  </span>
-                </div>
-
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {GALLERY_ITEMS.map((media) => (
-                    <Tilt3DCard key={media.id} maxTilt={6}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedMedia(media)}
-                        className="maello-photo-card maello-interactive-card group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] text-left shadow-[0_20px_48px_rgba(0,0,0,0.42)]"
-                      >
-                        <img
-                          src={media.src}
-                          alt={media.alt}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/35"
-                        />
-
-                        {/* Top Badge & Play Icon */}
-                        <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between">
-                          <span className="rounded-full border border-white/15 bg-[#080a08]/70 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f4da8b] backdrop-blur-md">
-                            0{media.index + 1}
-                          </span>
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md transition-transform group-hover:scale-110">
-                            {media.index % 2 === 0 ? (
-                              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                            ) : (
-                              <Film className="h-3.5 w-3.5" />
-                            )}
-                          </span>
-                        </div>
-
-                        {/* Bottom Editorial Caption */}
-                        <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
-                          <p className="text-[10px] font-semibold tracking-[0.18em] text-[#f4da8b] uppercase">
-                            {media.sub}
-                          </p>
-                          <p className="font-serif-display mt-1 text-xl font-bold text-[#f5f5f0]">
-                            {media.label}
-                          </p>
-                          <p className="mt-1.5 text-[10px] font-medium text-[#cfd6cf]">
-                            {media.formatSpec}
-                          </p>
-                        </div>
-                      </button>
-                    </Tilt3DCard>
-                  ))}
-                </div>
-              </CartPullTrack>
-            </div>
-          </div>
-        </section>
-
-        {/* 06 · BUILD & CREATE — Large 3D Cart Pulls Websites, Events & Design */}
-        <section id="build" className="border-t border-white/10 px-5 py-16 sm:px-6 lg:py-24">
-          <div className="mx-auto max-w-7xl">
+          {/* Editorial Portrait Reels Lookbook — Starts Empty; Cart Pulls Right → Left */}
+          <div className="mt-16">
             <CartPullTrack
-              label="Maello Cart 05 · Rolling Out Websites, Events & Design"
-              direction="left-to-right"
-              variant="build"
+              label="Maello Cart 05 · Pulling Reels Lookbook From Right ←"
+              direction="right-to-left"
+              variant="reels"
               reducedMotion={reducedMotion}
             >
-              <div className="max-w-2xl">
-                <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
-                  Build & Create
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
+                  Editorial Social & Reel Formats · Click to Inspect
                 </p>
-                <KineticHeading
-                  noScrollHide
-                  className="mt-3 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
-                  lines={[{ text: 'Built to look', accentText: 'unforgettable.' }]}
-                />
+                <span className="text-xs text-[#9ca39c]">9:16 Reels · 4:5 Carousels · Ad Cuts</span>
               </div>
 
-              <div className="mt-10 grid gap-6 lg:grid-cols-3">
-                {buildServices.map((service, idx) => (
-                  <Tilt3DCard key={service.number} maxTilt={4.5}>
-                    <article
-                      onMouseMove={updateCardSheen}
-                      className="maello-glass-panel maello-interactive-card group flex h-full flex-col justify-between rounded-3xl p-6"
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {GALLERY_ITEMS.map((media) => (
+                  <Tilt3DCard key={media.id} maxTilt={6}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMedia(media)}
+                      className="maello-photo-card maello-interactive-card group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] text-left shadow-[0_20px_48px_rgba(0,0,0,0.42)]"
                     >
-                      <div>
-                        <ServicePreview2D index={idx + 3} />
-                        <div className="mt-5 flex items-baseline gap-2.5">
-                          <span className="font-serif-display text-lg font-bold text-[#ddb653]">
-                            {service.number}
-                          </span>
-                          <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
-                            {service.title}
-                          </h3>
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">
-                          {service.longDesc}
-                        </p>
-                        <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs text-[#f5f5f0]/90">
-                          {service.deliverables.map((del) => (
-                            <li key={del} className="flex items-start gap-2">
-                              <span className="text-[#17a967]">◆</span>
-                              <span>{del}</span>
-                            </li>
-                          ))}
-                        </ul>
+                      <img
+                        src={media.src}
+                        alt={media.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/25 to-[#070a08]/35"
+                      />
+
+                      <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between">
+                        <span className="rounded-full border border-white/15 bg-[#080a08]/70 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f4da8b] backdrop-blur-md">
+                          0{media.index + 1}
+                        </span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md transition-transform group-hover:scale-110">
+                          {media.index % 2 === 0 ? (
+                            <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                          ) : (
+                            <Film className="h-3.5 w-3.5" />
+                          )}
+                        </span>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleOpenBrief(service.title)}
-                        className="mt-6 inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#ddb653]/40 bg-[#ddb653]/10 px-4 py-2 text-xs font-bold text-[#ddb653] transition-colors hover:bg-[#ddb653] hover:text-[#080a08]"
-                      >
-                        Enquire About {service.title}
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </button>
-                    </article>
+                      <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
+                        <p className="text-[10px] font-semibold tracking-[0.18em] text-[#f4da8b] uppercase">
+                          {media.sub}
+                        </p>
+                        <p className="font-serif-display mt-1 text-xl font-bold text-[#f5f5f0]">
+                          {media.label}
+                        </p>
+                        <p className="mt-1.5 text-[10px] font-medium text-[#cfd6cf]">
+                          {media.formatSpec}
+                        </p>
+                      </div>
+                    </button>
                   </Tilt3DCard>
                 ))}
               </div>
@@ -740,14 +665,84 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 07 · HOW WE WORK (Large 3D Gold Pencil Writes 5-Step Journey + 3D Unfold Cards) */}
-        <section id="process" className="border-t border-white/10 px-5 py-20 sm:px-6 lg:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div data-fade-up className="mx-auto max-w-2xl text-center">
+        {/* 06 · BUILD & CREATE — Starts Empty; Cart Pulls Left → Right on Scroll Down */}
+        <section id="build" className="border-t border-white/10 py-16 lg:py-24">
+          <CartPullTrack
+            label="Maello Cart 06 · Pulling Websites, Events & Design From Left →"
+            direction="left-to-right"
+            variant="build"
+            reducedMotion={reducedMotion}
+          >
+            <div className="max-w-2xl">
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
+                Build & Create
+              </p>
+              <KineticHeading
+                noScrollHide
+                className="mt-3 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                lines={[{ text: 'Built to look', accentText: 'unforgettable.' }]}
+              />
+            </div>
+
+            <div className="mt-10 grid gap-6 lg:grid-cols-3">
+              {buildServices.map((service, idx) => (
+                <Tilt3DCard key={service.number} maxTilt={4.5}>
+                  <article
+                    onMouseMove={updateCardSheen}
+                    className="maello-glass-panel maello-interactive-card group flex h-full flex-col justify-between rounded-3xl p-6"
+                  >
+                    <div>
+                      <ServicePreview2D index={idx + 3} />
+                      <div className="mt-5 flex items-baseline gap-2.5">
+                        <span className="font-serif-display text-lg font-bold text-[#ddb653]">
+                          {service.number}
+                        </span>
+                        <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
+                          {service.title}
+                        </h3>
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">
+                        {service.longDesc}
+                      </p>
+                      <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-xs text-[#f5f5f0]/90">
+                        {service.deliverables.map((del) => (
+                          <li key={del} className="flex items-start gap-2">
+                            <span className="text-[#17a967]">◆</span>
+                            <span>{del}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenBrief(service.title)}
+                      className="mt-6 inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#ddb653]/40 bg-[#ddb653]/10 px-4 py-2 text-xs font-bold text-[#ddb653] transition-colors hover:bg-[#ddb653] hover:text-[#080a08]"
+                    >
+                      Enquire About {service.title}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  </article>
+                </Tilt3DCard>
+              ))}
+            </div>
+          </CartPullTrack>
+        </section>
+
+        {/* 07 · HOW WE WORK — Starts Empty; Cart Pulls Right → Left + Gold Pencil Writes Steps */}
+        <section id="process" className="border-t border-white/10 py-16 lg:py-24">
+          <CartPullTrack
+            label="Maello Cart 07 · Pulling 5-Step Process From Right ←"
+            direction="right-to-left"
+            variant="performance"
+            reducedMotion={reducedMotion}
+          >
+            <div className="mx-auto max-w-2xl text-center">
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 How We Work
               </p>
               <KineticHeading
+                noScrollHide
                 className="mt-3 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Simple process.', accentText: 'Clear results.' }]}
               />
@@ -764,7 +759,6 @@ export function HomePage() {
               {WORK_PROCESS.map((step) => (
                 <div
                   key={step.num}
-                  data-3d-fold
                   onMouseMove={updateCardSheen}
                   className="maello-glass-panel flex flex-col justify-between rounded-3xl p-6"
                 >
@@ -779,84 +773,83 @@ export function HomePage() {
                 </div>
               ))}
             </div>
-          </div>
+          </CartPullTrack>
         </section>
 
-        {/* 08 · CLIENT REVIEWS & CONTACT CTA (Large Cart Delivers Final Gold-Foil CTA) */}
-        <section
-          id="contact"
-          className="border-t border-white/10 px-5 pt-20 pb-28 sm:px-6 md:pb-20"
-        >
-          <ReviewsSection onModalStateChange={setReviewModalOpen} />
-
-          <div className="mx-auto w-full max-w-5xl">
-            <CartPullTrack
-              label="Maello Cart 06 · Ready For Your Brief"
-              direction="right-to-left"
-              variant="contact"
-              reducedMotion={reducedMotion}
-            >
-              <div className="maello-gold-foil relative w-full overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12">
-                <div className="relative flex flex-wrap items-start justify-between gap-5">
-                  <div>
-                    <p className="text-[11px] font-bold tracking-[0.28em] text-[#0b0c0b]/70 uppercase">
-                      Work With Maello
-                    </p>
-                    <h2 className="font-serif-display mt-2.5 max-w-2xl text-3xl leading-[1.06] font-bold tracking-[-0.02em] sm:text-5xl">
-                      Let&apos;s build something beyond the ordinary.
-                    </h2>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleOpenBrief()}
-                    className="maello-cta-shimmer inline-flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-full bg-[#0b0c0b] px-7 py-3 text-sm font-bold text-[#ddb653] shadow-xl transition-all hover:scale-105 hover:bg-[#141814]"
-                  >
-                    <MessageCircle className="h-4 w-4 text-[#17a967]" />
-                    Start a Brief
-                  </button>
-                </div>
-
-                <div className="relative mt-8 grid gap-3 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
-                  <a
-                    href="tel:8755939122"
-                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
-                  >
-                    <Phone className="h-4 w-4 shrink-0" />
-                    <span>8755939122</span>
-                  </a>
-                  <a
-                    href="mailto:maello.growth@gmail.com"
-                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
-                  >
-                    <Mail className="h-4 w-4 shrink-0" />
-                    <span className="truncate">maello.growth@gmail.com</span>
-                  </a>
-                  <a
-                    href="https://instagram.com/maello_growth"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
-                  >
-                    <AtSign className="h-4 w-4 shrink-0" />
-                    <span>@maello_growth</span>
-                    <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0" />
-                  </a>
-                </div>
-
-                <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
-                  <span>Lavi Jurel · Founder, Maello · Full stack marketer</span>
-                  <button
-                    type="button"
-                    onClick={() => smoothScrollTo(0)}
-                    className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
-                  >
-                    Back to top ↑
-                  </button>
-                </div>
-              </div>
-            </CartPullTrack>
+        {/* 08 · CLIENT REVIEWS & CONTACT CTA — Cart Pulls Final Gold-Foil Card Left → Right */}
+        <section id="contact" className="border-t border-white/10 pt-20 pb-28 md:pb-20">
+          <div className="px-5 sm:px-6">
+            <ReviewsSection onModalStateChange={setReviewModalOpen} />
           </div>
+
+          <CartPullTrack
+            label="Maello Cart 08 · Pulling Your Campaign Brief From Left →"
+            direction="left-to-right"
+            variant="contact"
+            maxWidth="5xl"
+            scrollEnd="bottom 96%"
+            reducedMotion={reducedMotion}
+          >
+            <div className="maello-gold-foil relative w-full overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12">
+              <div className="relative flex flex-wrap items-start justify-between gap-5">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.28em] text-[#0b0c0b]/70 uppercase">
+                    Work With Maello
+                  </p>
+                  <h2 className="font-serif-display mt-2.5 max-w-2xl text-3xl leading-[1.06] font-bold tracking-[-0.02em] sm:text-5xl">
+                    Let&apos;s build something beyond the ordinary.
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenBrief()}
+                  className="maello-cta-shimmer inline-flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-full bg-[#0b0c0b] px-7 py-3 text-sm font-bold text-[#ddb653] shadow-xl transition-all hover:scale-105 hover:bg-[#141814]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#17a967]" />
+                  Start a Brief
+                </button>
+              </div>
+
+              <div className="relative mt-8 grid gap-3 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
+                <a
+                  href="tel:8755939122"
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <span>8755939122</span>
+                </a>
+                <a
+                  href="mailto:maello.growth@gmail.com"
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
+                >
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span className="truncate">maello.growth@gmail.com</span>
+                </a>
+                <a
+                  href="https://instagram.com/maello_growth"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
+                >
+                  <AtSign className="h-4 w-4 shrink-0" />
+                  <span>@maello_growth</span>
+                  <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0" />
+                </a>
+              </div>
+
+              <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
+                <span>Lavi Jurel · Founder, Maello · Full stack marketer</span>
+                <button
+                  type="button"
+                  onClick={() => smoothScrollTo(0)}
+                  className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
+                >
+                  Back to top ↑
+                </button>
+              </div>
+            </div>
+          </CartPullTrack>
         </section>
       </main>
     </div>

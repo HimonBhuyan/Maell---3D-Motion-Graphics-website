@@ -138,8 +138,8 @@ export function PencilWriteFlow({
       onUpdate: update,
       scrollTrigger: {
         trigger: container,
-        start: 'top 90%',
-        end: 'top 30%',
+        start: 'top 86%',
+        end: 'top 26%',
         scrub: 0.65,
         invalidateOnRefresh: true,
       },
@@ -279,7 +279,6 @@ function CartCargoIllustration({
   if (variant === 'performance') {
     return (
       <g>
-        {/* Glowing 3D Ascending Growth Bar Pillars */}
         <rect
           x="74"
           y="48"
@@ -310,7 +309,6 @@ function CartCargoIllustration({
           stroke="#ddb653"
           strokeWidth="1.8"
         />
-        {/* Rising Target Ring Card */}
         <rect
           x="174"
           y="26"
@@ -332,7 +330,6 @@ function CartCargoIllustration({
   if (variant === 'reels') {
     return (
       <g>
-        {/* 9:16 Glowing Vertical Reel Frame */}
         <rect
           x="78"
           y="12"
@@ -347,7 +344,6 @@ function CartCargoIllustration({
         <polygon points="99,42 118,54 99,66" fill="#ddb653" />
         <rect x="88" y="76" width="32" height="4" rx="2" fill="#17a967" />
 
-        {/* Cinema Clapperboard */}
         <g transform="translate(142 22) rotate(5)">
           <rect
             x="0"
@@ -381,7 +377,6 @@ function CartCargoIllustration({
   if (variant === 'build') {
     return (
       <g>
-        {/* Sleek 3D Angled Website Browser Window */}
         <g transform="translate(76 20) rotate(-4)">
           <rect
             x="0"
@@ -402,7 +397,6 @@ function CartCargoIllustration({
           <rect x="62" y="39" width="24" height="6" rx="3" fill="#f5f5f0" fillOpacity="0.35" />
           <rect x="12" y="54" width="80" height="10" rx="4" fill="#ddb653" fillOpacity="0.28" />
         </g>
-        {/* Luxury Brand Swatch Fan */}
         <rect
           x="184"
           y="26"
@@ -430,7 +424,6 @@ function CartCargoIllustration({
   if (variant === 'contact') {
     return (
       <g>
-        {/* Golden Sealed Maello Campaign Brief Envelope */}
         <g transform="translate(88 22) rotate(-3)">
           <rect
             x="0"
@@ -449,7 +442,6 @@ function CartCargoIllustration({
             strokeWidth="3"
             strokeLinejoin="round"
           />
-          {/* Emerald Wax Seal */}
           <circle
             cx="68"
             cy="52"
@@ -474,10 +466,8 @@ function CartCargoIllustration({
     );
   }
 
-  // Default: 'services' — Full-Stack Social Media Strategy Boards & Creative Reels Stack
   return (
     <g>
-      {/* Emerald Social Media Post Board */}
       <rect
         x="76"
         y="20"
@@ -494,7 +484,6 @@ function CartCargoIllustration({
       <rect x="88" y="66" width="36" height="5" rx="2.5" fill="#f5f5f0" fillOpacity="0.85" />
       <rect x="88" y="75" width="24" height="4" rx="2" fill="#f7e29a" fillOpacity="0.7" />
 
-      {/* Center Dark Editorial Campaign Deck */}
       <rect
         x="128"
         y="14"
@@ -528,7 +517,6 @@ function CartCargoIllustration({
       <rect x="142" y="66" width="46" height="6" rx="3" fill="#ddb653" />
       <rect x="142" y="77" width="32" height="5" rx="2.5" fill="#f5f5f0" fillOpacity="0.45" />
 
-      {/* Right Golden Spark / Megaphone Creative Card */}
       <rect
         x="194"
         y="30"
@@ -549,22 +537,28 @@ function CartCargoIllustration({
 }
 
 /**
- * Scroll-driven LARGE 3D-Shaded Maello Studio Tow-Cart that drives boldly across
- * the screen on scroll down with chunky rotating spoked tires, headlight beam,
- * and a LIVE taut braided golden tow-cable bolted directly to the entire section's
- * content (headings, writing, cards & photos) — physically pulling everything into
- * centered view (and cleanly reversing on scroll up).
+ * Full-viewport empty-stage Scroll-Down Cart Pull:
+ * - Initially the entire section stage is 100% EMPTY (all headings, writing, cards & photos
+ *   start completely off-screen to the right or left!).
+ * - As the visitor scrolls down, a LARGE 3D-shaded Maello Studio Tow-Cart rolls across the
+ *   empty viewport from Right → Left (or Left → Right) with rotating treaded spoked tires,
+ *   headlamp beam, and a live taut braided golden tow-cable bolted to the content's metallic
+ *   Tow Hitch clamp — physically hauling the entire section onto center stage (fully reversible).
  */
 export function CartPullTrack({
   label,
-  direction = 'left-to-right',
+  direction = 'right-to-left',
   variant = 'services',
+  maxWidth = '7xl',
+  scrollEnd = 'top 18%',
   reducedMotion = false,
   children,
 }: {
   label: string;
   direction?: 'left-to-right' | 'right-to-left';
   variant?: CartCargoVariant;
+  maxWidth?: '7xl' | '5xl';
+  scrollEnd?: string;
   reducedMotion?: boolean;
   children: ReactNode;
 }) {
@@ -583,6 +577,7 @@ export function CartPullTrack({
   const wheelRRef = useRef<SVGGElement>(null);
   const wheelSparksRef = useRef<SVGGElement>(null);
   const towLineRef = useRef<HTMLDivElement>(null);
+  const emptyHintRef = useRef<HTMLDivElement>(null);
   const cableSvgRef = useRef<SVGSVGElement>(null);
   const cableGlowRef = useRef<SVGPathElement>(null);
   const cablePathRef = useRef<SVGPathElement>(null);
@@ -608,40 +603,55 @@ export function CartPullTrack({
     }
 
     const isLTR = direction === 'left-to-right';
+    const maxWpx = maxWidth === '5xl' ? 1024 : 1280;
     const proxy = { p: 0 };
 
     const update = () => {
       const p = proxy.p;
       const W = Math.max(320, stage.clientWidth);
-      const stageH = stage.clientHeight || 168;
-      const cartW = cart.offsetWidth || (W < 640 ? 192 : 336);
-      const cartH = cart.offsetHeight || cartW * 0.52;
+      const stageH = stage.clientHeight || 176;
       const isNarrow = W < 640;
+      const cartW = cart.offsetWidth || (isNarrow ? 184 : 336);
+      const cartH = cart.offsetHeight || cartW * 0.52;
+      const rearOffset = 0.435 * cartW;
 
-      // Phase 1 (0 -> 0.84): Heavy cart actively hauling writing + cards into center
-      // Phase 2 (0.84 -> 1.0): Cargo locks crisply centered while cable relaxes
-      const pullT = Math.min(1, p / 0.84);
-      const eased = 1 - Math.pow(1 - pullT, 2.25);
-      const slackT = p > 0.84 ? Math.min(1, (p - 0.84) / 0.16) : 0;
+      const contentW = Math.min(W - (isNarrow ? 40 : 48), maxWpx);
+      const padX = Math.max(16, (W - contentW) * 0.5);
 
-      const pullDist = isNarrow ? Math.min(W * 0.4, 148) : Math.min(W * 0.54, 620);
-      const anchorRatio = isNarrow ? 0.44 : 0.62;
-      const cartStartPct = isNarrow ? 48 : 30;
-      const cartEndPct = isNarrow ? 79 : 86;
+      // Phase 1 (0.00 -> 0.88): Cart hauls entire section from 100% OFF-SCREEN -> centered (0px)
+      // Phase 2 (0.88 -> 1.00): Content locked centered; braided cable relaxes smoothly
+      const pullT = Math.min(1, p / 0.88);
+      const eased = 1 - Math.pow(1 - pullT, 2.05);
+      const slackT = p > 0.88 ? Math.min(1, (p - 0.88) / 0.12) : 0;
 
-      // Cart travels boldly across the studio track
-      const cartPct = isLTR
-        ? cartStartPct + eased * (cartEndPct - cartStartPct)
-        : 100 - cartStartPct - eased * (cartEndPct - cartStartPct);
+      // Full off-screen starting offset so stage is 100% EMPTY before scroll-down pull!
+      const pullDist = W - padX + 48;
 
-      const bounceY = Math.sin(pullT * Math.PI * 14) * 2.6 * (1 - pullT * 0.65);
-      const tiltPitch = (isLTR ? -1 : 1) * 2.2 * (1 - pullT) * Math.sin(pullT * Math.PI);
+      // Cart rolls across the full viewport width from entry edge to far parked position
+      const cartStartX = isLTR ? (isNarrow ? 8 : 24) : W - (isNarrow ? 8 : 24);
+      const cartEndX = isLTR
+        ? W - Math.max(cartW * 0.54, padX + 55)
+        : Math.max(cartW * 0.54, padX + 55);
 
-      cart.style.left = `${cartPct.toFixed(2)}%`;
+      const cartCenterX = cartStartX + (cartEndX - cartStartX) * eased;
+
+      // Tow-clamp bolted on top leading edge of the section, always cleanly behind cart rear hitch
+      const cartHitchEndX = isLTR ? cartEndX - rearOffset : cartEndX + rearOffset;
+      const hitchLeadAtPark = isNarrow ? 42 : 92;
+      const clampLocalX = isLTR
+        ? Math.max(padX + 44, cartHitchEndX - hitchLeadAtPark)
+        : Math.min(W - padX - 44, cartHitchEndX + hitchLeadAtPark);
+
+      // Chassis suspension bounce & pulling pitch while hauling heavy section
+      const bounceY = Math.sin(pullT * Math.PI * 16) * 2.8 * (1 - pullT * 0.65);
+      const tiltPitch = (isLTR ? -1 : 1) * 2.4 * (1 - pullT) * Math.sin(pullT * Math.PI);
+
+      cart.style.left = `${cartCenterX.toFixed(1)}px`;
       cart.style.transform = `translate(-50%, ${bounceY.toFixed(1)}px) rotate(${tiltPitch.toFixed(2)}deg) scaleX(${isLTR ? 1 : -1})`;
 
-      // Chunky spoked tires rotate smoothly in sync with travel distance
-      const wheelDeg = (isLTR ? 1 : -1) * eased * 1080;
+      // Chunky treaded spoked tires spin tightly in proportion to pixels travelled
+      const distTravelled = Math.abs(cartCenterX - cartStartX);
+      const wheelDeg = (isLTR ? 1 : -1) * (distTravelled / 0.95);
       if (wheelLRef.current) {
         wheelLRef.current.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
       }
@@ -649,49 +659,48 @@ export function CartPullTrack({
         wheelRRef.current.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
       }
 
-      // Subtle golden motion sparks behind tires while actively pulling
+      // Golden tire sparks active while pulling
       if (wheelSparksRef.current) {
-        const sparkOpacity = pullT > 0.03 && pullT < 0.96 ? 0.85 * (1 - slackT) : 0;
+        const sparkOpacity = pullT > 0.02 && pullT < 0.97 ? 0.9 * (1 - slackT) : 0;
         wheelSparksRef.current.style.opacity = sparkOpacity.toFixed(2);
       }
 
-      // Luminous golden tire track illuminated behind the rolling cart
-      const trackStart = isLTR ? cartStartPct : cartPct;
-      const trackWidth = Math.max(
-        3,
-        Math.abs(cartPct - (isLTR ? cartStartPct : 100 - cartStartPct))
-      );
-      towLine.style.left = `${trackStart.toFixed(2)}%`;
-      towLine.style.width = `${trackWidth.toFixed(2)}%`;
+      // Glowing studio floor trail illuminated behind the rolling cart
+      const trackLeftPx = Math.min(cartStartX, cartCenterX);
+      const trackWidthPx = Math.max(6, Math.abs(cartCenterX - cartStartX));
+      towLine.style.left = `${trackLeftPx.toFixed(1)}px`;
+      towLine.style.width = `${trackWidthPx.toFixed(1)}px`;
 
-      // ENTIRE section (writing, headlines, paragraphs, cards & photos) physically pulled in!
+      // Empty-stage scroll prompt fades away quickly as the content slides onto stage
+      if (emptyHintRef.current) {
+        const hintOpacity = Math.max(0, 1 - pullT * 4.5);
+        emptyHintRef.current.style.opacity = hintOpacity.toFixed(2);
+      }
+
+      // ENTIRE section (writing, headlines, paragraphs, buttons, cards & photos) dragged from off-screen!
       const cargoX = (isLTR ? -1 : 1) * pullDist * (1 - eased);
-      const cargoLiftY = 24 * (1 - eased);
-      const cargoRotY = (isLTR ? 1 : -1) * 8.5 * (1 - eased);
-      const cargoScale = 0.95 + 0.05 * eased;
+      const cargoRotY = (isLTR ? 1 : -1) * 7.5 * (1 - eased);
 
       if (pullT >= 0.999) {
         cargo.style.transform = 'none';
       } else {
-        cargo.style.transform = `perspective(1350px) translate3d(${cargoX.toFixed(1)}px, ${cargoLiftY.toFixed(1)}px, 0) rotateY(${cargoRotY.toFixed(2)}deg) scale(${cargoScale.toFixed(4)})`;
+        cargo.style.transform = `perspective(1500px) translate3d(${cargoX.toFixed(1)}px, 0px, 0px) rotateY(${cargoRotY.toFixed(2)}deg)`;
       }
-      cargo.style.opacity = `${Math.min(1, 0.32 + eased * 0.88).toFixed(3)}`;
+      cargo.style.opacity = '1';
 
-      // Position visible metallic hitch clamp right on top of the pulled content
-      const bracketLeftPct = isLTR ? anchorRatio * 100 : (1 - anchorRatio) * 100;
-      bracket.style.left = `${bracketLeftPct.toFixed(1)}%`;
+      // Position metallic Tow Hitch clamp directly at clampLocalX on top of the sliding content
+      bracket.style.left = `${clampLocalX.toFixed(1)}px`;
 
-      // Compute LIVE pixel-exact SVG Tow-Cable between Cart Rear Shackle & Cargo Clamp!
-      const cartCenterX = (cartPct / 100) * W;
-      const cartHitchX = isLTR ? cartCenterX - 0.435 * cartW : cartCenterX + 0.435 * cartW;
+      // Live pixel-exact SVG Tow-Cable stretching from Cart Rear Shackle -> Sliding Cargo Clamp
+      const cartHitchX = isLTR ? cartCenterX - rearOffset : cartCenterX + rearOffset;
       const cartHitchY = stageH - 12 - 0.305 * cartH + bounceY;
 
-      const cargoHitchX = (isLTR ? anchorRatio * W : (1 - anchorRatio) * W) + cargoX;
-      const cargoHitchY = stageH + 20 + cargoLiftY;
+      const cargoHitchX = clampLocalX + cargoX;
+      const cargoHitchY = stageH + 18;
 
-      // Cable pulls razor-taut under load, then relaxes into a natural catenary once delivered
+      // Cable pulls razor-taut under load, then relaxes into a catenary arc once content locks centered
       const midX = (cartHitchX + cargoHitchX) * 0.5;
-      const sag = 8 + slackT * 34;
+      const sag = 6 + slackT * 36;
       const midY = (cartHitchY + cargoHitchY) * 0.5 + sag;
       const pathD = `M ${cartHitchX.toFixed(1)} ${cartHitchY.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${cargoHitchX.toFixed(1)} ${cargoHitchY.toFixed(1)}`;
 
@@ -700,16 +709,16 @@ export function CartPullTrack({
       }
       if (cableGlowRef.current) {
         cableGlowRef.current.setAttribute('d', pathD);
-        cableGlowRef.current.style.opacity = `${(0.75 - slackT * 0.45).toFixed(2)}`;
+        cableGlowRef.current.style.opacity = `${(0.8 - slackT * 0.45).toFixed(2)}`;
       }
       if (cablePathRef.current) {
         cablePathRef.current.setAttribute('d', pathD);
-        cablePathRef.current.style.opacity = `${(1 - slackT * 0.45).toFixed(2)}`;
+        cablePathRef.current.style.opacity = `${(1 - slackT * 0.4).toFixed(2)}`;
       }
       if (cableBraidRef.current) {
         cableBraidRef.current.setAttribute('d', pathD);
-        cableBraidRef.current.style.strokeDashoffset = `${(-eased * 180).toFixed(1)}`;
-        cableBraidRef.current.style.opacity = `${(0.85 - slackT * 0.5).toFixed(2)}`;
+        cableBraidRef.current.style.strokeDashoffset = `${(-distTravelled * 0.35).toFixed(1)}`;
+        cableBraidRef.current.style.opacity = `${(0.85 - slackT * 0.45).toFixed(2)}`;
       }
       if (cartHitchDotRef.current) {
         cartHitchDotRef.current.setAttribute('cx', cartHitchX.toFixed(1));
@@ -729,14 +738,17 @@ export function CartPullTrack({
       onUpdate: update,
       scrollTrigger: {
         trigger: wrap,
-        start: 'top 94%',
-        end: 'top 14%',
-        scrub: 0.75,
+        start: 'top 90%',
+        end: scrollEnd,
+        scrub: 0.7,
         invalidateOnRefresh: true,
       },
     });
 
-    const onResize = () => update();
+    const onResize = () => {
+      update();
+      ScrollTrigger.refresh();
+    };
     window.addEventListener('resize', onResize);
 
     return () => {
@@ -744,36 +756,40 @@ export function CartPullTrack({
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, [direction, reducedMotion]);
+  }, [direction, maxWidth, reducedMotion, scrollEnd]);
+
+  const innerMaxClass = maxWidth === '5xl' ? 'max-w-5xl' : 'max-w-7xl';
 
   return (
-    <div ref={wrapRef} className="relative overflow-x-clip pt-2">
-      {/* Studio Rail + LARGE 3D-Shaded Gold & Emerald Maello Tow-Cart */}
-      <div ref={stageRef} className="relative mb-5 h-32 w-full sm:h-44 md:h-48" aria-hidden="true">
-        {/* Subtle 3D Studio Floor Roadway & Metallic Rail */}
-        <div className="maello-cart-rail absolute inset-x-0 bottom-3 h-[3px] rounded-full bg-gradient-to-r from-transparent via-white/18 to-transparent" />
-        <div className="absolute inset-x-6 bottom-1 h-px bg-gradient-to-r from-transparent via-[#ddb653]/25 to-transparent" />
+    <div ref={wrapRef} className="relative w-full overflow-x-clip pt-2">
+      {/* FULL-WIDTH STUDIO RAIL + LARGE 3D MAELLO TOW-CART */}
+      <div ref={stageRef} className="relative mb-4 h-32 w-full sm:h-44 md:h-48" aria-hidden="true">
+        {/* Full-Width Metallic Studio Floor Rail */}
+        <div className="maello-cart-rail absolute inset-x-0 bottom-3 h-[3px] bg-gradient-to-r from-transparent via-white/18 to-transparent" />
+        <div className="absolute inset-x-0 bottom-1 h-px bg-gradient-to-r from-transparent via-[#ddb653]/25 to-transparent" />
 
-        {/* Luminous Golden Tire Trail Swept by the Rolling Cart */}
+        {/* Luminous Golden Tire Trail Illuminated Behind the Rolling Cart */}
         <div
           ref={towLineRef}
-          className="absolute bottom-3 h-[3px] rounded-full bg-gradient-to-r from-[#17a967] via-[#ddb653] to-[#f8e49e] shadow-[0_0_16px_rgba(221,182,83,0.65)]"
-          style={{ width: '8%', left: direction === 'left-to-right' ? '30%' : '62%' }}
+          className="absolute bottom-3 h-[3px] rounded-full bg-gradient-to-r from-[#17a967] via-[#ddb653] to-[#f8e49e] shadow-[0_0_16px_rgba(221,182,83,0.68)]"
+          style={{ width: '0px', left: '0px' }}
         />
 
-        {/* Editorial Rail Caption Sitting Opposite the Cart Arrival Side */}
-        <div
-          className={`absolute bottom-7 flex items-center gap-2 ${
-            direction === 'left-to-right' ? 'left-0' : 'right-0'
-          }`}
-        >
-          <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_10px_#17a967]" />
-          <span className="text-[10px] font-bold tracking-[0.24em] text-[#ddb653]/90 uppercase sm:text-[11px]">
-            {label}
-          </span>
+        {/* Editorial Rail Caption Sitting Inside Safe Max-Width Column */}
+        <div className={`mx-auto flex h-full w-full ${innerMaxClass} items-end px-5 pb-7 sm:px-6`}>
+          <div
+            className={`flex items-center gap-2 ${
+              direction === 'left-to-right' ? 'mr-auto' : 'ml-auto'
+            }`}
+          >
+            <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_10px_#17a967]" />
+            <span className="text-[10px] font-bold tracking-[0.24em] text-[#ddb653]/90 uppercase sm:text-[11px]">
+              {label}
+            </span>
+          </div>
         </div>
 
-        {/* LIVE Dynamic Braided Tow-Cable SVG Stretching From Cart Hitch -> Cargo Clamp */}
+        {/* LIVE Dynamic Braided Tow-Cable SVG Stretching From Cart Rear Hitch -> Sliding Cargo Clamp */}
         {!reducedMotion && (
           <svg
             ref={cableSvgRef}
@@ -786,32 +802,28 @@ export function CartPullTrack({
                 <stop offset="100%" stopColor="#f8e49e" />
               </linearGradient>
             </defs>
-            {/* Outer Golden Tension Glow */}
             <path
               ref={cableGlowRef}
               fill="none"
-              stroke="rgba(221,182,83,0.38)"
-              strokeWidth="9"
+              stroke="rgba(221,182,83,0.42)"
+              strokeWidth="10"
               strokeLinecap="round"
             />
-            {/* Core Braided Steel-Gold Tow Cable */}
             <path
               ref={cablePathRef}
               fill="none"
               stroke={`url(#${cableGradId})`}
-              strokeWidth="4"
+              strokeWidth="4.2"
               strokeLinecap="round"
             />
-            {/* Animated Metallic Rope Links Along the Cable */}
             <path
               ref={cableBraidRef}
               fill="none"
               stroke="#1b1507"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeDasharray="6 8"
               strokeLinecap="round"
             />
-            {/* Tow-Ring Couplers at Both Ends */}
             <circle ref={cartHitchDotRef} r="5.5" fill="#f7e29a" stroke="#111613" strokeWidth="2" />
             <circle
               ref={cargoHitchDotRef}
@@ -827,11 +839,11 @@ export function CartPullTrack({
         <div
           ref={cartRef}
           className="pointer-events-none absolute bottom-3 z-20 will-change-transform"
-          style={{ left: direction === 'left-to-right' ? '30%' : '70%' }}
+          style={{ left: direction === 'left-to-right' ? '24px' : 'calc(100% - 24px)' }}
         >
           <svg
             viewBox="0 0 360 185"
-            className="h-[104px] w-[200px] drop-shadow-[0_18px_24px_rgba(0,0,0,0.68)] sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
+            className="h-[100px] w-[192px] drop-shadow-[0_18px_24px_rgba(0,0,0,0.68)] sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
           >
             <defs>
               <linearGradient id={cartGoldId} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -853,18 +865,14 @@ export function CartPullTrack({
                 <stop offset="100%" stopColor="#0a0e0c" />
               </linearGradient>
               <linearGradient id={beamId} x1="0%" y1="50%" x2="100%" y2="50%">
-                <stop offset="0%" stopColor="#f8e49e" stopOpacity="0.48" />
+                <stop offset="0%" stopColor="#f8e49e" stopOpacity="0.52" />
                 <stop offset="100%" stopColor="#f8e49e" stopOpacity="0" />
               </linearGradient>
             </defs>
 
-            {/* Contact Ground Shadow Directly Beneath Tires */}
             <ellipse cx="182" cy="176" rx="126" ry="7" fill="#000000" fillOpacity="0.48" />
-
-            {/* Forward Golden Headlight Beam Cone */}
             <polygon points="304,104 358,76 358,158 304,126" fill={`url(#${beamId})`} />
 
-            {/* Trailing Motion Dust & Golden Sparks Behind Wheels */}
             <g ref={wheelSparksRef} style={{ opacity: 0 }}>
               <line
                 x1="12"
@@ -874,7 +882,7 @@ export function CartPullTrack({
                 stroke="#ddb653"
                 strokeWidth="2.5"
                 strokeLinecap="round"
-                strokeOpacity="0.7"
+                strokeOpacity="0.75"
               />
               <line
                 x1="28"
@@ -884,13 +892,12 @@ export function CartPullTrack({
                 stroke="#17a967"
                 strokeWidth="2"
                 strokeLinecap="round"
-                strokeOpacity="0.75"
+                strokeOpacity="0.78"
               />
               <circle cx="38" cy="148" r="2.6" fill="#f7e29a" />
               <circle cx="22" cy="162" r="2" fill="#2de08b" />
             </g>
 
-            {/* Back Wall of 3D Studio Crate (Depth Plane) */}
             <polygon
               points="56,64 268,64 256,118 68,118"
               fill="#0b1510"
@@ -899,7 +906,6 @@ export function CartPullTrack({
               strokeWidth="2.2"
             />
 
-            {/* Tailored 3D Social Media Agency Cargo Stacked Inside Cart */}
             <CartCargoIllustration
               variant={variant}
               goldId={cartGoldId}
@@ -907,7 +913,6 @@ export function CartPullTrack({
               darkDeckId={cartDeckId}
             />
 
-            {/* Heavy 3D Brushed-Gold Roll-Cage & Rear Push Handle */}
             <path
               d="M 24 44 L 46 44 L 62 122 L 288 122 L 308 66 L 52 66"
               fill="rgba(17, 59, 41, 0.28)"
@@ -916,10 +921,8 @@ export function CartPullTrack({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {/* Ergonomic Emerald Grip Handle */}
             <rect x="18" y="38" width="22" height="11" rx="5.5" fill={`url(#${cartEmeraldId})`} />
 
-            {/* Front Cage Cross-Rails Giving True 3D Depth */}
             <line
               x1="56"
               y1="88"
@@ -957,7 +960,6 @@ export function CartPullTrack({
               strokeWidth="2.4"
             />
 
-            {/* Armored Matte-Obsidian 3D Lower Chassis Deck */}
             <path
               d="M 42 114 L 304 114 L 312 132 L 298 144 L 50 144 L 36 130 Z"
               fill={`url(#${cartDeckId})`}
@@ -965,10 +967,8 @@ export function CartPullTrack({
               strokeWidth="3"
               strokeLinejoin="round"
             />
-            {/* Glowing Emerald Underglow Strip */}
             <rect x="86" y="136" width="184" height="4" rx="2" fill="#17a967" />
 
-            {/* Embossed Gold MAELLO Side Nameplate */}
             <rect x="126" y="119" width="104" height="16" rx="4" fill={`url(#${cartGoldId})`} />
             <text
               x="178"
@@ -982,7 +982,6 @@ export function CartPullTrack({
               MAELLO
             </text>
 
-            {/* Front LED Headlamp Housing */}
             <rect
               x="298"
               y="108"
@@ -994,7 +993,6 @@ export function CartPullTrack({
               strokeWidth="2"
             />
 
-            {/* Heavy Rear Tow-Hitch Bracket & Shackle Ring (Cable Attaches Here at x=22, y=128) */}
             <rect x="26" y="122" width="16" height="12" rx="3" fill={`url(#${cartGoldId})`} />
             <circle
               cx="22"
@@ -1005,7 +1003,6 @@ export function CartPullTrack({
               strokeWidth="3.5"
             />
 
-            {/* CHUNKY 3D ROTATING REAR WHEEL */}
             <g ref={wheelLRef} style={{ transformOrigin: '96px 146px' }}>
               <circle
                 cx="96"
@@ -1038,7 +1035,6 @@ export function CartPullTrack({
               />
             </g>
 
-            {/* CHUNKY 3D ROTATING FRONT WHEEL */}
             <g ref={wheelRRef} style={{ transformOrigin: '258px 146px' }}>
               <circle
                 cx="258"
@@ -1074,29 +1070,48 @@ export function CartPullTrack({
         </div>
       </div>
 
-      {/* Cargo Content (ALL Writing, Headings, Cards & Photos) Pulled Smoothly Into Frame */}
-      <div ref={cargoRef} className="relative pt-4 will-change-transform">
-        {/* Subtle Metallic Harness Rail + Golden Tow-Clamp Physically Anchored to Pulled Section */}
+      {/* Empty-Stage Theatrical Cue — Visible Only Before Scroll Pulls the Section In */}
+      {!reducedMotion && (
+        <div
+          ref={emptyHintRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-48 z-0 flex justify-center px-6 sm:top-60"
+        >
+          <span className="rounded-full border border-[#ddb653]/25 bg-[#0b120e]/60 px-4 py-1.5 text-[10px] font-semibold tracking-[0.22em] text-[#ddb653]/75 uppercase backdrop-blur-sm">
+            {direction === 'right-to-left'
+              ? '← Keep scrolling · Pulling content in from right'
+              : 'Keep scrolling · Pulling content in from left →'}
+          </span>
+        </div>
+      )}
+
+      {/* FULL-WIDTH SLIDING CARGO (Starts 100% Off-Screen Left/Right -> Pulled Cleanly to 0px) */}
+      <div ref={cargoRef} className="relative z-10 w-full will-change-transform">
+        {/* Metallic Tow-Hitch Clamp Positioned Precisely in Full-Width Coordinates */}
         {!reducedMotion && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#ddb653]/45 to-transparent"
-            />
-            <div
-              ref={bracketRef}
-              aria-hidden="true"
-              className="maello-hitch-clamp pointer-events-none absolute -top-3 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#ddb653]/65 bg-[#0c1410]/95 px-3 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
-              style={{ left: direction === 'left-to-right' ? '62%' : '38%' }}
-            >
-              <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_8px_#17a967]" />
-              <span className="font-mono text-[9px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
-                Tow Hitch
-              </span>
-            </div>
-          </>
+          <div
+            ref={bracketRef}
+            aria-hidden="true"
+            className="maello-hitch-clamp pointer-events-none absolute -top-2.5 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#ddb653]/65 bg-[#0c1410]/95 px-3 py-1 shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
+            style={{ left: direction === 'left-to-right' ? '65%' : '35%' }}
+          >
+            <span className="h-2 w-2 rounded-full bg-[#17a967] shadow-[0_0_8px_#17a967]" />
+            <span className="font-mono text-[9px] font-bold tracking-[0.2em] text-[#ddb653] uppercase">
+              Tow Hitch
+            </span>
+          </div>
         )}
-        {children}
+
+        {/* Centered Editorial Container Inside Full-Width Pulled Stage */}
+        <div className={`relative mx-auto w-full ${innerMaxClass} px-5 pt-4 sm:px-6`}>
+          {!reducedMotion && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#ddb653]/45 to-transparent sm:inset-x-6"
+            />
+          )}
+          {children}
+        </div>
       </div>
     </div>
   );
