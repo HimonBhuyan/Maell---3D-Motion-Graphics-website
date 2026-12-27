@@ -159,7 +159,7 @@ export function ScrollScene({ onSelectService, onSelectMedia, onCanvasReady }: S
       <div className="fixed inset-0 z-0 h-screen w-screen">
         <Canvas
           dpr={dpr}
-          camera={{ position: [0.35, 0.2, 6.4], fov: 42, near: 0.1, far: 150 }}
+          camera={{ position: [0.25, 0.16, 6.4], fov: 42, near: 0.1, far: 165 }}
           gl={{
             antialias: true,
             powerPreference: 'high-performance',

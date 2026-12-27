@@ -17,7 +17,9 @@ import type { GalleryMediaItem } from '../data/galleryData';
 import { PERFORMANCE_METRICS, PERFORMANCE_STEPS, SERVICES, WORK_PROCESS } from '../data/maelloData';
 import { smoothScrollTo, useLenis } from '../hooks/useLenis';
 import {
+  setActiveBuildTabStore,
   setFocusedServiceStore,
+  setHoveredProcessStepStore,
   setHoveredService,
   useScrollProgress,
 } from '../hooks/useScrollProgress';
@@ -405,12 +407,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 04 — PERFORMANCE MARKETING (Compact Tabbed Panel) */}
+        {/* SCENE 04 — PERFORMANCE MARKETING (Right Writing, 3D Attribution Network Left) */}
         <section id="scene-04" className="flex min-h-[100vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
+              className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="rounded-full bg-[#ddb653] px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
@@ -482,12 +484,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 05 — CONTENT & UGC (Compact Tabbed Switcher) */}
+        {/* SCENE 05 — CONTENT & UGC (Left Writing, 3D Creator Media Gallery Right) */}
         <section id="scene-05" className="flex min-h-[100vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 05 · Content and Creators
@@ -559,12 +561,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 06 — WEB, EVENTS & DESIGN (Compact Tabbed Switcher) */}
+        {/* SCENE 06 — WEB, EVENTS & DESIGN (Right Writing, Interactive 3D Atelier Left) */}
         <section id="scene-06" className="flex min-h-[96vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 06 · Build and Create
@@ -579,7 +581,11 @@ export function HomePage() {
                   <button
                     key={item.number}
                     type="button"
-                    onClick={() => setBuildTab(idx as 0 | 1 | 2)}
+                    onClick={() => {
+                      const next = idx as 0 | 1 | 2;
+                      setBuildTab(next);
+                      setActiveBuildTabStore(next);
+                    }}
                     className={`flex-1 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
                       buildTab === idx
                         ? 'bg-[#ddb653] text-[#080a08]'
@@ -616,12 +622,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 07 — HOW WE WORK */}
+        {/* SCENE 07 — HOW WE WORK (Left Writing, 5-Stage 3D Process Portal Pipeline Right) */}
         <section id="scene-07" className="flex min-h-[98vh] items-center px-5 py-10 sm:px-6">
-          <div className="mx-auto w-full max-w-3xl">
+          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 07 · How We Work
@@ -631,39 +637,45 @@ export function HomePage() {
                 lines={[{ text: 'Simple process.', accentText: 'Clear results.' }]}
               />
 
-              <div className="mt-7 divide-y divide-white/10 border-y border-white/10">
+              <div
+                className="mt-6 divide-y divide-white/10 border-y border-white/10"
+                onMouseLeave={() => setHoveredProcessStepStore(-1)}
+              >
                 {WORK_PROCESS.map((step, idx) => {
                   const isActiveStage = activeScene === 6 && activeProcessStep === idx;
                   return (
                     <div
                       key={step.num}
-                      className={`grid items-center gap-2 border-l-2 py-4 pl-4 transition-all duration-300 sm:grid-cols-12 ${
+                      onMouseEnter={() => setHoveredProcessStepStore(idx)}
+                      className={`grid items-start gap-2 border-l-2 py-3.5 pl-3.5 transition-all duration-300 sm:grid-cols-12 ${
                         isActiveStage
-                          ? 'border-[#ddb653] bg-[#ddb653]/[0.07]'
-                          : 'border-transparent'
+                          ? 'border-[#ddb653] bg-[#ddb653]/[0.08]'
+                          : 'border-transparent hover:border-[#17a967]/70 hover:bg-white/[0.03]'
                       }`}
                     >
                       <span
-                        className={`font-serif-display text-xl font-bold transition-colors sm:col-span-2 ${
+                        className={`font-serif-display text-lg font-bold transition-colors sm:col-span-2 ${
                           isActiveStage ? 'text-[#f6de8d]' : 'text-[#ddb653]/75'
                         }`}
                       >
                         {step.num}
                       </span>
-                      <h3
-                        className={`text-base font-bold transition-colors sm:col-span-3 ${
-                          isActiveStage ? 'text-white' : 'text-[#f5f5f0]/85'
-                        }`}
-                      >
-                        {step.title}
-                      </h3>
-                      <p
-                        className={`text-xs leading-relaxed transition-colors sm:col-span-7 ${
-                          isActiveStage ? 'text-[#e3e9e3]' : 'text-[#a3aca3]'
-                        }`}
-                      >
-                        {step.desc}
-                      </p>
+                      <div className="sm:col-span-10">
+                        <h3
+                          className={`text-sm font-bold transition-colors ${
+                            isActiveStage ? 'text-white' : 'text-[#f5f5f0]/90'
+                          }`}
+                        >
+                          {step.title}
+                        </h3>
+                        <p
+                          className={`mt-0.5 text-xs leading-relaxed transition-colors ${
+                            isActiveStage ? 'text-[#e3e9e3]' : 'text-[#a3aca3]'
+                          }`}
+                        >
+                          {step.desc}
+                        </p>
+                      </div>
                     </div>
                   );
                 })}
@@ -672,88 +684,97 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 08 — CLIENT REVIEWS & CONTACT FINALE */}
+        {/* SCENE 08 — CLIENT REVIEWS (Right Writing, 3D Five-Star Gold Sculpture Left) */}
+        <section id="reviews" className="flex min-h-[96vh] items-center px-5 py-10 sm:px-6">
+          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
+            <div className="lg:col-span-6 lg:col-start-7">
+              <ReviewsSection onModalStateChange={setReviewModalOpen} />
+            </div>
+          </div>
+        </section>
+
+        {/* SCENE 09 — CONTACT & GRAND CONVERGENCE FINALE (Left Writing, Reconstructed Multiverse Right) */}
         <section
           id="scene-08"
-          className="flex min-h-[96vh] flex-col justify-center px-5 pt-10 pb-24 sm:px-6 md:pb-12"
+          className="flex min-h-[96vh] items-center px-5 pt-10 pb-24 sm:px-6 md:pb-12"
         >
-          <ReviewsSection onModalStateChange={setReviewModalOpen} />
-
-          <div
-            data-panel-reveal
-            className="maello-gold-foil pointer-events-auto relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 320 320"
-              className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 opacity-20"
+          <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
+            <div
+              data-panel-reveal
+              className="maello-gold-foil pointer-events-auto relative overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-10 lg:col-span-6"
             >
-              <circle cx="160" cy="160" r="145" fill="none" stroke="#0b0c0b" strokeWidth="1.5" />
-              <circle cx="160" cy="160" r="102" fill="none" stroke="#113b29" strokeWidth="2" />
-              <circle cx="160" cy="160" r="56" fill="#113b29" fillOpacity="0.28" />
-            </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 320 320"
+                className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 opacity-20"
+              >
+                <circle cx="160" cy="160" r="145" fill="none" stroke="#0b0c0b" strokeWidth="1.5" />
+                <circle cx="160" cy="160" r="102" fill="none" stroke="#113b29" strokeWidth="2" />
+                <circle cx="160" cy="160" r="56" fill="#113b29" fillOpacity="0.28" />
+              </svg>
 
-            <div className="relative flex flex-wrap items-start justify-between gap-5">
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.28em] text-[#0b0c0b]/70 uppercase">
-                  08 · Grand Convergence
-                </p>
-                <h2 className="font-serif-display mt-2.5 max-w-2xl text-3xl leading-[1.06] font-bold tracking-[-0.02em] sm:text-5xl">
-                  Let&apos;s build something beyond the ordinary.
-                </h2>
+              <div className="relative flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.28em] text-[#0b0c0b]/70 uppercase">
+                    09 · Grand Convergence
+                  </p>
+                  <h2 className="font-serif-display mt-2.5 max-w-lg text-3xl leading-[1.06] font-bold tracking-[-0.02em] sm:text-5xl">
+                    Let&apos;s build something beyond the ordinary.
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenBrief()}
+                  data-cursor="BOOK"
+                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#0b0c0b] px-6 py-3 text-sm font-bold text-[#ddb653] shadow-xl transition-all hover:scale-105 hover:bg-[#141814]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#17a967]" />
+                  Start a Brief
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleOpenBrief()}
-                data-cursor="BOOK"
-                className="inline-flex min-h-[48px] cursor-pointer items-center gap-2.5 rounded-full bg-[#0b0c0b] px-7 py-3 text-sm font-bold text-[#ddb653] shadow-xl transition-all hover:scale-105 hover:bg-[#141814]"
-              >
-                <MessageCircle className="h-4 w-4 text-[#17a967]" />
-                Start a Brief
-              </button>
-            </div>
+              <div className="relative mt-7 grid gap-2.5 text-sm font-semibold sm:grid-cols-2">
+                <a
+                  href="tel:8755939122"
+                  data-cursor="BOOK"
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <span>8755939122</span>
+                </a>
+                <a
+                  href="mailto:maello.growth@gmail.com"
+                  data-cursor="BOOK"
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
+                >
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span className="truncate">maello.growth@gmail.com</span>
+                </a>
+                <a
+                  href="https://instagram.com/maello_growth"
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor="EXPLORE"
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15 sm:col-span-2"
+                >
+                  <AtSign className="h-4 w-4 shrink-0" />
+                  <span>@maello_growth</span>
+                  <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0" />
+                </a>
+              </div>
 
-            <div className="relative mt-8 grid gap-3 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
-              <a
-                href="tel:8755939122"
-                data-cursor="BOOK"
-                className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
-              >
-                <Phone className="h-4 w-4 shrink-0" />
-                <span>8755939122</span>
-              </a>
-              <a
-                href="mailto:maello.growth@gmail.com"
-                data-cursor="BOOK"
-                className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
-              >
-                <Mail className="h-4 w-4 shrink-0" />
-                <span className="truncate">maello.growth@gmail.com</span>
-              </a>
-              <a
-                href="https://instagram.com/maello_growth"
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="EXPLORE"
-                className="flex min-h-[44px] items-center gap-2.5 rounded-xl bg-[#0b0c0b]/[0.08] px-4 py-2.5 transition-colors hover:bg-[#0b0c0b]/15"
-              >
-                <AtSign className="h-4 w-4 shrink-0" />
-                <span>@maello_growth</span>
-                <ArrowUpRight className="ml-auto h-3.5 w-3.5 shrink-0" />
-              </a>
-            </div>
-
-            <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
-              <span>Lavi Jurel · Founder, Maello · Full stack marketer</span>
-              <button
-                type="button"
-                onClick={() => smoothScrollTo(0)}
-                data-cursor="EXPLORE"
-                className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
-              >
-                Replay 3D Journey ↑
-              </button>
+              <div className="relative mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#0b0c0b]/20 pt-5 text-xs font-semibold tracking-wide text-[#0b0c0b]/80">
+                <span>Lavi Jurel · Founder, Maello · Full stack marketer</span>
+                <button
+                  type="button"
+                  onClick={() => smoothScrollTo(0)}
+                  data-cursor="EXPLORE"
+                  className="min-h-[36px] cursor-pointer underline decoration-[#0b0c0b]/40 underline-offset-4 hover:text-[#0b0c0b]"
+                >
+                  Replay 3D Journey ↑
+                </button>
+              </div>
             </div>
           </div>
         </section>

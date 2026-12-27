@@ -15,6 +15,10 @@ export interface InteractiveScrollStore {
   velocity: number;
   hoveredService: number;
   focusedService: number;
+  /** Active Scene 06 tab (0 = Web, 1 = Events, 2 = Design) driving the 3D Atelier model. */
+  activeBuildTab: 0 | 1 | 2;
+  /** Optional hovered Scene 07 step (-1 when relying on scroll). */
+  hoveredProcessStep: number;
   reducedMotion: boolean;
 }
 
@@ -34,6 +38,8 @@ export const scrollStore: InteractiveScrollStore = {
   velocity: 0,
   hoveredService: -1,
   focusedService: -1,
+  activeBuildTab: 0,
+  hoveredProcessStep: -1,
   reducedMotion: getInitialReducedMotion(),
 };
 
@@ -52,8 +58,22 @@ export function setFocusedServiceStore(index: number): void {
 }
 
 /**
- * Wires the master GSAP ScrollTrigger timeline, CSS progress variable, pointer tracking,
- * drag-to-orbit interaction, and reduced-motion listener to `scrollStore`.
+ * Syncs the active Build & Create tab (0 = Web, 1 = Events, 2 = Design) for Scene 06's 3D Atelier.
+ */
+export function setActiveBuildTabStore(tab: 0 | 1 | 2): void {
+  scrollStore.activeBuildTab = tab;
+}
+
+/**
+ * Syncs hovered process step (-1 for none) in Scene 07 for live 3D portal highlight.
+ */
+export function setHoveredProcessStepStore(step: number): void {
+  scrollStore.hoveredProcessStep = step;
+}
+
+/**
+ * Wires the DOM-calibrated GSAP ScrollTrigger master timeline, CSS progress variable,
+ * pointer tracking, drag-to-orbit interaction, and reduced-motion listener to `scrollStore`.
  */
 export function useScrollProgress(
   containerRef: RefObject<HTMLElement | null>,
@@ -91,7 +111,7 @@ export function useScrollProgress(
 
     let lastStep = 0;
 
-    const tl = createMasterScrollTimeline(
+    const handle = createMasterScrollTimeline(
       el,
       scrollStore.cinema,
       (sceneIndex) => {
@@ -107,9 +127,9 @@ export function useScrollProgress(
         // Imperatively update CSS progress bar variable without triggering React renders
         document.documentElement.style.setProperty('--scroll-progress', p.toFixed(4));
 
-        // Update discrete active process step (0..4) while inside Scene 07 (0.81..0.93)
-        if (p >= 0.8) {
-          const step = Math.min(4, Math.max(0, Math.floor(((p - 0.81) / 0.12) * 5)));
+        // Update discrete active process step (0..4) while inside Scene 07 (around p = 0.75)
+        if (p >= 0.67 && p <= 0.84) {
+          const step = Math.min(4, Math.max(0, Math.floor(((p - 0.68) / 0.14) * 5)));
           if (step !== lastStep) {
             lastStep = step;
             setActiveProcessStep(step);
@@ -163,8 +183,7 @@ export function useScrollProgress(
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
-      tl.scrollTrigger?.kill();
-      tl.kill();
+      handle.cleanup();
     };
   }, [containerRef, reducedMotion, onExitServiceFocusZone]);
 

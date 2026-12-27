@@ -16,19 +16,20 @@ export interface GalleryMediaItem {
 
 /**
  * Shared 3D anchor coordinates for Scene 03's six service sculptures,
- * consumed by both ServicesSculptures and CameraRig focus transitions.
+ * arranged as a crisp, balanced 3×2 studio gallery formation filling the
+ * right half beside the Services panel (and consumed by CameraRig zoom).
  */
 export const SERVICE_SCULPTURE_ANCHORS: ReadonlyArray<{
   pos: [number, number, number];
   color: string;
   accent: string;
 }> = [
-  { pos: [1.55, 0.55, -23.0], color: '#17a967', accent: '#ddb653' },
-  { pos: [2.35, -0.35, -24.6], color: '#ddb653', accent: '#17a967' },
-  { pos: [1.2, -0.5, -26.2], color: '#ddb653', accent: '#1f2b25' },
-  { pos: [2.25, 0.5, -27.8], color: '#17a967', accent: '#ddb653' },
-  { pos: [1.35, 0.45, -29.4], color: '#ddb653', accent: '#17a967' },
-  { pos: [2.1, -0.35, -31.0], color: '#113b29', accent: '#ddb653' },
+  { pos: [1.15, 0.92, -27.4], color: '#17a967', accent: '#ddb653' },
+  { pos: [2.35, 0.96, -28.1], color: '#ddb653', accent: '#17a967' },
+  { pos: [3.52, 0.88, -28.8], color: '#ddb653', accent: '#1f2b25' },
+  { pos: [1.18, -0.88, -28.0], color: '#17a967', accent: '#ddb653' },
+  { pos: [2.38, -0.92, -28.7], color: '#ddb653', accent: '#17a967' },
+  { pos: [3.55, -0.84, -29.4], color: '#113b29', accent: '#ddb653' },
 ];
 
 /**

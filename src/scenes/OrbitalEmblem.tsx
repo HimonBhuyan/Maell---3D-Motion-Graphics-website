@@ -185,7 +185,7 @@ export function OrbitalEmblem() {
   const realmUniforms = useMemo(
     () =>
       POCKET_REALMS.map((r, idx) =>
-        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 1.3, [1.42, 0.0, 0.0])
+        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 1.3, [1.55, 0.0, 0.0])
       ),
     []
   );
@@ -267,8 +267,8 @@ export function OrbitalEmblem() {
 
     if (groupRef.current) {
       // Positioned cleanly right of hero typography on desktop so headline breathes effortlessly
-      const startX = isMobile ? 0.0 : 1.42;
-      const startY = isMobile ? -0.62 : 0.0;
+      const startX = isMobile ? 0.0 : 1.55;
+      const startY = isMobile ? -0.58 : 0.0;
       const targetX = THREE.MathUtils.lerp(startX, 0.0, Math.min(1, expand * 1.4));
       const targetY =
         THREE.MathUtils.lerp(startY, pass * 0.25, Math.min(1, expand * 1.2)) +
@@ -446,7 +446,7 @@ export function OrbitalEmblem() {
   });
 
   return (
-    <group ref={groupRef} position={[1.42, 0, 0]}>
+    <group ref={groupRef} position={[1.55, 0, 0]}>
       {/* Seamless Simplex FBM cosmic nebula veil */}
       <mesh position={[0, 0, -3.2]}>
         <planeGeometry args={[16, 16]} />
@@ -630,7 +630,13 @@ export function FinaleOrbitalEmblem() {
   const realmUniforms = useMemo(
     () =>
       POCKET_REALMS.map((r, idx) =>
-        createPocketRealmUniforms(r.primary, r.secondary, r.atmosphere, idx + 4.2, [0, 1.05, -98.5])
+        createPocketRealmUniforms(
+          r.primary,
+          r.secondary,
+          r.atmosphere,
+          idx + 4.2,
+          [1.85, 0.15, -112.0]
+        )
       ),
     []
   );
@@ -750,6 +756,20 @@ export function FinaleOrbitalEmblem() {
     });
 
     if (groupRef.current) {
+      const targetX = isMobile ? 0.0 : 1.85;
+      const targetY = isMobile ? 0.65 : 0.15;
+      groupRef.current.position.x = THREE.MathUtils.damp(
+        groupRef.current.position.x,
+        targetX,
+        5,
+        dt
+      );
+      groupRef.current.position.y = THREE.MathUtils.damp(
+        groupRef.current.position.y,
+        targetY,
+        5,
+        dt
+      );
       const targetRotY =
         Math.sin(t * 0.3) * 0.18 * motionMult +
         (reducedMotion ? 0 : pointer.x * 0.22 + scrollStore.dragOrbit.x);
@@ -766,7 +786,7 @@ export function FinaleOrbitalEmblem() {
         5,
         dt
       );
-      const targetScale = isMobile ? 0.72 : 0.92;
+      const targetScale = isMobile ? 0.72 : 0.9;
       groupRef.current.scale.setScalar(
         THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 5, dt)
       );
@@ -833,7 +853,7 @@ export function FinaleOrbitalEmblem() {
   });
 
   return (
-    <group ref={groupRef} position={[0, 1.05, -98.5]}>
+    <group ref={groupRef} position={[1.85, 0.15, -112.0]}>
       <mesh ref={coreRef} scale={0.2}>
         <icosahedronGeometry args={[0.74, 4]} />
         <shaderMaterial

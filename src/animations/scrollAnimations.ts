@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 export interface CinemaState {
-  /** Master scrubbed scroll progress [0..1]. */
+  /** Master DOM-calibrated scroll progress [0..1] where k/8 lands squarely on chapter k. */
   progress: number;
   /** Scene 01: Hero orbital expansion and ring separation [0..1]. */
   heroExpand: number;
@@ -12,7 +12,7 @@ export interface CinemaState {
   sphereMorph: number;
   /** Scene 01 -> 02: Camera pass-through ring spread [0..1]. */
   ringPassThrough: number;
-  /** Scene 02: Particle swarm assembly into structured brand constellation [0..1]. */
+  /** Scene 02: Unified agency ecosystem & constellation assembly [0..1]. */
   introConstellation: number;
   /** Scene 03: Sequential reveal of the 6 service sculptures [0..6]. */
   servicesProgress: number;
@@ -20,11 +20,13 @@ export interface CinemaState {
   networkBuild: number;
   /** Scene 05: Content & UGC 3D planes cinematic gallery fan-out [0..1]. */
   galleryUnfold: number;
-  /** Scene 06: Architectural geometric panels mechanical unfolding [0..1]. */
+  /** Scene 06: Architectural geometric panels & interactive build showcase unfold [0..1]. */
   archUnfold: number;
   /** Scene 07: Five process stages portal activation [0..5]. */
   processStage: number;
-  /** Scene 08: Grand convergence reconstructing the Maello orbital emblem [0..1]. */
+  /** Scene 08: Client Reviews 3D Five-Star trophy sculpture reveal [0..1]. */
+  reviewsReveal: number;
+  /** Scene 09: Grand convergence reconstructing the Maello orbital emblem [0..1]. */
   finaleConverge: number;
   /** Dynamic metallic tint blend: 0 = gold, 0.5 = emerald, 1 = dark chrome. */
   materialBlend: number;
@@ -37,14 +39,15 @@ export interface CinemaState {
 }
 
 export const SCENE_CHAPTERS = [
-  { id: 'scene-01', num: '01', label: 'Hero', start: 0.0, end: 0.14 },
-  { id: 'scene-02', num: '02', label: 'Who We Are', start: 0.14, end: 0.27 },
-  { id: 'scene-03', num: '03', label: 'Services', start: 0.27, end: 0.42 },
-  { id: 'scene-04', num: '04', label: 'Performance', start: 0.42, end: 0.56 },
-  { id: 'scene-05', num: '05', label: 'Content & UGC', start: 0.56, end: 0.7 },
-  { id: 'scene-06', num: '06', label: 'Build & Design', start: 0.7, end: 0.82 },
-  { id: 'scene-07', num: '07', label: 'How We Work', start: 0.82, end: 0.93 },
-  { id: 'scene-08', num: '08', label: 'Contact', start: 0.93, end: 1.0 },
+  { id: 'scene-01', num: '01', label: 'Hero' },
+  { id: 'scene-02', num: '02', label: 'Who We Are' },
+  { id: 'scene-03', num: '03', label: 'Services' },
+  { id: 'scene-04', num: '04', label: 'Performance' },
+  { id: 'scene-05', num: '05', label: 'Content & UGC' },
+  { id: 'scene-06', num: '06', label: 'Build & Design' },
+  { id: 'scene-07', num: '07', label: 'How We Work' },
+  { id: 'reviews', num: '08', label: 'Reviews' },
+  { id: 'scene-08', num: '09', label: 'Contact' },
 ] as const;
 
 export function createInitialCinemaState(): CinemaState {
@@ -59,6 +62,7 @@ export function createInitialCinemaState(): CinemaState {
     galleryUnfold: 0,
     archUnfold: 0,
     processStage: 0,
+    reviewsReveal: 0,
     finaleConverge: 0,
     materialBlend: 0,
     fovOffset: 0,
@@ -68,8 +72,76 @@ export function createInitialCinemaState(): CinemaState {
 }
 
 /**
- * Creates one coordinated GSAP ScrollTrigger master timeline driving all 8 scenes
- * imperatively on `state` with reversible forward/backward scrubbing.
+ * Computes exact scrollY anchors for all 9 sections in the live DOM so that
+ * whenever any writing section is vertically centered in the viewport,
+ * normalized progress hits `k / 8` with zero drift across any viewport size.
+ */
+function measureSectionAnchors(container: HTMLElement): number[] {
+  const vh = window.innerHeight || 1;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  const count = SCENE_CHAPTERS.length;
+  const anchors: number[] = [];
+
+  for (let i = 0; i < count; i++) {
+    if (i === 0) {
+      anchors.push(0);
+      continue;
+    }
+    if (i === count - 1) {
+      anchors.push(maxScroll);
+      continue;
+    }
+
+    const sec = container.querySelector<HTMLElement>(`#${SCENE_CHAPTERS[i].id}`);
+    if (sec) {
+      const rect = sec.getBoundingClientRect();
+      const docTop = rect.top + window.scrollY;
+      const centeredY = docTop + rect.height * 0.5 - vh * 0.5;
+      anchors.push(Math.max(0, Math.min(maxScroll, centeredY)));
+    } else {
+      anchors.push((i / (count - 1)) * maxScroll);
+    }
+  }
+
+  // Enforce strict monotonic ordering for clean interpolation
+  for (let i = 1; i < anchors.length; i++) {
+    if (anchors[i] <= anchors[i - 1]) {
+      anchors[i] = anchors[i - 1] + 1;
+    }
+  }
+
+  return anchors;
+}
+
+function mapScrollToCalibratedProgress(scrollY: number, anchors: number[]): number {
+  const lastIdx = anchors.length - 1;
+  if (lastIdx <= 0) return 0;
+  if (scrollY <= anchors[0]) return 0;
+  if (scrollY >= anchors[lastIdx]) return 1;
+
+  for (let i = 0; i < lastIdx; i++) {
+    const a = anchors[i];
+    const b = anchors[i + 1];
+    if (scrollY >= a && scrollY <= b) {
+      const localT = (scrollY - a) / Math.max(1, b - a);
+      return (i + localT) / lastIdx;
+    }
+  }
+
+  return 1;
+}
+
+export interface MasterTimelineHandle {
+  timeline: gsap.core.Timeline;
+  trigger: ScrollTrigger;
+  refresh: () => void;
+  cleanup: () => void;
+}
+
+/**
+ * Creates one coordinated GSAP timeline (0..80, 10 units per chapter) synced
+ * to the live DOM section centers via ScrollTrigger so every 3D centerpiece
+ * reaches full scale and exact framing the instant its text enters view.
  */
 export function createMasterScrollTimeline(
   container: HTMLElement,
@@ -77,93 +149,130 @@ export function createMasterScrollTimeline(
   onSceneChange?: (sceneIndex: number) => void,
   onVelocity?: (velocity: number) => void,
   reducedMotion = false
-): gsap.core.Timeline {
+): MasterTimelineHandle {
   let lastScene = -1;
+  let anchors = measureSectionAnchors(container);
 
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: {
-      trigger: container,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: reducedMotion ? 0.2 : 1.05,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        state.progress = self.progress;
-        onVelocity?.(reducedMotion ? 0 : self.getVelocity());
+  // Master paused GSAP timeline driven imperatively to DOM-calibrated progress [0..1]
+  // Timeline total duration = 80: Scene k sits cleanly at time t = k * 10.
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 
-        const idx = SCENE_CHAPTERS.findIndex(
-          (ch, i) =>
-            self.progress >= ch.start && (self.progress < ch.end || i === SCENE_CHAPTERS.length - 1)
-        );
-        const resolved = idx === -1 ? 0 : idx;
-        if (resolved !== lastScene) {
-          lastScene = resolved;
-          onSceneChange?.(resolved);
-        }
-      },
+  // Beat 0 -> 1 (t = 0..10): Hero expansion & ring dive, Scene 02 Ecosystem assembles BEFORE t = 10
+  tl.to(state, { heroExpand: 1, duration: 8.5, ease: 'power2.inOut' }, 0)
+    .to(state, { sphereMorph: 1, duration: 7.5, ease: 'sine.inOut' }, 0.8)
+    .to(state, { ringPassThrough: 1, duration: 8.0, ease: 'power2.in' }, 1.2)
+    .to(state, { fovOffset: reducedMotion ? 0 : 7, duration: 5.0, ease: 'power2.inOut' }, 2.0)
+    .to(state, { fovOffset: 0, duration: 3.0, ease: 'power2.out' }, 7.0)
+    .to(state, { introConstellation: 1, duration: 6.0, ease: 'power2.out' }, 3.2)
+    .to(state, { materialBlend: 0.45, emeraldLight: 1.9, duration: 6.0, ease: 'sine.inOut' }, 4.0);
+
+  // Beat 1 -> 2 (t = 10..20): All 6 realistic service sculptures fly into formation BEFORE t = 20
+  tl.to(state, { servicesProgress: 6, duration: 7.5, ease: 'power1.out' }, 11.8)
+    .to(state, { materialBlend: 0.2, goldLight: 2.0, duration: 5.0, ease: 'sine.inOut' }, 14.0)
+    .to(state, { emeraldLight: 1.85, duration: 4.0, ease: 'sine.inOut' }, 16.0);
+
+  // Beat 2 -> 3 (t = 20..30): Performance Marketing 3D Attribution Network builds BEFORE t = 30
+  tl.to(state, { networkBuild: 1, duration: 6.8, ease: 'power2.out' }, 22.4)
+    .to(
+      state,
+      { fovOffset: reducedMotion ? 0 : -2.5, emeraldLight: 2.45, goldLight: 1.75, duration: 6.0 },
+      24.0
+    )
+    .to(state, { fovOffset: 0, duration: 3.5 }, 31.5);
+
+  // Beat 3 -> 4 (t = 30..40): Content & UGC 3D Creator Media Gallery fans out BEFORE t = 40
+  tl.to(state, { galleryUnfold: 1, duration: 6.8, ease: 'power2.inOut' }, 32.5).to(
+    state,
+    { materialBlend: 0.15, goldLight: 2.2, emeraldLight: 1.35, duration: 6.5 },
+    33.5
+  );
+
+  // Beat 4 -> 5 (t = 40..50): Build & Create Architectural Pavilion unfolds BEFORE t = 50
+  tl.to(state, { archUnfold: 1, duration: 6.8, ease: 'power3.inOut' }, 42.5).to(
+    state,
+    { materialBlend: 0.85, goldLight: 1.65, emeraldLight: 1.7, duration: 6.5 },
+    43.5
+  );
+
+  // Beat 5 -> 6 (t = 50..60..64): 5-Stage Process Portals illuminate across Scene 07
+  tl.to(state, { processStage: 5, duration: 10.5, ease: 'none' }, 52.5)
+    .to(
+      state,
+      { fovOffset: reducedMotion ? 0 : 4.5, goldLight: 2.05, emeraldLight: 1.95, duration: 6.0 },
+      54.5
+    )
+    .to(state, { fovOffset: 0, duration: 4.0 }, 61.5);
+
+  // Beat 6 -> 7 (t = 60..70): Client Reviews 3D Five-Star Gold Sculpture assembles BEFORE t = 70
+  tl.to(state, { reviewsReveal: 1, duration: 6.5, ease: 'power2.out' }, 62.8).to(
+    state,
+    { materialBlend: 0.1, goldLight: 2.35, emeraldLight: 1.5, duration: 6.0 },
+    63.5
+  );
+
+  // Beat 7 -> 8 (t = 70..80): Grand Multiverse Convergence reconstructs BEFORE t = 80
+  tl.to(state, { finaleConverge: 1, duration: 7.2, ease: 'power3.inOut' }, 72.0).to(
+    state,
+    { materialBlend: 0, goldLight: 2.45, emeraldLight: 1.45, duration: 6.5 },
+    72.8
+  );
+
+  tl.set(state, {}, 80);
+
+  const syncFromScroll = (velocity: number) => {
+    const calibrated = mapScrollToCalibratedProgress(window.scrollY, anchors);
+    state.progress = calibrated;
+    tl.progress(calibrated);
+    onVelocity?.(reducedMotion ? 0 : velocity);
+
+    const lastIdx = SCENE_CHAPTERS.length - 1;
+    const resolved = Math.min(lastIdx, Math.max(0, Math.round(calibrated * lastIdx)));
+    if (resolved !== lastScene) {
+      lastScene = resolved;
+      onSceneChange?.(resolved);
+    }
+  };
+
+  const trigger = ScrollTrigger.create({
+    trigger: container,
+    start: 'top top',
+    end: 'bottom bottom',
+    invalidateOnRefresh: true,
+    onRefresh: () => {
+      anchors = measureSectionAnchors(container);
+      syncFromScroll(0);
+    },
+    onUpdate: (self) => {
+      syncFromScroll(self.getVelocity());
     },
   });
 
-  // Scene 01 (0 -> 14): Hero orbital expansion, vertex morph, camera dive through rings
-  tl.to(state, { heroExpand: 1, duration: 12, ease: 'power2.inOut' }, 0)
-    .to(state, { sphereMorph: 1, duration: 11, ease: 'sine.inOut' }, 1.5)
-    .to(state, { ringPassThrough: 1, duration: 12, ease: 'power2.in' }, 2.5)
-    .to(state, { fovOffset: reducedMotion ? 0 : 9, duration: 9, ease: 'power2.inOut' }, 4)
-    .to(state, { fovOffset: 0, duration: 6, ease: 'power2.out' }, 13);
+  const refresh = () => {
+    anchors = measureSectionAnchors(container);
+    ScrollTrigger.refresh();
+    syncFromScroll(0);
+  };
 
-  // Scene 02 (14 -> 27): Particle swarm assembles into structured 3D constellation
-  tl.to(state, { introConstellation: 1, duration: 11, ease: 'power2.inOut' }, 13).to(
-    state,
-    { materialBlend: 0.45, emeraldLight: 1.85, duration: 10, ease: 'sine.inOut' },
-    15
-  );
+  const resizeObserver =
+    typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          anchors = measureSectionAnchors(container);
+          syncFromScroll(0);
+        })
+      : null;
+  resizeObserver?.observe(container);
 
-  // Scene 03 (27 -> 42): 6 service sculptures enter sequentially & shift metallic tones
-  tl.to(state, { servicesProgress: 6, duration: 16, ease: 'none' }, 26)
-    .to(state, { materialBlend: 0.2, goldLight: 1.9, duration: 7, ease: 'sine.inOut' }, 28)
-    .to(state, { materialBlend: 0.65, emeraldLight: 2.1, duration: 7, ease: 'sine.inOut' }, 35);
+  // Initial sync at load
+  syncFromScroll(0);
 
-  // Scene 04 (42 -> 56): Performance Marketing 3D attribution network builds & pulses
-  tl.to(state, { networkBuild: 1, duration: 11, ease: 'power2.out' }, 41)
-    .to(
-      state,
-      { fovOffset: reducedMotion ? 0 : -3, emeraldLight: 2.5, goldLight: 1.7, duration: 10 },
-      43
-    )
-    .to(state, { fovOffset: 0, duration: 5 }, 53);
-
-  // Scene 05 (56 -> 70): Content & UGC 3D editorial planes fan out into a depth gallery
-  tl.to(state, { galleryUnfold: 1, duration: 11, ease: 'power2.inOut' }, 55).to(
-    state,
-    { materialBlend: 0.15, goldLight: 2.2, emeraldLight: 1.2, duration: 10 },
-    57
-  );
-
-  // Scene 06 (70 -> 82): Web, Events & Design architectural geometry mechanically unfolds
-  tl.to(state, { archUnfold: 1, duration: 10, ease: 'power3.inOut' }, 69).to(
-    state,
-    { materialBlend: 0.9, goldLight: 1.5, emeraldLight: 1.6, duration: 9 },
-    71
-  );
-
-  // Scene 07 (82 -> 93): Camera flies through 5 sequential 3D process portals
-  tl.to(state, { processStage: 5, duration: 12, ease: 'none' }, 81)
-    .to(
-      state,
-      { fovOffset: reducedMotion ? 0 : 6, goldLight: 2.0, emeraldLight: 1.9, duration: 7 },
-      83
-    )
-    .to(state, { fovOffset: 0, duration: 5 }, 90);
-
-  // Scene 08 (93 -> 100): Grand convergence reconstructing the Maello orbital emblem
-  tl.to(state, { finaleConverge: 1, duration: 8, ease: 'power3.inOut' }, 92).to(
-    state,
-    { materialBlend: 0, goldLight: 2.4, emeraldLight: 1.4, duration: 7 },
-    93
-  );
-
-  tl.set(state, {}, 100);
-
-  return tl;
+  return {
+    timeline: tl,
+    trigger,
+    refresh,
+    cleanup: () => {
+      resizeObserver?.disconnect();
+      trigger.kill();
+      tl.kill();
+    },
+  };
 }

@@ -18,14 +18,15 @@ export function AtmosphereController() {
 
   const stops = useMemo<AtmosphereStop[]>(
     () => [
-      { progress: 0.0, color: new THREE.Color('#080a08') }, // Hero: Obsidian
-      { progress: 0.18, color: new THREE.Color('#081611') }, // Intro: Obsidian & Emerald
-      { progress: 0.34, color: new THREE.Color('#09130f') }, // Services: Deep Forest Slate
-      { progress: 0.49, color: new THREE.Color('#0b2419') }, // Performance: Deep Emerald Forest
-      { progress: 0.63, color: new THREE.Color('#0b1713') }, // Content: Dark Emerald & Charcoal
-      { progress: 0.76, color: new THREE.Color('#0e1412') }, // Build & Design: Dark Chrome & Forest
-      { progress: 0.87, color: new THREE.Color('#0a120f') }, // Process Corridor: Obsidian Forest
-      { progress: 0.97, color: new THREE.Color('#191208') }, // Contact: Warm Amber & Obsidian
+      { progress: 0.0, color: new THREE.Color('#080a08') }, // 01 Hero: Obsidian
+      { progress: 0.125, color: new THREE.Color('#081611') }, // 02 Who We Are: Obsidian & Emerald
+      { progress: 0.25, color: new THREE.Color('#09130f') }, // 03 Services: Deep Forest Slate
+      { progress: 0.375, color: new THREE.Color('#0b2419') }, // 04 Performance: Deep Emerald Forest
+      { progress: 0.5, color: new THREE.Color('#0b1713') }, // 05 Content: Dark Emerald & Charcoal
+      { progress: 0.625, color: new THREE.Color('#0e1412') }, // 06 Build & Design: Dark Chrome & Forest
+      { progress: 0.75, color: new THREE.Color('#0a120f') }, // 07 Process Corridor: Obsidian Forest
+      { progress: 0.875, color: new THREE.Color('#131109') }, // 08 Reviews: Warm Obsidian Gold
+      { progress: 1.0, color: new THREE.Color('#191208') }, // 09 Contact: Warm Amber & Obsidian
     ],
     []
   );
