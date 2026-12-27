@@ -75,9 +75,10 @@ body {
   font-family: 'Playfair Display', Georgia, serif;
 }
 
-/* Luxury obsidian-emerald architectural glass surface */
+/* Luxury obsidian-emerald architectural glass surface with smoked specular sheen */
 .maello-glass-panel {
   position: relative;
+  overflow: hidden;
   background: linear-gradient(145deg, rgba(14, 21, 17, 0.78) 0%, rgba(8, 10, 9, 0.88) 100%);
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
@@ -86,6 +87,27 @@ body {
     0 32px 96px rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+}
+
+.maello-glass-panel::after,
+.maello-glass-emerald::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(221, 182, 83, 0.085),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.maello-glass-panel:hover::after,
+.maello-glass-emerald:hover::after {
+  opacity: 1;
 }
 
 .maello-glass-panel::before {
@@ -110,6 +132,7 @@ body {
 
 .maello-glass-emerald {
   position: relative;
+  overflow: hidden;
   background: linear-gradient(145deg, rgba(13, 44, 30, 0.84) 0%, rgba(7, 19, 14, 0.9) 100%);
   border: 1px solid rgba(23, 169, 103, 0.28);
   box-shadow:
@@ -117,6 +140,31 @@ body {
     0 32px 96px rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+}
+
+/* Luxury metallic sheen sweep on primary CTAs */
+.maello-cta-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.maello-cta-shimmer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 75%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.maello-cta-shimmer:hover::before {
+  transform: translateX(130%);
 }
 
 /* Brushed champagne-gold foil luxury surface for Scene 08 CTA */

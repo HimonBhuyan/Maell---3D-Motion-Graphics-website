@@ -83,15 +83,18 @@ class WebGLErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
 /**
  * Dynamic lights following the camera along the Z-corridor and shifting intensity
- * with GSAP scroll cues so every 3D scene receives cinematic key & rim lighting.
+ * with GSAP scroll cues, plus a subtle cursor-tracking 3D specular rim light that
+ * glides across brushed titanium, OLED displays, and gold bevels in real time.
  */
 function DynamicLighting() {
   const goldLightRef = useRef<THREE.PointLight>(null);
   const emeraldLightRef = useRef<THREE.PointLight>(null);
+  const cursorLightRef = useRef<THREE.PointLight>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const { goldLight, emeraldLight } = scrollStore.cinema;
+    const { cinema, pointer, reducedMotion } = scrollStore;
+    const { goldLight, emeraldLight } = cinema;
     const cam = state.camera;
 
     if (goldLightRef.current) {
@@ -121,6 +124,30 @@ function DynamicLighting() {
         dt
       );
     }
+
+    if (cursorLightRef.current) {
+      const targetX = cam.position.x + (reducedMotion ? 0 : pointer.x * 4.2);
+      const targetY = cam.position.y + (reducedMotion ? 0.5 : pointer.y * 2.8);
+      const targetZ = cam.position.z - 3.8;
+      cursorLightRef.current.position.x = THREE.MathUtils.damp(
+        cursorLightRef.current.position.x,
+        targetX,
+        7,
+        dt
+      );
+      cursorLightRef.current.position.y = THREE.MathUtils.damp(
+        cursorLightRef.current.position.y,
+        targetY,
+        7,
+        dt
+      );
+      cursorLightRef.current.position.z = THREE.MathUtils.damp(
+        cursorLightRef.current.position.z,
+        targetZ,
+        7,
+        dt
+      );
+    }
   });
 
   return (
@@ -130,6 +157,7 @@ function DynamicLighting() {
       <directionalLight position={[-6, 4.5, -5]} intensity={0.68} color="#cce8da" />
       <pointLight ref={goldLightRef} color="#ddb653" distance={30} decay={2} intensity={24} />
       <pointLight ref={emeraldLightRef} color="#17a967" distance={30} decay={2} intensity={16} />
+      <pointLight ref={cursorLightRef} color="#fff2cf" distance={14} decay={2} intensity={10} />
     </>
   );
 }

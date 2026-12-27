@@ -244,3 +244,58 @@ export function createPortalUniforms(primaryHex: string) {
     uPrimaryColor: { value: new THREE.Color(primaryHex) },
   };
 }
+
+/**
+ * 5. STUDIO CAUSTIC REFLECTION STAGE SHADER
+ * Grounds every 3D showcase over an invisible obsidian glass floor with soft
+ * emerald/gold specular pool bounce and fine architectural calibration rings.
+ */
+export const STAGE_GLOW_VERTEX = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const STAGE_GLOW_FRAGMENT = /* glsl */ `
+  uniform float uTime;
+  uniform float uMotionScale;
+  uniform vec3 uAccentColor;
+  uniform float uOpacity;
+
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+    if (r > 1.0) discard;
+
+    float angle = atan(p.y, p.x);
+    float t = uTime * uMotionScale;
+
+    // Soft studio caustic bounce pool
+    float corePool = exp(-r * r * 3.8);
+    // Fine concentric architectural calibration rings
+    float ring1 = smoothstep(0.014, 0.0, abs(r - 0.56));
+    float ring2 = smoothstep(0.01, 0.0, abs(r - 0.84));
+    // Subtle rotating compass tick arc on outer ring
+    float arcSweep = smoothstep(0.45, 0.98, cos(angle * 2.0 - t * 0.45));
+    float outerFade = 1.0 - smoothstep(0.75, 1.0, r);
+
+    vec3 gold = vec3(0.89, 0.72, 0.32);
+    vec3 col = mix(uAccentColor, gold, ring1 * 0.8 + ring2 * arcSweep);
+    float alpha = (corePool * 0.28 + ring1 * 0.28 + ring2 * (0.12 + arcSweep * 0.25)) * outerFade * uOpacity;
+
+    gl_FragColor = vec4(col * 1.15, clamp(alpha, 0.0, 0.55));
+  }
+`;
+
+export function createStageGlowUniforms(accentHex = '#17a967', opacity = 0.85) {
+  return {
+    uTime: { value: 0 },
+    uMotionScale: { value: 1 },
+    uAccentColor: { value: new THREE.Color(accentHex) },
+    uOpacity: { value: opacity },
+  };
+}

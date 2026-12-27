@@ -72,6 +72,18 @@ export function HomePage() {
     [soundscape]
   );
 
+  const handleNavigateService = useCallback(
+    (delta: -1 | 1) => {
+      soundscape.playInteraction();
+      setFocusedServiceIdx((prev) => {
+        const next = (prev + delta + SERVICES.length) % SERVICES.length;
+        setFocusedServiceStore(next);
+        return next;
+      });
+    },
+    [soundscape]
+  );
+
   const handleJumpToService = useCallback(
     (index: number) => {
       soundscape.playInteraction();
@@ -151,6 +163,9 @@ export function HomePage() {
 
       <ServiceDetailDrawer
         service={focusedService}
+        index={focusedServiceIdx}
+        total={SERVICES.length}
+        onNavigate={handleNavigateService}
         onClose={handleReleaseServiceFocus}
         onStartBrief={(title) => {
           handleReleaseServiceFocus();
@@ -188,6 +203,24 @@ export function HomePage() {
           </a>
         </div>
       )}
+
+      {/* Minimal Bottom-Left Cinema Telemetry HUD (Desktop) */}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed bottom-5 left-6 z-30 hidden items-center gap-3 rounded-full border border-white/[0.08] bg-[#080a08]/70 px-4 py-2 text-[10px] font-semibold tracking-[0.22em] text-[#b4bdb4] uppercase backdrop-blur-xl lg:flex"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-[#17a967] shadow-[0_0_10px_rgba(23,169,103,0.9)]" />
+        <span className="text-[#ddb653]">
+          {(SCENE_CHAPTERS[activeScene] ?? SCENE_CHAPTERS[0]).num} / 0{SCENE_CHAPTERS.length}
+        </span>
+        <span className="text-[#f5f5f0]">
+          {(SCENE_CHAPTERS[activeScene] ?? SCENE_CHAPTERS[0]).label}
+        </span>
+        <span className="h-3 w-px bg-white/15" aria-hidden="true" />
+        <span className="text-[#8e988e]">
+          {focusedService ? 'Drag 360° · ← → Switch · Esc Exit' : 'Scroll or Drag 3D'}
+        </span>
+      </div>
 
       {/* Minimal Right-edge Chapter Dots */}
       <aside
@@ -261,7 +294,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => smoothScrollTo('#scene-02')}
                   data-cursor="EXPLORE"
-                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17a967] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_0_28px_rgba(23,169,103,0.28)] transition-all hover:scale-105 hover:bg-[#1ec478]"
+                  className="maello-cta-shimmer inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17a967] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_0_28px_rgba(23,169,103,0.28)] transition-all hover:scale-105 hover:bg-[#1ec478]"
                 >
                   Begin 3D Journey
                   <ArrowDown className="h-4 w-4" />
@@ -270,7 +303,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => handleOpenBrief()}
                   data-cursor="BOOK"
-                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#ddb653]/50 bg-[#080a08]/65 px-7 py-3 text-sm font-semibold text-[#ddb653] backdrop-blur-md transition-all hover:border-[#ddb653] hover:bg-[#ddb653]/14"
+                  className="maello-cta-shimmer inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#ddb653]/50 bg-[#080a08]/65 px-7 py-3 text-sm font-semibold text-[#ddb653] backdrop-blur-md transition-all hover:border-[#ddb653] hover:bg-[#ddb653]/14"
                 >
                   Start a Brief
                   <ArrowUpRight className="h-4 w-4" />
@@ -309,6 +342,7 @@ export function HomePage() {
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
+              onMouseMove={updateCardSheen}
               className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
@@ -333,8 +367,10 @@ export function HomePage() {
                     key={s.number}
                     type="button"
                     onClick={() => handleJumpToService(idx)}
+                    onMouseEnter={() => setHoveredService(idx)}
+                    onMouseLeave={() => setHoveredService(-1)}
                     data-cursor="INSPECT"
-                    className="cursor-pointer rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3 py-1 transition-colors hover:border-[#ddb653] hover:bg-[#113b29]/80"
+                    className="cursor-pointer rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3 py-1 transition-all hover:scale-105 hover:border-[#ddb653] hover:bg-[#113b29]/85"
                   >
                     {s.number} · {s.title}
                   </button>
@@ -349,6 +385,7 @@ export function HomePage() {
           <div className="mx-auto w-full max-w-7xl">
             <div
               data-panel-reveal
+              onMouseMove={updateCardSheen}
               className={`maello-glass-panel pointer-events-auto max-w-lg rounded-3xl p-6 transition-opacity duration-300 sm:p-8 ${
                 focusedService ? 'opacity-20 lg:pointer-events-none' : 'opacity-100'
               }`}
@@ -412,6 +449,7 @@ export function HomePage() {
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
+              onMouseMove={updateCardSheen}
               className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -489,6 +527,7 @@ export function HomePage() {
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
+              onMouseMove={updateCardSheen}
               className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
@@ -566,6 +605,7 @@ export function HomePage() {
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
+              onMouseMove={updateCardSheen}
               className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
@@ -627,6 +667,7 @@ export function HomePage() {
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
+              onMouseMove={updateCardSheen}
               className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">

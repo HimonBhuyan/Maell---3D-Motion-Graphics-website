@@ -472,6 +472,54 @@ export function OrbitalEmblem() {
         />
       </mesh>
 
+      {/* Delicate Astrophysical Relativistic Polar Plasma Jets (North & South Poles) */}
+      <group rotation={[-0.14, 0, -0.22]}>
+        <mesh position={[0, 2.05, 0]}>
+          <coneGeometry args={[0.42, 3.1, 24, 1, true]} />
+          <meshBasicMaterial
+            color="#35c985"
+            transparent
+            opacity={0.045}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        <mesh position={[0, 1.75, 0]}>
+          <coneGeometry args={[0.14, 2.4, 18, 1, true]} />
+          <meshBasicMaterial
+            color="#f5d98a"
+            transparent
+            opacity={0.075}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        <mesh position={[0, -2.05, 0]} rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[0.42, 3.1, 24, 1, true]} />
+          <meshBasicMaterial
+            color="#35c985"
+            transparent
+            opacity={0.045}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        <mesh position={[0, -1.75, 0]} rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[0.14, 2.4, 18, 1, true]} />
+          <meshBasicMaterial
+            color="#f5d98a"
+            transparent
+            opacity={0.075}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      </group>
+
       {/* Main Relativistic Silky Accretion Disk */}
       <mesh ref={mainDiskRef} rotation={[Math.PI * 0.4, -0.22, 0]}>
         <ringGeometry args={[0.8, 3.05, 160, 4]} />

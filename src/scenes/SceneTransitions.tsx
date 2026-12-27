@@ -26,12 +26,72 @@ import {
   createConduitUniforms,
   createEtchedSlabUniforms,
   createPortalUniforms,
+  createStageGlowUniforms,
   ETCHED_SLAB_FRAGMENT,
   ETCHED_SLAB_VERTEX,
   PORTAL_FRAGMENT,
   PORTAL_VERTEX,
+  STAGE_GLOW_FRAGMENT,
+  STAGE_GLOW_VERTEX,
 } from '../shaders/sceneShaders';
 import { getPbrTextures } from '../utils/pbrTextures';
+
+const SERVICE_SHORT_LABELS = [
+  '01 · Performance',
+  '02 · Social Media',
+  '03 · UGC Videos',
+  '04 · Websites',
+  '05 · Brand Events',
+  '06 · Graphic Design',
+] as const;
+
+const PROCESS_SHORT_LABELS = [
+  '01 · Discovery',
+  '02 · Strategy',
+  '03 · Create',
+  '04 · Launch',
+  '05 · Scale',
+] as const;
+
+/**
+ * Reusable invisible-glass studio caustic reflection disc placed under each 3D
+ * showcase so models look physically grounded like a Cinema4D studio render.
+ */
+function StudioReflectionStage({
+  accent = '#17a967',
+  y = -1.78,
+  radius = 2.4,
+  opacity = 0.8,
+}: {
+  accent?: string;
+  y?: number;
+  radius?: number;
+  opacity?: number;
+}) {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => createStageGlowUniforms(accent, opacity), [accent, opacity]);
+
+  useFrame((state) => {
+    if (!matRef.current) return;
+    matRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+    matRef.current.uniforms.uMotionScale.value = scrollStore.reducedMotion ? 0.08 : 1;
+  });
+
+  return (
+    <mesh position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[radius * 2, radius * 2]} />
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={STAGE_GLOW_VERTEX}
+        fragmentShader={STAGE_GLOW_FRAGMENT}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </mesh>
+  );
+}
 
 /* ============================================================================
  * SCENE 02 — WHO WE ARE ("One agency. Everything your brand needs.")
@@ -64,7 +124,7 @@ function AgencyEcosystemCore() {
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const { cinema, pointer, reducedMotion } = scrollStore;
+    const { cinema, pointer, reducedMotion, dragOrbit, hoveredService } = scrollStore;
     const motionMult = reducedMotion ? 0.08 : 1;
     const isMobile = state.size.width < 768;
 
@@ -80,9 +140,19 @@ function AgencyEcosystemCore() {
       groupRef.current.scale.setScalar(
         THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 5.5, dt)
       );
-      groupRef.current.rotation.y =
-        Math.sin(t * 0.22) * 0.2 * motionMult + (reducedMotion ? 0 : pointer.x * 0.24);
-      groupRef.current.rotation.x = 0.16 + (reducedMotion ? 0 : pointer.y * 0.16);
+      groupRef.current.rotation.y = THREE.MathUtils.damp(
+        groupRef.current.rotation.y,
+        Math.sin(t * 0.22) * 0.2 * motionMult +
+          (reducedMotion ? 0 : pointer.x * 0.24 + dragOrbit.x * 1.45),
+        5,
+        dt
+      );
+      groupRef.current.rotation.x = THREE.MathUtils.damp(
+        groupRef.current.rotation.x,
+        0.16 + (reducedMotion ? 0 : pointer.y * 0.16 + dragOrbit.y * 0.7),
+        5,
+        dt
+      );
     }
 
     if (coreShellRef.current) {
@@ -101,13 +171,19 @@ function AgencyEcosystemCore() {
 
     satRefs.current.forEach((sat, idx) => {
       if (!sat) return;
-      sat.rotation.y -= delta * 0.45 * motionMult;
-      sat.position.y = satellites[idx].yOffset + Math.sin(t * 1.3 * motionMult + idx) * 0.06;
+      const isHighlighted = hoveredService === idx;
+      sat.rotation.y -= delta * (isHighlighted ? 1.15 : 0.45) * motionMult;
+      sat.position.y =
+        satellites[idx].yOffset +
+        Math.sin(t * 1.3 * motionMult + idx) * 0.06 +
+        (isHighlighted ? 0.16 : 0);
+      sat.scale.setScalar(THREE.MathUtils.damp(sat.scale.x, isHighlighted ? 1.42 : 1.0, 6.5, dt));
     });
   });
 
   return (
     <group ref={groupRef} position={[-1.65, 0, -14.0]} scale={0.35}>
+      <StudioReflectionStage accent="#17a967" y={-1.55} radius={2.35} opacity={0.85} />
       {/* Central Unified Maello Agency Core */}
       <mesh>
         <sphereGeometry args={[0.52, 32, 32]} />
@@ -358,6 +434,7 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
   const itemRefs = useRef<(THREE.Group | null)[]>([]);
   const focusRingRefs = useRef<(THREE.Mesh | null)[]>([]);
   const auraMatsRef = useRef<(THREE.ShaderMaterial | null)[]>([]);
+  const tagElsRef = useRef<(HTMLDivElement | null)[]>([]);
   const focusLightRef = useRef<THREE.PointLight>(null);
   const localHovered = useRef(-1);
 
@@ -431,6 +508,18 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
           6,
           dt
         );
+      }
+
+      const tagEl = tagElsRef.current[i];
+      if (tagEl) {
+        const p = cinema.progress;
+        const sceneVis =
+          focusedService !== -1 || isMobile
+            ? 0
+            : THREE.MathUtils.smoothstep(p, 0.19, 0.23) *
+              (1 - THREE.MathUtils.smoothstep(p, 0.28, 0.32));
+        tagEl.style.opacity = (sceneVis * (isHovered ? 1 : 0.82)).toFixed(3);
+        tagEl.style.visibility = sceneVis > 0.02 ? 'visible' : 'hidden';
       }
     });
 
@@ -522,6 +611,35 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
           {i === 3 && <WebsiteDevModel />}
           {i === 4 && <BrandEventsModel />}
           {i === 5 && <GraphicDesignModel />}
+
+          <Html
+            position={[0, -1.06, 0.12]}
+            center
+            distanceFactor={9.5}
+            style={{ pointerEvents: 'none' }}
+          >
+            <div
+              ref={(el) => {
+                tagElsRef.current[i] = el;
+              }}
+              style={{ opacity: 0, visibility: 'hidden' }}
+              className="rounded-full border border-[#ddb653]/40 bg-[#080e0b]/88 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] whitespace-nowrap text-[#f5f5f0] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.65)] backdrop-blur-md"
+            >
+              {SERVICE_SHORT_LABELS[i]}
+            </div>
+          </Html>
+
+          <Html position={[0, -1.06, 0.12]} center distanceFactor={9.5} style={{ pointerEvents: 'none' }}>
+            <div
+              ref={(el) => {
+                tagElsRef.current[i] = el;
+              }}
+              style={{ opacity: 0, visibility: 'hidden' }}
+              className="rounded-full border border-[#ddb653]/40 bg-[#080e0b]/88 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] whitespace-nowrap text-[#f5f5f0] uppercase shadow-[0_6px_18px_rgba(0,0,0,0.65)] backdrop-blur-md"
+            >
+              {SERVICE_SHORT_LABELS[i]}
+            </div>
+          </Html>
         </group>
       ))}
     </group>
@@ -619,7 +737,15 @@ function PerformanceNetwork() {
         dt
       );
       groupRef.current.rotation.y =
-        t * 0.14 * motionMult + build * 0.65 + (reducedMotion ? 0 : pointer.x * 0.18);
+        t * 0.14 * motionMult +
+        build * 0.65 +
+        (reducedMotion ? 0 : pointer.x * 0.18 + scrollStore.dragOrbit.x * 1.4);
+      groupRef.current.rotation.x = THREE.MathUtils.damp(
+        groupRef.current.rotation.x,
+        reducedMotion ? 0 : pointer.y * 0.1 + scrollStore.dragOrbit.y * 0.65,
+        5,
+        dt
+      );
       const targetScale = (0.3 + build * 0.72) * (isMobile ? 0.74 : 0.98);
       groupRef.current.scale.setScalar(
         THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 5.5, dt)
@@ -658,6 +784,7 @@ function PerformanceNetwork() {
 
   return (
     <group ref={groupRef} position={[-1.75, 0.05, -42.0]} scale={0.3}>
+      <StudioReflectionStage accent="#17a967" y={-2.05} radius={2.45} opacity={0.9} />
       {/* Machined Brushed-Gold & Obsidian Central Ad Attribution Hub */}
       <mesh>
         <octahedronGeometry args={[0.42, 1]} />
@@ -1027,9 +1154,13 @@ function ContentGallery3D({ onSelectMedia }: ContentGallery3DProps) {
       grp.position.y = THREE.MathUtils.damp(grp.position.y, targetY, 5.2, dt);
       grp.position.z = THREE.MathUtils.damp(grp.position.z, targetZ, 5.2, dt);
 
-      const targetRotY = -arcAngle * 0.65 - 0.16 + (reducedMotion ? 0 : pointer.x * 0.16);
+      const targetRotY =
+        -arcAngle * 0.65 -
+        0.16 +
+        (reducedMotion ? 0 : pointer.x * 0.16 + scrollStore.dragOrbit.x * 0.6);
       const targetRotX =
-        (reducedMotion ? 0 : pointer.y * 0.1) + Math.cos(t * 0.5 + i) * 0.035 * motionMult;
+        (reducedMotion ? 0 : pointer.y * 0.1 + scrollStore.dragOrbit.y * 0.35) +
+        Math.cos(t * 0.5 + i) * 0.035 * motionMult;
       grp.rotation.y = THREE.MathUtils.damp(grp.rotation.y, targetRotY, 5, dt);
       grp.rotation.x = THREE.MathUtils.damp(grp.rotation.x, targetRotX, 5, dt);
 
@@ -1040,6 +1171,9 @@ function ContentGallery3D({ onSelectMedia }: ContentGallery3DProps) {
 
   return (
     <group>
+      <group position={[1.85, 0, -56.0]}>
+        <StudioReflectionStage accent="#ddb653" y={-1.88} radius={2.6} opacity={0.78} />
+      </group>
       {/* Subtle Illuminated Creator Studio Halo Framing the Gallery Wall */}
       <mesh ref={haloRef} position={[1.85, 0, -57.3]} scale={0.35}>
         <torusGeometry args={[2.18, 0.022, 16, 96]} />
@@ -1124,10 +1258,20 @@ function ArchitecturalUnfold() {
     if (rootRef.current) {
       const targetX = isMobile ? 0.0 : -1.75;
       rootRef.current.position.x = THREE.MathUtils.damp(rootRef.current.position.x, targetX, 5, dt);
-      rootRef.current.rotation.y =
-        Math.sin(t * 0.25) * 0.28 * motionMult + (reducedMotion ? 0 : pointer.x * 0.22);
-      rootRef.current.rotation.x =
-        Math.sin(t * 0.3) * 0.08 * motionMult + (reducedMotion ? 0 : pointer.y * 0.14);
+      rootRef.current.rotation.y = THREE.MathUtils.damp(
+        rootRef.current.rotation.y,
+        Math.sin(t * 0.25) * 0.28 * motionMult +
+          (reducedMotion ? 0 : pointer.x * 0.22 + scrollStore.dragOrbit.x * 1.45),
+        5,
+        dt
+      );
+      rootRef.current.rotation.x = THREE.MathUtils.damp(
+        rootRef.current.rotation.x,
+        Math.sin(t * 0.3) * 0.08 * motionMult +
+          (reducedMotion ? 0 : pointer.y * 0.14 + scrollStore.dragOrbit.y * 0.65),
+        5,
+        dt
+      );
       const targetScale = (0.4 + unfold * 0.6) * (isMobile ? 0.72 : 1.0);
       rootRef.current.scale.setScalar(
         THREE.MathUtils.damp(rootRef.current.scale.x, targetScale, 5.5, dt)
@@ -1176,6 +1320,7 @@ function ArchitecturalUnfold() {
 
   return (
     <group ref={rootRef} position={[-1.75, 0.0, -70.0]} scale={0.4}>
+      <StudioReflectionStage accent="#17a967" y={-1.08} radius={2.35} opacity={0.88} />
       {/* Circular Brushed-Gold Architectural Showcase Turntable */}
       <mesh ref={pedestalRef} position={[0, -0.92, 0]}>
         <cylinderGeometry args={[1.15, 1.24, 0.08, 48]} />
@@ -1265,6 +1410,7 @@ function ProcessCorridor() {
   const ringMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const orbMatsRef = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const membraneMatsRef = useRef<(THREE.ShaderMaterial | null)[]>([]);
+  const stageTagRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pbr = useMemo(() => getPbrTextures(), []);
 
   const stages = useMemo(
@@ -1306,9 +1452,20 @@ function ProcessCorridor() {
     if (rootRef.current) {
       const targetX = isMobile ? 0.0 : 1.78;
       rootRef.current.position.x = THREE.MathUtils.damp(rootRef.current.position.x, targetX, 5, dt);
-      rootRef.current.rotation.y =
-        -0.38 + Math.sin(t * 0.25) * 0.1 * motionMult + (reducedMotion ? 0 : pointer.x * 0.18);
-      rootRef.current.rotation.x = reducedMotion ? 0 : pointer.y * 0.12;
+      rootRef.current.rotation.y = THREE.MathUtils.damp(
+        rootRef.current.rotation.y,
+        -0.38 +
+          Math.sin(t * 0.25) * 0.1 * motionMult +
+          (reducedMotion ? 0 : pointer.x * 0.18 + scrollStore.dragOrbit.x * 1.15),
+        5,
+        dt
+      );
+      rootRef.current.rotation.x = THREE.MathUtils.damp(
+        rootRef.current.rotation.x,
+        reducedMotion ? 0 : pointer.y * 0.12 + scrollStore.dragOrbit.y * 0.5,
+        5,
+        dt
+      );
       rootRef.current.scale.setScalar(
         THREE.MathUtils.damp(rootRef.current.scale.x, isMobile ? 0.72 : 1.0, 5, dt)
       );
@@ -1365,11 +1522,23 @@ function ProcessCorridor() {
           dt
         );
       }
+
+      const tagEl = stageTagRefs.current[i];
+      if (tagEl) {
+        const p = cinema.progress;
+        const vis = isMobile
+          ? 0
+          : THREE.MathUtils.smoothstep(p, 0.69, 0.73) *
+            (1 - THREE.MathUtils.smoothstep(p, 0.78, 0.82));
+        tagEl.style.opacity = (vis * (isHoveredStep ? 1 : 0.82)).toFixed(3);
+        tagEl.style.visibility = vis > 0.02 ? 'visible' : 'hidden';
+      }
     });
   });
 
   return (
     <group ref={rootRef} position={[1.78, 0.0, -84.0]} rotation={[0, -0.38, 0]}>
+      <StudioReflectionStage accent="#ddb653" y={-1.92} radius={2.4} opacity={0.78} />
       {/* Luminous Brushed-Gold Process Trajectory Rail Connecting Stages 01 -> 05 */}
       <mesh geometry={railGeo}>
         <meshPhysicalMaterial
@@ -1454,6 +1623,35 @@ function ProcessCorridor() {
               emissiveIntensity={0.55}
             />
           </mesh>
+
+          <Html
+            position={[1.22, 0.14, 0]}
+            center
+            distanceFactor={9.0}
+            style={{ pointerEvents: 'none' }}
+          >
+            <div
+              ref={(el) => {
+                stageTagRefs.current[i] = el;
+              }}
+              style={{ opacity: 0, visibility: 'hidden' }}
+              className="rounded-full border border-[#ddb653]/40 bg-[#080e0b]/85 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] whitespace-nowrap text-[#ddb653] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.65)] backdrop-blur-md"
+            >
+              {PROCESS_SHORT_LABELS[i]}
+            </div>
+          </Html>
+
+          <Html position={[1.22, 0.14, 0]} center distanceFactor={9.0} style={{ pointerEvents: 'none' }}>
+            <div
+              ref={(el) => {
+                stageTagRefs.current[i] = el;
+              }}
+              style={{ opacity: 0, visibility: 'hidden' }}
+              className="rounded-full border border-[#ddb653]/40 bg-[#080e0b]/85 px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] whitespace-nowrap text-[#ddb653] uppercase shadow-[0_6px_16px_rgba(0,0,0,0.65)] backdrop-blur-md"
+            >
+              {PROCESS_SHORT_LABELS[i]}
+            </div>
+          </Html>
         </group>
       ))}
     </group>
@@ -1523,9 +1721,19 @@ function ReviewsTrophySculpture() {
       groupRef.current.scale.setScalar(
         THREE.MathUtils.damp(groupRef.current.scale.x, targetScale, 5.5, dt)
       );
-      groupRef.current.rotation.y =
-        Math.sin(t * 0.28) * 0.25 * motionMult + (reducedMotion ? 0 : pointer.x * 0.24);
-      groupRef.current.rotation.x = reducedMotion ? 0 : pointer.y * 0.14;
+      groupRef.current.rotation.y = THREE.MathUtils.damp(
+        groupRef.current.rotation.y,
+        Math.sin(t * 0.28) * 0.25 * motionMult +
+          (reducedMotion ? 0 : pointer.x * 0.24 + scrollStore.dragOrbit.x * 1.45),
+        5,
+        dt
+      );
+      groupRef.current.rotation.x = THREE.MathUtils.damp(
+        groupRef.current.rotation.x,
+        reducedMotion ? 0 : pointer.y * 0.14 + scrollStore.dragOrbit.y * 0.65,
+        5,
+        dt
+      );
     }
 
     if (crownRef.current) {
@@ -1549,6 +1757,7 @@ function ReviewsTrophySculpture() {
 
   return (
     <group ref={groupRef} position={[-1.85, 0.05, -98.0]} scale={0.35}>
+      <StudioReflectionStage accent="#ddb653" y={-1.18} radius={2.3} opacity={0.9} />
       {/* Five Extruded Brushed-Gold 3D Stars Forming a Regal Crown Arc */}
       <group ref={crownRef}>
         {starPositions.map(([sx, sy, sz, rz], idx) => (
