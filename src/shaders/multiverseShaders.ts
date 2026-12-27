@@ -103,16 +103,16 @@ export const SINGULARITY_FRAGMENT = /* glsl */ `
     vec3 honeyGold = vec3(0.92, 0.72, 0.29);
     vec3 champagne = vec3(1.0, 0.91, 0.68);
 
-    // Keep center truly dark like a real gravitational event horizon
-    vec3 color = mix(trueVoid, deepEmerald, smoothstep(0.62, 0.94, swirl) * 0.35 * (1.0 - ndotv));
+    // Pitch-black gravitational shadow interior with crisp transition to blazing photon sphere
+    vec3 color = mix(trueVoid, deepEmerald, smoothstep(0.70, 0.96, swirl) * 0.24 * (1.0 - ndotv));
 
-    // Razor-sharp inner photon ring right at the silhouette edge (never washed out white)
-    float photonRing = exp(-pow((ndotv - 0.14) * 11.5, 2.0));
-    float emeraldHalo = pow(1.0 - ndotv, 3.4);
+    // Razor-sharp inner photon ring right at silhouette grazing edge
+    float photonRing = exp(-pow((ndotv - 0.115) * 14.5, 2.0));
+    float emeraldHalo = pow(1.0 - ndotv, 3.8);
 
-    color += emeraldRim * emeraldHalo * (0.72 + swirl * 0.35);
-    color += honeyGold * photonRing * (1.15 + uEnergy * 0.35) * (0.8 + 0.3 * swirl);
-    color += champagne * pow(1.0 - ndotv, 7.5) * 0.75;
+    color += emeraldRim * emeraldHalo * (0.68 + swirl * 0.3);
+    color += honeyGold * photonRing * (1.28 + uEnergy * 0.38) * (0.85 + 0.25 * swirl);
+    color += champagne * pow(1.0 - ndotv, 9.0) * 0.88;
 
     // Soft filmic shoulder to prevent flat white clipping
     color = color / (1.0 + color * 0.35);

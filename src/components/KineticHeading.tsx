@@ -66,7 +66,7 @@ export function KineticHeading({
             clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
-              start: 'top 84%',
+              start: 'top 94%',
               toggleActions: 'play none none reverse',
             },
           }

@@ -4,104 +4,219 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { scrollStore } from '../hooks/useScrollProgress';
 
-/**
- * Generates crisp procedural screen CanvasTextures for the Smartphone (Social Media),
- * Creator Reel Phone (UGC Videos), and Ultrabook Browser (Website Development).
- */
-function createSocialFeedTexture(): THREE.CanvasTexture {
+/* ============================================================================
+ * HIGH-DPI PROCEDURAL STUDIO TEXTURES (ZERO EXTERNAL BROKEN ASSETS)
+ * ============================================================================ */
+
+function makeTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createAnalyticsDisplayTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = 360;
-  c.height = 720;
+  c.width = 640;
+  c.height = 420;
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#090c0a';
-    ctx.fillRect(0, 0, 360, 720);
+    ctx.fillStyle = '#070b09';
+    ctx.fillRect(0, 0, 640, 420);
 
-    // Subtle status bar
-    ctx.fillStyle = 'rgba(245,245,240,0.6)';
-    ctx.font = '600 13px sans-serif';
-    ctx.fillText('9:41', 28, 28);
-    ctx.fillStyle = '#050706';
-    ctx.beginPath();
-    ctx.roundRect(132, 14, 96, 20, 10);
-    ctx.fill();
+    // Subtle analytics grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let y = 80; y <= 340; y += 52) {
+      ctx.beginPath();
+      ctx.moveTo(40, y);
+      ctx.lineTo(600, y);
+      ctx.stroke();
+    }
 
-    // App header
+    // Header bar
     ctx.fillStyle = '#ddb653';
     ctx.beginPath();
-    ctx.arc(36, 66, 6.5, 0, Math.PI * 2);
+    ctx.arc(48, 38, 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#f5f5f0';
-    ctx.font = 'bold 21px Georgia, serif';
-    ctx.fillText('maello_growth', 52, 73);
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('MAELLO ADS STUDIO · PERFORMANCE TRACKING', 66, 44);
 
-    // Stories row
+    // Platform category pills (no invented numbers)
+    ['META ADS', 'GOOGLE ADS', 'YOUTUBE', 'ROAS', 'CPA', 'CTR'].forEach((tag, i) => {
+      const tx = 40 + i * 94;
+      ctx.fillStyle = i < 3 ? 'rgba(23,169,103,0.18)' : 'rgba(221,182,83,0.16)';
+      ctx.beginPath();
+      ctx.roundRect(tx, 62, 86, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = i < 3 ? '#4ee69f' : '#ddb653';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(tag, tx + 12, 78);
+    });
+
+    // Smooth translucent area fill under trend curve
+    const grad = ctx.createLinearGradient(0, 120, 0, 355);
+    grad.addColorStop(0, 'rgba(23,169,103,0.36)');
+    grad.addColorStop(1, 'rgba(23,169,103,0.0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(48, 350);
+    ctx.lineTo(48, 305);
+    ctx.bezierCurveTo(180, 290, 260, 245, 360, 210);
+    ctx.bezierCurveTo(450, 178, 510, 145, 588, 118);
+    ctx.lineTo(588, 350);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing trend stroke
+    ctx.strokeStyle = '#ddb653';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(48, 305);
+    ctx.bezierCurveTo(180, 290, 260, 245, 360, 210);
+    ctx.bezierCurveTo(450, 178, 510, 145, 588, 118);
+    ctx.stroke();
+
+    // Bottom axis caption
+    ctx.fillStyle = 'rgba(245,245,240,0.45)';
+    ctx.font = '11px sans-serif';
+    ctx.fillText('AUDIT', 48, 382);
+    ctx.fillText('BUILD', 208, 382);
+    ctx.fillText('TEST & OPTIMISE', 350, 382);
+    ctx.fillText('SCALE', 540, 382);
+  }
+  return makeTexture(c);
+}
+
+function createSocialFeedTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 400;
+  c.height = 800;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#070908';
+    ctx.fillRect(0, 0, 400, 800);
+
+    // Status bar + Dynamic Island pill
+    ctx.fillStyle = 'rgba(245,245,240,0.7)';
+    ctx.font = '600 14px sans-serif';
+    ctx.fillText('9:41', 30, 34);
+    ctx.fillStyle = '#020302';
+    ctx.beginPath();
+    ctx.roundRect(145, 16, 110, 26, 13);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.stroke();
+
+    // App bar
+    ctx.fillStyle = '#ddb653';
+    ctx.beginPath();
+    ctx.arc(38, 76, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5f5f0';
+    ctx.font = 'bold 23px Georgia, serif';
+    ctx.fillText('maello_growth', 56, 84);
+
+    // Story ring highlights
     for (let i = 0; i < 5; i++) {
-      const cx = 44 + i * 68;
+      const cx = 48 + i * 76;
       ctx.strokeStyle = i % 2 === 0 ? '#ddb653' : '#17a967';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(cx, 128, 23, 0, Math.PI * 2);
+      ctx.arc(cx, 146, 26, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = i % 2 === 0 ? '#113b29' : '#181e1a';
+      ctx.fillStyle = i % 2 === 0 ? '#113b29' : '#171d19';
       ctx.beginPath();
-      ctx.arc(cx, 128, 18, 0, Math.PI * 2);
+      ctx.arc(cx, 146, 20, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Main feed post
-    const grad = ctx.createLinearGradient(22, 172, 338, 452);
-    grad.addColorStop(0, '#113b29');
-    grad.addColorStop(1, '#0b100d');
+    // Main high-contrast editorial post
+    const grad = ctx.createLinearGradient(24, 196, 376, 510);
+    grad.addColorStop(0, '#123e2b');
+    grad.addColorStop(1, '#090e0b');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.roundRect(22, 172, 316, 284, 16);
+    ctx.roundRect(24, 196, 352, 316, 18);
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(221,182,83,0.45)';
+    ctx.strokeStyle = 'rgba(221,182,83,0.48)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(248, 258, 68, 0, Math.PI * 2);
+    ctx.arc(280, 290, 74, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = '#ddb653';
     ctx.beginPath();
-    ctx.arc(248, 258, 24, 0, Math.PI * 2);
+    ctx.arc(280, 290, 26, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#f5f5f0';
-    ctx.font = 'bold 30px Georgia, serif';
-    ctx.fillText('Beyond', 44, 348);
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText('Beyond', 46, 392);
     ctx.fillStyle = '#ddb653';
-    ctx.font = 'italic bold 30px Georgia, serif';
-    ctx.fillText('ordinary.', 44, 386);
+    ctx.font = 'italic bold 34px Georgia, serif';
+    ctx.fillText('ordinary.', 46, 434);
 
     // Engagement row
     ctx.fillStyle = '#17a967';
     ctx.beginPath();
-    ctx.arc(40, 482, 9, 0, Math.PI * 2);
+    ctx.arc(44, 542, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ddb653';
     ctx.beginPath();
-    ctx.arc(72, 482, 9, 0, Math.PI * 2);
+    ctx.arc(80, 542, 10, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(245,245,240,0.4)';
-    ctx.fillRect(24, 508, 200, 9);
-    ctx.fillRect(24, 526, 140, 7);
+    ctx.fillStyle = 'rgba(245,245,240,0.45)';
+    ctx.fillRect(24, 570, 230, 9);
+    ctx.fillRect(24, 588, 160, 7);
 
-    // Bottom 3-column grid preview
+    // Bottom 3-column Instagram grid
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = i === 1 ? '#113b29' : '#141916';
       ctx.beginPath();
-      ctx.roundRect(22 + i * 107, 560, 98, 126, 10);
+      ctx.roundRect(24 + i * 119, 622, 110, 146, 12);
       ctx.fill();
       ctx.strokeStyle = 'rgba(221,182,83,0.28)';
       ctx.stroke();
     }
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  return makeTexture(c);
+}
+
+function createSocialCardMiniTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 320;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 256, 320);
+    grad.addColorStop(0, '#123e2b');
+    grad.addColorStop(1, '#090c0a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 320);
+    ctx.strokeStyle = 'rgba(221,182,83,0.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, 236, 300);
+
+    ctx.fillStyle = '#ddb653';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('MONTHLY CONTENT', 24, 44);
+    ctx.strokeStyle = '#17a967';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(128, 148, 52, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ddb653';
+    ctx.beginPath();
+    ctx.arc(128, 148, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5f5f0';
+    ctx.font = 'bold 24px Georgia, serif';
+    ctx.fillText('Reels & Posts', 24, 266);
+  }
+  return makeTexture(c);
 }
 
 function createUgcReelTexture(): THREE.CanvasTexture {
@@ -117,10 +232,10 @@ function createUgcReelTexture(): THREE.CanvasTexture {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 360, 640);
 
-    // Viewfinder corner guides
-    ctx.strokeStyle = 'rgba(221,182,83,0.75)';
+    // Viewfinder brackets
+    ctx.strokeStyle = 'rgba(221,182,83,0.8)';
     ctx.lineWidth = 2.5;
-    const m = 24;
+    const m = 22;
     const b = 26;
     ctx.beginPath();
     ctx.moveTo(m, m + b);
@@ -137,20 +252,20 @@ function createUgcReelTexture(): THREE.CanvasTexture {
     ctx.lineTo(360 - m, 640 - m - b);
     ctx.stroke();
 
-    // REC badge
+    // REC indicator
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
-    ctx.arc(54, 60, 6.5, 0, Math.PI * 2);
+    ctx.arc(52, 58, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#f5f5f0';
     ctx.font = 'bold 17px sans-serif';
-    ctx.fillText('REC  9:16 REEL', 70, 66);
+    ctx.fillText('REC  9:16 REEL', 68, 64);
 
-    // Center play/hook reticle
+    // Play hook circle
     ctx.strokeStyle = '#ddb653';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(180, 290, 52, 0, Math.PI * 2);
+    ctx.arc(180, 290, 50, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = '#17a967';
     ctx.beginPath();
@@ -160,15 +275,7 @@ function createUgcReelTexture(): THREE.CanvasTexture {
     ctx.closePath();
     ctx.fill();
 
-    // Right sidebar reel action dots
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = i === 0 ? '#ddb653' : 'rgba(245,245,240,0.7)';
-      ctx.beginPath();
-      ctx.arc(316, 395 + i * 52, 12, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Audio waveform & hook caption bar
+    // Audio waveform bars
     ctx.fillStyle = '#ddb653';
     ctx.font = 'bold 18px sans-serif';
     ctx.fillText('SCROLL-STOPPING HOOK', 36, 515);
@@ -178,10 +285,63 @@ function createUgcReelTexture(): THREE.CanvasTexture {
       ctx.fillRect(36 + i * 16, 568 - h, 7, h);
     }
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  return makeTexture(c);
+}
+
+function createClapperTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 320;
+  c.height = 240;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#0c100e';
+    ctx.fillRect(0, 0, 320, 240);
+    ctx.strokeStyle = 'rgba(221,182,83,0.45)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, 304, 224);
+
+    // Slate horizontal rule lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(22, 84);
+    ctx.lineTo(298, 84);
+    ctx.moveTo(22, 152);
+    ctx.lineTo(298, 152);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ddb653';
+    ctx.font = 'bold 20px Georgia, serif';
+    ctx.fillText('MAELLO STUDIO', 26, 54);
+
+    ctx.fillStyle = '#f5f5f0';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('PROD: UGC REELS', 26, 118);
+    ctx.fillText('SCENE 03   ·   TAKE 01', 26, 190);
+  }
+  return makeTexture(c);
+}
+
+function createClapperStripeTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 320;
+  c.height = 60;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#0c100e';
+    ctx.fillRect(0, 0, 320, 60);
+    ctx.fillStyle = '#ddb653';
+    for (let x = -40; x < 340; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 60);
+      ctx.lineTo(x + 28, 0);
+      ctx.lineTo(x + 56, 0);
+      ctx.lineTo(x + 28, 60);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  return makeTexture(c);
 }
 
 function createWebsiteScreenTexture(): THREE.CanvasTexture {
@@ -190,47 +350,44 @@ function createWebsiteScreenTexture(): THREE.CanvasTexture {
   c.height = 400;
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = '#090b09';
+    ctx.fillStyle = '#080b09';
     ctx.fillRect(0, 0, 640, 400);
 
-    // Browser top chrome bar
-    ctx.fillStyle = '#141915';
+    // Browser chrome
+    ctx.fillStyle = '#131916';
     ctx.fillRect(0, 0, 640, 36);
     ['#ddb653', '#17a967', '#3b4a41'].forEach((col, i) => {
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.arc(24 + i * 18, 18, 4.8, 0, Math.PI * 2);
+      ctx.arc(24 + i * 18, 18, 4.5, 0, Math.PI * 2);
       ctx.fill();
     });
-    ctx.fillStyle = '#0b0e0c';
+    ctx.fillStyle = '#090c0a';
     ctx.beginPath();
     ctx.roundRect(100, 9, 440, 18, 9);
     ctx.fill();
 
-    // Hero web layout inside viewport
+    // Hero web layout
     ctx.fillStyle = '#ddb653';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('MOBILE-FIRST · BUILT TO CONVERT', 44, 92);
-
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('FAST · MOBILE-FIRST · BUILT TO CONVERT', 44, 90);
     ctx.fillStyle = '#f5f5f0';
     ctx.font = 'bold 42px Georgia, serif';
-    ctx.fillText('Maello Web', 44, 146);
-
+    ctx.fillText('Maello Web', 44, 144);
     ctx.fillStyle = '#17a967';
     ctx.beginPath();
-    ctx.roundRect(44, 174, 138, 34, 17);
+    ctx.roundRect(44, 174, 142, 34, 17);
     ctx.fill();
     ctx.fillStyle = '#080a08';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText('LAUNCH SITE →', 60, 196);
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('EXPLORE BUILD →', 58, 196);
 
-    // Right side visual preview card
-    const g = ctx.createLinearGradient(350, 64, 596, 250);
+    const g = ctx.createLinearGradient(350, 64, 596, 240);
     g.addColorStop(0, '#113b29');
-    g.addColorStop(1, '#0d1410');
+    g.addColorStop(1, '#0b110d');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.roundRect(350, 64, 246, 172, 14);
+    ctx.roundRect(350, 64, 246, 174, 14);
     ctx.fill();
     ctx.strokeStyle = '#ddb653';
     ctx.lineWidth = 2;
@@ -242,13 +399,12 @@ function createWebsiteScreenTexture(): THREE.CanvasTexture {
     ctx.arc(473, 150, 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bottom 3 feature UI cards
     for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = '#131815';
+      ctx.fillStyle = '#121714';
       ctx.beginPath();
       ctx.roundRect(44 + i * 190, 266, 172, 98, 12);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(221,182,83,0.32)';
+      ctx.strokeStyle = 'rgba(221,182,83,0.3)';
       ctx.stroke();
       ctx.fillStyle = i === 0 ? '#17a967' : '#ddb653';
       ctx.fillRect(60 + i * 190, 286, 42, 5);
@@ -257,180 +413,304 @@ function createWebsiteScreenTexture(): THREE.CanvasTexture {
       ctx.fillRect(60 + i * 190, 326, 98, 7);
     }
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  return makeTexture(c);
 }
 
-/**
+function createKeyboardTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#0e1310';
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Individual backlit keycap grid
+    const rows = 5;
+    const cols = 14;
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const kw = r === 4 && col === 5 ? 116 : 28;
+        if (r === 4 && col > 5 && col < 9) continue;
+        const kx = 18 + col * 34;
+        const ky = 16 + r * 30;
+        ctx.fillStyle = '#18201c';
+        ctx.beginPath();
+        ctx.roundRect(kx, ky, kw, 22, 4);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(221,182,83,0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // Glass trackpad below keyboard
+    ctx.fillStyle = '#131916';
+    ctx.beginPath();
+    ctx.roundRect(166, 174, 180, 68, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.stroke();
+  }
+  return makeTexture(c);
+}
+
+function createStageLedWallTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 280;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createRadialGradient(320, 140, 20, 320, 140, 320);
+    grad.addColorStop(0, '#14442f');
+    grad.addColorStop(1, '#070a08');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 640, 280);
+
+    ctx.strokeStyle = 'rgba(221,182,83,0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(320, 140, 98, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(23,169,103,0.45)';
+    ctx.beginPath();
+    ctx.arc(320, 140, 128, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ddb653';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BRAND LAUNCH & ACTIVATION', 320, 94);
+    ctx.fillStyle = '#f5f5f0';
+    ctx.font = 'bold 46px Georgia, serif';
+    ctx.fillText('MAELLO LIVE', 320, 156);
+    ctx.fillStyle = '#ddb653';
+    ctx.font = 'italic 20px Georgia, serif';
+    ctx.fillText('Beyond the ordinary.', 320, 198);
+  }
+  return makeTexture(c);
+}
+
+function createVipPassTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 240;
+  c.height = 340;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    const grad = ctx.createLinearGradient(0, 0, 240, 340);
+    grad.addColorStop(0, '#efd788');
+    grad.addColorStop(0.55, '#ddb653');
+    grad.addColorStop(1, '#be902e');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 240, 340);
+
+    // Lanyard slot hole
+    ctx.fillStyle = '#080a08';
+    ctx.beginPath();
+    ctx.roundRect(88, 18, 64, 12, 6);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(8,10,8,0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, 46, 208, 278);
+
+    ctx.fillStyle = '#080a08';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('ALL ACCESS', 120, 86);
+    ctx.font = 'bold 54px Georgia, serif';
+    ctx.fillText('VIP', 120, 168);
+    ctx.font = 'bold 16px Georgia, serif';
+    ctx.fillText('● Maello Events', 120, 248);
+    ctx.font = '12px sans-serif';
+    ctx.fillText('BRAND LAUNCH PASS', 120, 286);
+  }
+  return makeTexture(c);
+}
+
+function createSwatchCardTexture(
+  colorHex: string,
+  name: string,
+  darkInk: boolean
+): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 200;
+  c.height = 460;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    // Upper color chip
+    ctx.fillStyle = colorHex;
+    ctx.fillRect(0, 0, 200, 330);
+
+    // Printed Pantone-style bottom footer
+    ctx.fillStyle = '#f5f5f0';
+    ctx.fillRect(0, 330, 200, 130);
+    ctx.fillStyle = '#0b0c0b';
+    ctx.font = 'bold 20px Georgia, serif';
+    ctx.fillText(name, 16, 372);
+    ctx.fillStyle = '#47504a';
+    ctx.font = '600 15px monospace';
+    ctx.fillText(colorHex, 16, 404);
+    ctx.fillStyle = darkInk ? '#0b0c0b' : '#ddb653';
+    ctx.fillRect(16, 424, 52, 4);
+  }
+  return makeTexture(c);
+}
+
+/* ============================================================================
  * 01 · PERFORMANCE MARKETING
- * Bevelled obsidian-glass analytics pedestal + 5 RoundedBox columns + satin gold trend curve + reticle.
- */
+ * Machined Aluminum & Glass Ads Studio Display + 3D Pop-Out Growth Bars + Gold Trend Curve
+ * ============================================================================ */
 export function PerformanceMarketingModel() {
   const reticleRef = useRef<THREE.Group>(null);
   const barsRef = useRef<(THREE.Mesh | null)[]>([]);
+  const displayTex = useMemo(() => createAnalyticsDisplayTexture(), []);
 
   const { curveGeo, arrowPos } = useMemo(() => {
     const pts = [
-      new THREE.Vector3(-0.62, -0.32, 0.14),
-      new THREE.Vector3(-0.3, -0.18, 0.16),
-      new THREE.Vector3(0.02, 0.04, 0.18),
-      new THREE.Vector3(0.32, 0.22, 0.16),
-      new THREE.Vector3(0.62, 0.56, 0.14),
+      new THREE.Vector3(-0.62, -0.26, 0.19),
+      new THREE.Vector3(-0.3, -0.14, 0.21),
+      new THREE.Vector3(0.02, 0.04, 0.22),
+      new THREE.Vector3(0.32, 0.2, 0.21),
+      new THREE.Vector3(0.62, 0.5, 0.19),
     ];
     const curve = new THREE.CatmullRomCurve3(pts);
     return {
-      curveGeo: new THREE.TubeGeometry(curve, 48, 0.022, 10, false),
+      curveGeo: new THREE.TubeGeometry(curve, 48, 0.02, 10, false),
       arrowPos: pts[pts.length - 1],
     };
   }, []);
 
   useEffect(() => {
     return () => {
+      displayTex.dispose();
       curveGeo.dispose();
     };
-  }, [curveGeo]);
+  }, [displayTex, curveGeo]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     const motion = scrollStore.reducedMotion ? 0.08 : 1;
     if (reticleRef.current) {
-      reticleRef.current.rotation.z += delta * 0.45 * motion;
+      reticleRef.current.rotation.z += delta * 0.42 * motion;
     }
     barsRef.current.forEach((bar, i) => {
       if (!bar) return;
-      const baseH = 0.28 + i * 0.22;
-      const pulse = Math.sin(t * 1.6 * motion - i * 0.55) * 0.032;
+      const baseH = 0.24 + i * 0.19;
+      const pulse = Math.sin(t * 1.5 * motion - i * 0.55) * 0.028;
       bar.scale.y = baseH + pulse;
-      bar.position.y = -0.52 + (baseH + pulse) * 0.5;
+      bar.position.y = -0.45 + (baseH + pulse) * 0.5;
     });
   });
 
   return (
     <group>
-      {/* Bevelled anodized aluminum base */}
-      <RoundedBox args={[1.6, 0.085, 0.74]} radius={0.03} smoothness={4} position={[0, -0.58, 0]}>
+      {/* Machined Anodized Display Stand Base */}
+      <RoundedBox args={[1.64, 0.075, 0.72]} radius={0.028} smoothness={4} position={[0, -0.56, 0]}>
         <meshPhysicalMaterial
           color="#111613"
-          metalness={0.88}
-          roughness={0.22}
-          clearcoat={0.75}
-          clearcoatRoughness={0.14}
+          metalness={0.9}
+          roughness={0.2}
+          clearcoat={0.8}
+          clearcoatRoughness={0.12}
         />
       </RoundedBox>
-      <RoundedBox
-        args={[1.62, 0.015, 0.76]}
-        radius={0.006}
-        smoothness={2}
-        position={[0, -0.535, 0]}
-      >
-        <meshPhysicalMaterial color="#ddb653" metalness={0.95} roughness={0.16} clearcoat={0.6} />
+      <RoundedBox args={[1.66, 0.012, 0.74]} radius={0.005} smoothness={2} position={[0, -0.52, 0]}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} clearcoat={0.7} />
       </RoundedBox>
 
-      {/* Smoked architectural glass chart plate */}
+      {/* Bevelled Studio Analytics Display Bezel + High-DPI Screen */}
       <RoundedBox
-        args={[1.54, 1.18, 0.036]}
-        radius={0.016}
-        smoothness={3}
-        position={[0, 0.08, -0.18]}
+        args={[1.6, 1.12, 0.052]}
+        radius={0.036}
+        smoothness={4}
+        position={[0, 0.06, -0.14]}
       >
+        <meshPhysicalMaterial color="#0f1411" metalness={0.92} roughness={0.18} clearcoat={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0.06, -0.111]}>
+        <planeGeometry args={[1.5, 1.02]} />
+        <meshBasicMaterial map={displayTex} />
+      </mesh>
+      <mesh position={[0, 0.06, -0.109]}>
+        <planeGeometry args={[1.5, 1.02]} />
         <meshPhysicalMaterial
-          color="#0a1c14"
-          metalness={0.35}
-          roughness={0.12}
-          clearcoat={1}
-          clearcoatRoughness={0.06}
+          color="#ffffff"
           transparent
-          opacity={0.78}
+          opacity={0.05}
+          roughness={0.04}
+          clearcoat={1}
         />
-      </RoundedBox>
+      </mesh>
 
-      {/* 5 Bevelled Performance Columns */}
+      {/* 5 Pop-Out 3D Bevelled Growth Bars in Front of Display */}
       {[0, 1, 2, 3, 4].map((i) => (
         <RoundedBox
           key={i}
           ref={(el) => {
             barsRef.current[i] = el;
           }}
-          args={[0.17, 1, 0.17]}
-          radius={0.028}
+          args={[0.15, 1, 0.15]}
+          radius={0.025}
           smoothness={3}
-          position={[-0.56 + i * 0.28, -0.3, 0]}
+          position={[-0.56 + i * 0.28, -0.25, 0.06]}
         >
           <meshPhysicalMaterial
             color={i === 4 ? '#ddb653' : '#17a967'}
-            metalness={0.82}
-            roughness={0.18}
-            clearcoat={0.9}
-            clearcoatRoughness={0.1}
+            metalness={0.78}
+            roughness={0.16}
+            clearcoat={1}
+            clearcoatRoughness={0.08}
             emissive={i === 4 ? '#ddb653' : '#17a967'}
-            emissiveIntensity={i === 4 ? 0.24 : 0.14}
+            emissiveIntensity={i === 4 ? 0.2 : 0.12}
           />
         </RoundedBox>
       ))}
 
-      {/* Satin Gold Upward Trend Curve + Arrowhead */}
+      {/* Brushed Gold 3D Trend Spline + Arrow */}
       <mesh geometry={curveGeo}>
         <meshPhysicalMaterial
           color="#ddb653"
           metalness={0.96}
           roughness={0.14}
-          clearcoat={0.8}
+          clearcoat={0.85}
           emissive="#ddb653"
-          emissiveIntensity={0.35}
+          emissiveIntensity={0.28}
         />
       </mesh>
       <mesh position={[arrowPos.x + 0.03, arrowPos.y + 0.03, arrowPos.z]} rotation={[0, 0, -0.68]}>
-        <coneGeometry args={[0.064, 0.15, 16]} />
-        <meshPhysicalMaterial
-          color="#f2d685"
-          emissive="#ddb653"
-          emissiveIntensity={0.38}
-          metalness={0.94}
-          roughness={0.14}
-        />
+        <coneGeometry args={[0.06, 0.14, 16]} />
+        <meshPhysicalMaterial color="#f2d685" metalness={0.95} roughness={0.12} clearcoat={0.9} />
       </mesh>
 
       {/* Precision Ad-Targeting Bullseye Reticle */}
-      <group ref={reticleRef} position={[-0.45, 0.44, 0.22]}>
+      <group ref={reticleRef} position={[-0.48, 0.42, 0.26]}>
         <mesh>
-          <torusGeometry args={[0.23, 0.013, 16, 48]} />
-          <meshPhysicalMaterial
-            color="#ddb653"
-            emissive="#ddb653"
-            emissiveIntensity={0.28}
-            metalness={0.96}
-            roughness={0.14}
-          />
+          <torusGeometry args={[0.21, 0.011, 16, 48]} />
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
         </mesh>
         <mesh>
-          <torusGeometry args={[0.125, 0.01, 16, 36]} />
-          <meshPhysicalMaterial
-            color="#17a967"
-            emissive="#17a967"
-            emissiveIntensity={0.3}
-            metalness={0.9}
-            roughness={0.18}
-          />
+          <torusGeometry args={[0.115, 0.009, 16, 36]} />
+          <meshPhysicalMaterial color="#17a967" metalness={0.9} roughness={0.18} />
         </mesh>
         <mesh>
-          <sphereGeometry args={[0.036, 16, 16]} />
-          <meshStandardMaterial color="#f5dc93" emissive="#ddb653" emissiveIntensity={0.45} />
+          <sphereGeometry args={[0.032, 16, 16]} />
+          <meshStandardMaterial color="#f5dc93" emissive="#ddb653" emissiveIntensity={0.4} />
         </mesh>
       </group>
     </group>
   );
 }
 
-/**
+/* ============================================================================
  * 02 · SOCIAL MEDIA MANAGEMENT
- * Industrial-grade rounded titanium smartphone with glossy clearcoat screen, triple camera island,
- * smooth extruded 3D emerald heart, and bevelled floating post card.
- */
+ * Photorealistic Flagship Titanium Smartphone (Buttons, Dynamic Island, Optical Lenses)
+ * + Floating High-DPI Social Post Cards + Smooth 3D Extruded Heart
+ * ============================================================================ */
 export function SocialMediaModel() {
   const orbitRef = useRef<THREE.Group>(null);
   const screenTex = useMemo(() => createSocialFeedTexture(), []);
+  const cardTex = useMemo(() => createSocialCardMiniTexture(), []);
 
   const heartGeo = useMemo(() => {
     const s = new THREE.Shape();
@@ -453,79 +733,81 @@ export function SocialMediaModel() {
   useEffect(() => {
     return () => {
       screenTex.dispose();
+      cardTex.dispose();
       heartGeo.dispose();
     };
-  }, [screenTex, heartGeo]);
+  }, [screenTex, cardTex, heartGeo]);
 
   useFrame((_, delta) => {
     const motion = scrollStore.reducedMotion ? 0.08 : 1;
     if (orbitRef.current) {
-      orbitRef.current.rotation.y += delta * 0.4 * motion;
+      orbitRef.current.rotation.y += delta * 0.36 * motion;
     }
   });
 
   return (
     <group>
-      {/* Bevelled Brushed Titanium Smartphone Chassis */}
-      <RoundedBox args={[0.76, 1.48, 0.085]} radius={0.075} smoothness={4}>
+      {/* Flagship Titanium Chassis + Gold Rail + Side Hardware Buttons */}
+      <RoundedBox args={[0.78, 1.54, 0.085]} radius={0.085} smoothness={5}>
         <meshPhysicalMaterial
           color="#131815"
           metalness={0.92}
           roughness={0.18}
-          clearcoat={0.9}
-          clearcoatRoughness={0.08}
+          clearcoat={0.92}
+          clearcoatRoughness={0.06}
         />
       </RoundedBox>
-      {/* Brushed Gold Side Band */}
-      <RoundedBox args={[0.778, 1.498, 0.052]} radius={0.078} smoothness={4}>
-        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} clearcoat={0.75} />
+      <RoundedBox args={[0.796, 1.556, 0.05]} radius={0.088} smoothness={5}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.15} clearcoat={0.8} />
+      </RoundedBox>
+      {/* Side power & volume tactile buttons */}
+      <RoundedBox args={[0.02, 0.18, 0.025]} radius={0.008} position={[0.402, 0.22, 0]}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} />
+      </RoundedBox>
+      <RoundedBox args={[0.02, 0.12, 0.025]} radius={0.008} position={[-0.402, 0.28, 0]}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} />
+      </RoundedBox>
+      <RoundedBox args={[0.02, 0.12, 0.025]} radius={0.008} position={[-0.402, 0.12, 0]}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} />
       </RoundedBox>
 
-      {/* Live Social Feed Screen */}
+      {/* Live Social Feed Screen + Glossy Glass Layer */}
       <mesh position={[0, 0, 0.045]}>
-        <planeGeometry args={[0.69, 1.38]} />
+        <planeGeometry args={[0.7, 1.43]} />
         <meshBasicMaterial map={screenTex} />
       </mesh>
-      {/* Subtle Clearcoat Screen Glass Reflection Layer */}
       <mesh position={[0, 0, 0.047]}>
-        <planeGeometry args={[0.69, 1.38]} />
+        <planeGeometry args={[0.7, 1.43]} />
         <meshPhysicalMaterial
           color="#ffffff"
           transparent
           opacity={0.06}
-          roughness={0.04}
+          roughness={0.03}
           clearcoat={1}
-          clearcoatRoughness={0.04}
         />
       </mesh>
 
-      {/* Rear Triple-Lens Camera Module */}
-      <group position={[-0.17, 0.48, -0.05]}>
-        <RoundedBox args={[0.29, 0.29, 0.032]} radius={0.05} smoothness={3}>
-          <meshPhysicalMaterial
-            color="#0b0e0c"
-            metalness={0.85}
-            roughness={0.14}
-            clearcoat={1}
-            clearcoatRoughness={0.06}
-          />
+      {/* Recessed Sapphire Triple-Lens Camera Module */}
+      <group position={[-0.17, 0.49, -0.05]}>
+        <RoundedBox args={[0.3, 0.3, 0.034]} radius={0.058} smoothness={4}>
+          <meshPhysicalMaterial color="#0b0e0c" metalness={0.85} roughness={0.12} clearcoat={1} />
         </RoundedBox>
         {[
-          [-0.062, 0.062],
-          [-0.062, -0.062],
-          [0.062, 0.0],
+          [-0.065, 0.065],
+          [-0.065, -0.065],
+          [0.065, 0.0],
         ].map(([cx, cy], idx) => (
           <group key={idx} position={[cx, cy, -0.02]}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.046, 0.046, 0.022, 24]} />
-              <meshPhysicalMaterial color="#ddb653" metalness={0.95} roughness={0.14} />
+              <cylinderGeometry args={[0.048, 0.048, 0.024, 24]} />
+              <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
             </mesh>
-            <mesh position={[0, 0, -0.012]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.032, 0.032, 0.008, 20]} />
+            <mesh position={[0, 0, -0.013]}>
+              <sphereGeometry args={[0.032, 20, 20]} />
               <meshPhysicalMaterial
-                color="#061610"
-                metalness={0.4}
-                roughness={0.04}
+                color="#07211a"
+                metalness={0.35}
+                roughness={0.02}
                 clearcoat={1}
               />
             </mesh>
@@ -533,45 +815,41 @@ export function SocialMediaModel() {
         ))}
       </group>
 
-      {/* Orbiting Social Engagement Elements */}
+      {/* Orbiting Social Elements: Extruded Emerald Heart & Real Branded Post Card */}
       <group ref={orbitRef}>
-        <mesh geometry={heartGeo} position={[0.68, 0.34, 0.24]} rotation={[0, -0.4, 0]}>
+        <mesh geometry={heartGeo} position={[0.7, 0.34, 0.24]} rotation={[0, -0.4, 0]}>
           <meshPhysicalMaterial
             color="#17a967"
-            metalness={0.62}
-            roughness={0.16}
+            metalness={0.55}
+            roughness={0.14}
             clearcoat={1}
-            clearcoatRoughness={0.08}
             emissive="#17a967"
-            emissiveIntensity={0.28}
+            emissiveIntensity={0.22}
           />
         </mesh>
 
-        <group position={[-0.7, -0.18, 0.22]} rotation={[0.1, 0.4, 0.08]}>
-          <RoundedBox args={[0.42, 0.52, 0.026]} radius={0.04} smoothness={3}>
+        <group position={[-0.74, -0.14, 0.24]} rotation={[0.08, 0.42, 0.06]}>
+          <RoundedBox args={[0.44, 0.54, 0.026]} radius={0.032} smoothness={3}>
             <meshPhysicalMaterial
-              color="#113b29"
-              metalness={0.55}
-              roughness={0.16}
-              clearcoat={0.95}
-              clearcoatRoughness={0.08}
+              color="#141916"
+              metalness={0.88}
+              roughness={0.18}
+              clearcoat={0.8}
             />
           </RoundedBox>
-          <mesh position={[0, 0.06, 0.016]}>
-            <circleGeometry args={[0.1, 24]} />
-            <meshBasicMaterial color="#ddb653" />
+          <mesh position={[0, 0, 0.015]}>
+            <planeGeometry args={[0.4, 0.5]} />
+            <meshBasicMaterial map={cardTex} />
           </mesh>
         </group>
 
-        <mesh position={[0.55, -0.42, -0.25]}>
-          <sphereGeometry args={[0.11, 24, 24]} />
+        <mesh position={[0.56, -0.44, -0.24]}>
+          <sphereGeometry args={[0.1, 24, 24]} />
           <meshPhysicalMaterial
             color="#ddb653"
-            metalness={0.94}
+            metalness={0.95}
             roughness={0.14}
-            clearcoat={0.8}
-            emissive="#ddb653"
-            emissiveIntensity={0.25}
+            clearcoat={0.85}
           />
         </mesh>
       </group>
@@ -579,62 +857,66 @@ export function SocialMediaModel() {
   );
 }
 
-/**
+/* ============================================================================
  * 03 · UGC VIDEOS
- * Satin Studio LED Ring Light + Bevelled 9:16 Creator Smartphone + Rounded Clapperboard.
- */
+ * Studio LED Ring Light + Gimbal-Clamped 9:16 Phone + Mirrorless Cinema Camera + Striped Clapperboard
+ * ============================================================================ */
 export function UgcVideosModel() {
   const clapperRef = useRef<THREE.Group>(null);
   const reelTex = useMemo(() => createUgcReelTexture(), []);
+  const slateTex = useMemo(() => createClapperTexture(), []);
+  const stripeTex = useMemo(() => createClapperStripeTexture(), []);
 
   useEffect(() => {
     return () => {
       reelTex.dispose();
+      slateTex.dispose();
+      stripeTex.dispose();
     };
-  }, [reelTex]);
+  }, [reelTex, slateTex, stripeTex]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const motion = scrollStore.reducedMotion ? 0.08 : 1;
     if (clapperRef.current) {
-      clapperRef.current.rotation.z = -0.22 + Math.abs(Math.sin(t * 1.3 * motion)) * 0.26;
+      clapperRef.current.rotation.z = -0.22 + Math.abs(Math.sin(t * 1.25 * motion)) * 0.26;
     }
   });
 
   return (
     <group>
-      {/* Warm Frosted Studio LED Diffuser Ring */}
+      {/* Frosted Studio LED Ring Light + Matte Rear Casing + Tilt Mount */}
       <mesh>
         <torusGeometry args={[0.78, 0.048, 24, 80]} />
         <meshStandardMaterial
-          color="#fff3d4"
-          emissive="#e8c468"
-          emissiveIntensity={0.68}
-          roughness={0.24}
+          color="#fff4d6"
+          emissive="#e6c062"
+          emissiveIntensity={0.62}
+          roughness={0.22}
           metalness={0.15}
         />
       </mesh>
-      {/* Matte Anodized Outer Ring Casing */}
       <mesh position={[0, 0, -0.036]}>
         <torusGeometry args={[0.79, 0.056, 18, 72]} />
-        <meshPhysicalMaterial color="#131815" metalness={0.86} roughness={0.28} clearcoat={0.5} />
+        <meshPhysicalMaterial color="#131815" metalness={0.88} roughness={0.24} clearcoat={0.6} />
       </mesh>
-
-      {/* Studio Stand Mount Stem & Collar */}
+      {/* Studio Stand Stem + Clamp Bracket */}
       <mesh position={[0, -0.96, -0.02]}>
         <cylinderGeometry args={[0.03, 0.04, 0.42, 20]} />
-        <meshPhysicalMaterial color="#18201c" metalness={0.92} roughness={0.2} clearcoat={0.6} />
+        <meshPhysicalMaterial color="#18201c" metalness={0.92} roughness={0.18} clearcoat={0.7} />
       </mesh>
+      <RoundedBox args={[0.14, 0.14, 0.1]} radius={0.02} position={[0, -0.78, 0.01]}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.94} roughness={0.18} />
+      </RoundedBox>
 
-      {/* Bevelled 9:16 Creator Smartphone inside Ring Light */}
+      {/* Vertical 9:16 Creator Smartphone Centered in Ring Light */}
       <group position={[0, 0, 0.14]} rotation={[0, -0.14, 0]}>
         <RoundedBox args={[0.56, 1.0, 0.068]} radius={0.055} smoothness={4}>
           <meshPhysicalMaterial
             color="#111613"
             metalness={0.92}
             roughness={0.16}
-            clearcoat={0.9}
-            clearcoatRoughness={0.08}
+            clearcoat={0.92}
           />
         </RoundedBox>
         <mesh position={[0, 0, 0.037]}>
@@ -643,24 +925,51 @@ export function UgcVideosModel() {
         </mesh>
       </group>
 
-      {/* Bevelled Studio Clapperboard */}
-      <group position={[0.74, -0.34, 0.24]} rotation={[0.1, -0.45, 0.12]}>
-        <RoundedBox args={[0.48, 0.36, 0.04]} radius={0.022} smoothness={3}>
-          <meshPhysicalMaterial color="#121714" metalness={0.65} roughness={0.24} clearcoat={0.7} />
+      {/* Detailed Mirrorless Creator Camera Body + Optical Glass Lens */}
+      <group position={[-0.78, -0.26, 0.22]} rotation={[0.08, 0.48, -0.06]}>
+        <RoundedBox args={[0.42, 0.28, 0.22]} radius={0.032} smoothness={3}>
+          <meshPhysicalMaterial color="#141916" metalness={0.86} roughness={0.24} clearcoat={0.6} />
         </RoundedBox>
-        <group ref={clapperRef} position={[-0.24, 0.2, 0]}>
+        {/* Viewfinder hump + gold shutter button */}
+        <RoundedBox args={[0.16, 0.08, 0.16]} radius={0.02} position={[0, 0.17, 0]}>
+          <meshPhysicalMaterial color="#141916" metalness={0.88} roughness={0.22} />
+        </RoundedBox>
+        <mesh position={[0.13, 0.15, 0.04]}>
+          <cylinderGeometry args={[0.028, 0.028, 0.025, 16]} />
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+        </mesh>
+        {/* Telephoto lens barrel + gold focus ring + optical front glass */}
+        <mesh position={[0, -0.01, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.11, 0.115, 0.2, 24]} />
+          <meshPhysicalMaterial color="#0f1411" metalness={0.92} roughness={0.18} />
+        </mesh>
+        <mesh position={[0, -0.01, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.112, 0.008, 12, 32]} />
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+        </mesh>
+        <mesh position={[0, -0.01, 0.27]}>
+          <sphereGeometry args={[0.088, 20, 20]} />
+          <meshPhysicalMaterial color="#0b3628" metalness={0.4} roughness={0.02} clearcoat={1} />
+        </mesh>
+      </group>
+
+      {/* Authentic Striped Cinema Clapperboard */}
+      <group position={[0.76, -0.32, 0.24]} rotation={[0.08, -0.42, 0.1]}>
+        <RoundedBox args={[0.5, 0.36, 0.038]} radius={0.018} smoothness={3}>
+          <meshPhysicalMaterial color="#111613" metalness={0.7} roughness={0.26} clearcoat={0.6} />
+        </RoundedBox>
+        <mesh position={[0, 0, 0.021]}>
+          <planeGeometry args={[0.47, 0.33]} />
+          <meshBasicMaterial map={slateTex} />
+        </mesh>
+        <group ref={clapperRef} position={[-0.25, 0.19, 0]}>
           <RoundedBox
-            args={[0.48, 0.072, 0.042]}
-            radius={0.015}
-            smoothness={3}
-            position={[0.24, 0.04, 0]}
+            args={[0.5, 0.075, 0.04]}
+            radius={0.012}
+            smoothness={2}
+            position={[0.25, 0.04, 0]}
           >
-            <meshPhysicalMaterial
-              color="#ddb653"
-              metalness={0.92}
-              roughness={0.18}
-              clearcoat={0.7}
-            />
+            <meshBasicMaterial map={stripeTex} />
           </RoundedBox>
         </group>
       </group>
@@ -668,199 +977,183 @@ export function UgcVideosModel() {
   );
 }
 
-/**
+/* ============================================================================
  * 04 · WEBSITE DEVELOPMENT
- * Unibody Bevelled Aluminum Ultrabook + Glossy Responsive Companion Smartphone + UI Glass Tile.
- */
+ * Unibody MacBook-Grade Ultrabook (Detailed Keycap Grid + Trackpad + Crisp Web Screen)
+ * + Floating Responsive Smartphone with Real Mobile UI
+ * ============================================================================ */
 export function WebsiteDevModel() {
   const mobileRef = useRef<THREE.Group>(null);
   const webTex = useMemo(() => createWebsiteScreenTexture(), []);
+  const keyboardTex = useMemo(() => createKeyboardTexture(), []);
+  const mobileTex = useMemo(() => createSocialFeedTexture(), []);
 
   useEffect(() => {
     return () => {
       webTex.dispose();
+      keyboardTex.dispose();
+      mobileTex.dispose();
     };
-  }, [webTex]);
+  }, [webTex, keyboardTex, mobileTex]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const motion = scrollStore.reducedMotion ? 0.08 : 1;
     if (mobileRef.current) {
-      mobileRef.current.position.y = 0.06 + Math.sin(t * 1.4 * motion) * 0.065;
+      mobileRef.current.position.y = 0.08 + Math.sin(t * 1.4 * motion) * 0.06;
     }
   });
 
   return (
     <group>
-      {/* Unibody Bevelled Aluminum Laptop Base */}
+      {/* Sculpted Aluminum Unibody Base Deck */}
       <RoundedBox
-        args={[1.44, 0.052, 0.94]}
+        args={[1.48, 0.052, 0.96]}
         radius={0.022}
         smoothness={4}
         position={[0, -0.38, 0.18]}
         rotation={[0.06, 0, 0]}
       >
-        <meshPhysicalMaterial
-          color="#171e1a"
-          metalness={0.92}
-          roughness={0.2}
-          clearcoat={0.65}
-          clearcoatRoughness={0.15}
-        />
+        <meshPhysicalMaterial color="#171e1a" metalness={0.92} roughness={0.2} clearcoat={0.7} />
       </RoundedBox>
-      {/* Subtle Backlit Keyboard Well */}
-      <mesh position={[0, -0.351, 0.14]} rotation={[-Math.PI / 2 + 0.06, 0, 0]}>
-        <planeGeometry args={[1.18, 0.48]} />
-        <meshStandardMaterial
-          color="#0a120e"
-          emissive="#17a967"
-          emissiveIntensity={0.14}
-          roughness={0.38}
-        />
+      {/* Detailed Keycap Grid & Glass Trackpad */}
+      <mesh position={[0, -0.351, 0.18]} rotation={[-Math.PI / 2 + 0.06, 0, 0]}>
+        <planeGeometry args={[1.34, 0.82]} />
+        <meshBasicMaterial map={keyboardTex} />
       </mesh>
 
-      {/* Slim Bevelled Aluminum Display Lid */}
+      {/* Precision Hinge + Slim Bevelled Display Lid */}
+      <mesh position={[0, -0.34, -0.26]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.022, 0.022, 1.12, 16]} />
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+      </mesh>
       <group position={[0, 0.14, -0.26]} rotation={[-0.18, 0, 0]}>
-        <RoundedBox args={[1.44, 0.92, 0.036]} radius={0.016} smoothness={4}>
-          <meshPhysicalMaterial color="#131916" metalness={0.94} roughness={0.16} clearcoat={0.8} />
+        <RoundedBox args={[1.48, 0.94, 0.034]} radius={0.018} smoothness={4}>
+          <meshPhysicalMaterial
+            color="#131916"
+            metalness={0.94}
+            roughness={0.16}
+            clearcoat={0.85}
+          />
         </RoundedBox>
-        <mesh position={[0, 0.464, 0]}>
-          <boxGeometry args={[1.38, 0.01, 0.038]} />
-          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
-        </mesh>
-        <mesh position={[0, 0, 0.021]}>
-          <planeGeometry args={[1.34, 0.84]} />
+        <mesh position={[0, 0, 0.02]}>
+          <planeGeometry args={[1.38, 0.86]} />
           <meshBasicMaterial map={webTex} />
         </mesh>
-        <mesh position={[0, 0, 0.023]}>
-          <planeGeometry args={[1.34, 0.84]} />
+        <mesh position={[0, 0, 0.022]}>
+          <planeGeometry args={[1.38, 0.86]} />
           <meshPhysicalMaterial
             color="#ffffff"
             transparent
             opacity={0.05}
-            roughness={0.04}
+            roughness={0.03}
             clearcoat={1}
           />
         </mesh>
       </group>
 
-      {/* Bevelled Companion Mobile Viewport */}
-      <group ref={mobileRef} position={[0.78, 0.06, 0.34]} rotation={[0, -0.45, 0]}>
-        <RoundedBox args={[0.36, 0.68, 0.042]} radius={0.036} smoothness={4}>
-          <meshPhysicalMaterial color="#101512" metalness={0.92} roughness={0.16} clearcoat={0.9} />
+      {/* Companion Responsive Flagship Smartphone with Real UI Texture */}
+      <group ref={mobileRef} position={[0.82, 0.08, 0.34]} rotation={[0, -0.45, 0]}>
+        <RoundedBox args={[0.38, 0.74, 0.044]} radius={0.04} smoothness={4}>
+          <meshPhysicalMaterial
+            color="#101512"
+            metalness={0.92}
+            roughness={0.16}
+            clearcoat={0.92}
+          />
         </RoundedBox>
         <mesh position={[0, 0, 0.024]}>
-          <planeGeometry args={[0.31, 0.61]} />
-          <meshStandardMaterial
-            color="#113b29"
-            emissive="#17a967"
-            emissiveIntensity={0.2}
-            roughness={0.22}
-          />
-        </mesh>
-        <mesh position={[0, 0.15, 0.028]}>
-          <planeGeometry args={[0.21, 0.13]} />
-          <meshBasicMaterial color="#ddb653" />
+          <planeGeometry args={[0.33, 0.67]} />
+          <meshBasicMaterial map={mobileTex} />
         </mesh>
       </group>
-
-      {/* Bevelled Satin Gold UI Card */}
-      <RoundedBox
-        args={[0.36, 0.24, 0.026]}
-        radius={0.022}
-        smoothness={3}
-        position={[-0.78, 0.34, 0.28]}
-        rotation={[0.1, 0.35, 0]}
-      >
-        <meshPhysicalMaterial color="#ddb653" metalness={0.92} roughness={0.18} clearcoat={0.8} />
-      </RoundedBox>
     </group>
   );
 }
 
-/**
+/* ============================================================================
  * 05 · BRAND EVENTS
- * Architectural Satin-Stone Launch Stage + Soft Volumetric Spotlights + Gold Arch + Bevelled VIP Pass.
- */
+ * Architectural Launch Stage + Curved Panoramic LED Wall ("MAELLO LIVE")
+ * + Lighting Truss Fixtures + Sweeping Spotlights + Printed VIP Pass
+ * ============================================================================ */
 export function BrandEventsModel() {
   const spotLeftRef = useRef<THREE.Mesh>(null);
   const spotRightRef = useRef<THREE.Mesh>(null);
   const vipRef = useRef<THREE.Group>(null);
+  const ledTex = useMemo(() => createStageLedWallTexture(), []);
+  const vipTex = useMemo(() => createVipPassTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      ledTex.dispose();
+      vipTex.dispose();
+    };
+  }, [ledTex, vipTex]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const motion = scrollStore.reducedMotion ? 0.08 : 1;
     if (spotLeftRef.current) {
-      spotLeftRef.current.rotation.z = -0.36 + Math.sin(t * 0.95 * motion) * 0.15;
+      spotLeftRef.current.rotation.z = -0.34 + Math.sin(t * 0.95 * motion) * 0.14;
     }
     if (spotRightRef.current) {
-      spotRightRef.current.rotation.z = 0.36 - Math.cos(t * 0.95 * motion) * 0.15;
+      spotRightRef.current.rotation.z = 0.34 - Math.cos(t * 0.95 * motion) * 0.14;
     }
     if (vipRef.current) {
-      vipRef.current.position.y = 0.42 + Math.sin(t * 1.25 * motion) * 0.06;
-      vipRef.current.rotation.y = Math.sin(t * 0.8 * motion) * 0.3;
+      vipRef.current.position.y = -0.05 + Math.sin(t * 1.3 * motion) * 0.055;
+      vipRef.current.rotation.y = -0.25 + Math.sin(t * 0.8 * motion) * 0.25;
     }
   });
 
   return (
     <group>
-      <mesh position={[0, -0.56, 0]}>
-        <cylinderGeometry args={[0.96, 1.04, 0.12, 48]} />
+      {/* Tiered Satin-Obsidian Event Stage */}
+      <mesh position={[0, -0.58, 0]}>
+        <cylinderGeometry args={[1.0, 1.08, 0.12, 48]} />
         <meshPhysicalMaterial color="#101512" metalness={0.86} roughness={0.22} clearcoat={0.7} />
       </mesh>
-      <mesh position={[0, -0.48, 0]}>
-        <cylinderGeometry args={[0.74, 0.78, 0.07, 48]} />
+      <mesh position={[0, -0.5, 0]}>
+        <cylinderGeometry args={[0.78, 0.82, 0.07, 48]} />
         <meshPhysicalMaterial color="#17201b" metalness={0.9} roughness={0.18} clearcoat={0.85} />
       </mesh>
-      <mesh position={[0, -0.495, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.96, 0.014, 14, 64]} />
+      <mesh position={[0, -0.51, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.0, 0.013, 14, 64]} />
         <meshPhysicalMaterial
           color="#17a967"
           emissive="#17a967"
-          emissiveIntensity={0.45}
+          emissiveIntensity={0.4}
           metalness={0.9}
-          roughness={0.15}
+          roughness={0.16}
         />
       </mesh>
 
-      <mesh position={[0, -0.44, -0.34]}>
-        <torusGeometry args={[0.88, 0.028, 16, 64, Math.PI]} />
-        <meshPhysicalMaterial
-          color="#ddb653"
-          metalness={0.96}
-          roughness={0.14}
-          clearcoat={0.85}
-          emissive="#ddb653"
-          emissiveIntensity={0.22}
-        />
-      </mesh>
-      <mesh position={[0, -0.44, -0.34]}>
-        <torusGeometry args={[0.68, 0.018, 16, 64, Math.PI]} />
-        <meshPhysicalMaterial
-          color="#17a967"
-          metalness={0.9}
-          roughness={0.18}
-          emissive="#17a967"
-          emissiveIntensity={0.28}
-        />
-      </mesh>
+      {/* Panoramic Branded Stage LED Backdrop Screen */}
+      <group position={[0, 0.06, -0.44]}>
+        <RoundedBox args={[1.64, 0.78, 0.05]} radius={0.03} smoothness={3}>
+          <meshPhysicalMaterial color="#101512" metalness={0.92} roughness={0.18} clearcoat={0.7} />
+        </RoundedBox>
+        <mesh position={[0, 0, 0.028]}>
+          <planeGeometry args={[1.56, 0.7]} />
+          <meshBasicMaterial map={ledTex} />
+        </mesh>
+      </group>
 
-      {/* Soft Realistic Stage Spotlights */}
-      <mesh ref={spotLeftRef} position={[-0.45, 0.16, -0.05]} rotation={[0, 0, -0.36]}>
-        <coneGeometry args={[0.42, 1.35, 24, 1, true]} />
+      {/* Architectural Gold Overhead Truss Bar + Moving-Head Fixtures */}
+      <RoundedBox args={[1.72, 0.045, 0.045]} radius={0.01} position={[0, 0.54, -0.28]}>
+        <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.16} clearcoat={0.8} />
+      </RoundedBox>
+      {[-0.56, 0.56].map((x, idx) => (
+        <mesh key={idx} position={[x, 0.49, -0.22]} rotation={[0.3, 0, 0]}>
+          <cylinderGeometry args={[0.045, 0.055, 0.1, 16]} />
+          <meshPhysicalMaterial color="#171f1b" metalness={0.92} roughness={0.2} />
+        </mesh>
+      ))}
+
+      {/* Soft Volumetric Stage Spotlights */}
+      <mesh ref={spotLeftRef} position={[-0.4, 0.02, -0.06]} rotation={[0, 0, -0.34]}>
+        <coneGeometry args={[0.38, 1.15, 24, 1, true]} />
         <meshBasicMaterial
           color="#ddb653"
-          transparent
-          opacity={0.11}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </mesh>
-      <mesh ref={spotRightRef} position={[0.45, 0.16, -0.05]} rotation={[0, 0, 0.36]}>
-        <coneGeometry args={[0.42, 1.35, 24, 1, true]} />
-        <meshBasicMaterial
-          color="#17a967"
           transparent
           opacity={0.1}
           side={THREE.DoubleSide}
@@ -868,132 +1161,172 @@ export function BrandEventsModel() {
           blending={THREE.AdditiveBlending}
         />
       </mesh>
+      <mesh ref={spotRightRef} position={[0.4, 0.02, -0.06]} rotation={[0, 0, 0.34]}>
+        <coneGeometry args={[0.38, 1.15, 24, 1, true]} />
+        <meshBasicMaterial
+          color="#17a967"
+          transparent
+          opacity={0.09}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </mesh>
 
-      {/* Bevelled Brushed-Gold VIP Event Pass */}
-      <group ref={vipRef} position={[0, 0.42, 0.1]}>
-        <RoundedBox args={[0.38, 0.52, 0.028]} radius={0.036} smoothness={4}>
-          <meshPhysicalMaterial color="#ddb653" metalness={0.95} roughness={0.15} clearcoat={0.9} />
+      {/* Printed Metallic VIP Access Pass floating foreground-right */}
+      <group ref={vipRef} position={[0.74, -0.05, 0.36]}>
+        <RoundedBox args={[0.36, 0.52, 0.024]} radius={0.026} smoothness={3}>
+          <meshPhysicalMaterial color="#ddb653" metalness={0.94} roughness={0.16} clearcoat={0.9} />
         </RoundedBox>
-        <mesh position={[0, 0.06, 0.016]}>
-          <circleGeometry args={[0.088, 24]} />
-          <meshBasicMaterial color="#0b0c0b" />
+        <mesh position={[0, 0, 0.014]}>
+          <planeGeometry args={[0.33, 0.48]} />
+          <meshBasicMaterial map={vipTex} />
         </mesh>
       </group>
     </group>
   );
 }
 
-/**
+/* ============================================================================
  * 06 · GRAPHIC DESIGNING
- * Bevelled Pantone-Style Brand Swatch Fan + Clearcoat Brushed-Gold Pen Nib + Sleek Vector Bezier Curve.
- */
+ * Printed Pantone-Labelled Brand Swatch Fan + Precision Machined Gold Fountain/Vector Pen
+ * + 3D Bezier Curve with Handles
+ * ============================================================================ */
 export function GraphicDesignModel() {
   const penRef = useRef<THREE.Group>(null);
 
+  const swatchSpecs = useMemo(
+    () => [
+      { color: '#0B0C0B', name: 'Obsidian', darkInk: true, rot: -0.44, z: -0.08 },
+      { color: '#113B29', name: 'Forest', darkInk: true, rot: -0.22, z: -0.04 },
+      { color: '#17A967', name: 'Emerald', darkInk: true, rot: 0.0, z: 0.0 },
+      { color: '#DDB653', name: 'Gold', darkInk: true, rot: 0.22, z: 0.04 },
+      { color: '#F5F5F0', name: 'Ivory', darkInk: false, rot: 0.44, z: 0.08 },
+    ],
+    []
+  );
+
+  const swatchTextures = useMemo(
+    () => swatchSpecs.map((sw) => createSwatchCardTexture(sw.color, sw.name, sw.darkInk)),
+    [swatchSpecs]
+  );
+
   const bezierGeo = useMemo(() => {
     const curve = new THREE.CubicBezierCurve3(
-      new THREE.Vector3(-0.78, -0.25, 0.25),
-      new THREE.Vector3(-0.35, 0.65, 0.35),
-      new THREE.Vector3(0.35, -0.55, 0.25),
-      new THREE.Vector3(0.78, 0.38, 0.15)
+      new THREE.Vector3(-0.78, -0.25, 0.28),
+      new THREE.Vector3(-0.35, 0.65, 0.36),
+      new THREE.Vector3(0.35, -0.55, 0.28),
+      new THREE.Vector3(0.78, 0.38, 0.18)
     );
-    return new THREE.TubeGeometry(curve, 48, 0.018, 10, false);
+    return new THREE.TubeGeometry(curve, 48, 0.016, 10, false);
   }, []);
 
   useEffect(() => {
     return () => {
+      swatchTextures.forEach((t) => t.dispose());
       bezierGeo.dispose();
     };
-  }, [bezierGeo]);
+  }, [swatchTextures, bezierGeo]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
     const motion = scrollStore.reducedMotion ? 0.08 : 1;
     if (penRef.current) {
-      penRef.current.position.y = 0.24 + Math.sin(t * 1.35 * motion) * 0.06;
+      penRef.current.position.y = 0.24 + Math.sin(t * 1.35 * motion) * 0.055;
     }
   });
 
-  const swatches = [
-    { color: '#0c0f0d', rot: -0.44, z: -0.08 },
-    { color: '#113b29', rot: -0.22, z: -0.04 },
-    { color: '#17a967', rot: 0.0, z: 0.0 },
-    { color: '#ddb653', rot: 0.22, z: 0.04 },
-    { color: '#f5f5f0', rot: 0.44, z: 0.08 },
-  ];
-
   return (
     <group>
-      <group position={[-0.12, -0.25, -0.18]}>
-        {swatches.map((sw, idx) => (
-          <group key={idx} rotation={[0, 0, sw.rot]} position={[0, 0, sw.z]}>
+      {/* Fanned Pantone-Printed Brand Swatch Deck */}
+      <group position={[-0.14, -0.26, -0.18]}>
+        {swatchSpecs.map((sw, idx) => (
+          <group key={sw.name} rotation={[0, 0, sw.rot]} position={[0, 0, sw.z]}>
             <RoundedBox
-              args={[0.34, 0.86, 0.024]}
-              radius={0.026}
+              args={[0.36, 0.88, 0.022]}
+              radius={0.022}
               smoothness={3}
               position={[0, 0.36, 0]}
             >
               <meshPhysicalMaterial
-                color={sw.color}
-                metalness={sw.color === '#ddb653' ? 0.92 : 0.32}
-                roughness={0.22}
-                clearcoat={0.75}
-                clearcoatRoughness={0.14}
+                color="#141815"
+                metalness={0.35}
+                roughness={0.28}
+                clearcoat={0.65}
               />
             </RoundedBox>
+            <mesh position={[0, 0.36, 0.013]}>
+              <planeGeometry args={[0.33, 0.84]} />
+              <meshBasicMaterial map={swatchTextures[idx]} />
+            </mesh>
           </group>
         ))}
         <mesh position={[0, -0.02, 0.11]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.048, 0.048, 0.04, 20]} />
-          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.12} clearcoat={0.8} />
-        </mesh>
-      </group>
-
-      <group ref={penRef} position={[0.44, 0.24, 0.24]} rotation={[0.15, -0.25, -0.58]}>
-        <mesh position={[0, -0.26, 0]} rotation={[Math.PI, 0, 0]}>
-          <coneGeometry args={[0.165, 0.44, 4]} />
-          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.12} clearcoat={0.9} />
-        </mesh>
-        <mesh position={[0, 0.24, 0]}>
-          <cylinderGeometry args={[0.105, 0.125, 0.62, 24]} />
           <meshPhysicalMaterial
-            color="#111613"
-            metalness={0.9}
-            roughness={0.16}
-            clearcoat={0.95}
-            clearcoatRoughness={0.08}
+            color="#ddb653"
+            metalness={0.96}
+            roughness={0.12}
+            clearcoat={0.85}
           />
         </mesh>
-        <mesh position={[0, -0.04, 0]}>
-          <cylinderGeometry args={[0.14, 0.14, 0.056, 24]} />
-          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} clearcoat={0.8} />
-        </mesh>
       </group>
 
+      {/* Precision Machined Gold & Obsidian Designer Fountain/Stylus Pen */}
+      <group ref={penRef} position={[0.48, 0.24, 0.26]} rotation={[0.14, -0.25, -0.58]}>
+        <mesh position={[0, -0.26, 0]} rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[0.14, 0.42, 4]} />
+          <meshPhysicalMaterial
+            color="#ddb653"
+            metalness={0.96}
+            roughness={0.12}
+            clearcoat={0.92}
+          />
+        </mesh>
+        <mesh position={[0, 0.24, 0]}>
+          <cylinderGeometry args={[0.095, 0.115, 0.64, 24]} />
+          <meshPhysicalMaterial color="#0f1411" metalness={0.9} roughness={0.14} clearcoat={0.95} />
+        </mesh>
+        <mesh position={[0, -0.04, 0]}>
+          <cylinderGeometry args={[0.132, 0.132, 0.055, 24]} />
+          <meshPhysicalMaterial
+            color="#ddb653"
+            metalness={0.96}
+            roughness={0.14}
+            clearcoat={0.85}
+          />
+        </mesh>
+        {/* Pocket Clip */}
+        <RoundedBox args={[0.025, 0.38, 0.024]} radius={0.008} position={[0.115, 0.26, 0]}>
+          <meshPhysicalMaterial color="#ddb653" metalness={0.96} roughness={0.14} />
+        </RoundedBox>
+      </group>
+
+      {/* Glowing 3D Vector Bezier Curve + Anchor Handles */}
       <mesh geometry={bezierGeo}>
         <meshPhysicalMaterial
           color="#17a967"
           emissive="#17a967"
-          emissiveIntensity={0.35}
+          emissiveIntensity={0.32}
           metalness={0.85}
           roughness={0.18}
         />
       </mesh>
       {[
-        [-0.78, -0.25, 0.25],
-        [0.78, 0.38, 0.15],
+        [-0.78, -0.25, 0.28],
+        [0.78, 0.38, 0.18],
       ].map(([x, y, z], idx) => (
         <RoundedBox
           key={idx}
-          args={[0.088, 0.088, 0.088]}
-          radius={0.018}
+          args={[0.084, 0.084, 0.084]}
+          radius={0.016}
           smoothness={2}
           position={[x, y, z]}
         >
           <meshPhysicalMaterial
             color="#ddb653"
             emissive="#ddb653"
-            emissiveIntensity={0.35}
+            emissiveIntensity={0.3}
             metalness={0.95}
             roughness={0.15}
           />

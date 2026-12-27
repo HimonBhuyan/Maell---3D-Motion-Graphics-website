@@ -29,7 +29,7 @@ export function ServiceDetailDrawer({ service, onClose, onStartBrief }: ServiceD
       role="dialog"
       aria-modal="false"
       aria-label={`${service.title} details`}
-      className="pointer-events-auto fixed bottom-5 left-5 z-40 w-[calc(100vw-2.5rem)] max-w-md rounded-3xl border border-[#ddb653]/45 bg-[#080d0a]/92 p-6 text-[#f5f5f0] shadow-[0_24px_80px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:top-24 sm:bottom-auto sm:p-7"
+      className="pointer-events-auto fixed bottom-5 left-5 z-40 w-[calc(100vw-2.5rem)] max-w-md rounded-3xl border border-[#ddb653]/45 bg-[#080d0a]/92 p-6 text-[#f5f5f0] shadow-[0_24px_80px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:top-20 sm:bottom-auto sm:p-7"
     >
       <div className="flex items-start justify-between gap-4">
         <div>

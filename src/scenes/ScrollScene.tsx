@@ -195,15 +195,15 @@ export function ScrollScene({ onSelectService, onSelectMedia, onCanvasReady }: S
           <Environment resolution={256} frames={1}>
             <Lightformer
               form="rect"
-              intensity={2.8}
-              color="#ffe9b0"
-              position={[6, 5, 4]}
+              intensity={3.2}
+              color="#ffefc6"
+              position={[6, 5, 5]}
               scale={[8, 3, 1]}
               target={[0, 0, 0]}
             />
             <Lightformer
               form="ring"
-              intensity={2.0}
+              intensity={2.1}
               color="#17a967"
               position={[-6, -3, 2]}
               scale={6}
@@ -211,10 +211,18 @@ export function ScrollScene({ onSelectService, onSelectMedia, onCanvasReady }: S
             />
             <Lightformer
               form="rect"
-              intensity={1.6}
+              intensity={2.2}
               color="#ffffff"
-              position={[0, 8, -4]}
-              scale={[10, 2, 1]}
+              position={[0, 8, -2]}
+              scale={[12, 2.2, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.7}
+              color="#f3f7f4"
+              position={[-7, 3, 6]}
+              scale={[4, 8, 1]}
               target={[0, 0, 0]}
             />
           </Environment>

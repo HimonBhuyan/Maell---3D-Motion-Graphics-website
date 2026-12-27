@@ -101,16 +101,16 @@ export function HomePage() {
       gsap.utils.toArray<HTMLElement>('[data-panel-reveal]').forEach((panel) => {
         gsap.fromTo(
           panel,
-          { y: 24, opacity: 0.3 },
+          { y: 18, opacity: 0.45 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.7,
             ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: panel,
-              start: 'top 86%',
+              start: 'top 94%',
               toggleActions: 'play none none reverse',
             },
           }
@@ -232,7 +232,7 @@ export function HomePage() {
         {/* SCENE 01 — HERO */}
         <section
           id="scene-01"
-          className="relative flex min-h-[145vh] flex-col justify-start px-5 pt-24 sm:px-6 sm:pt-32"
+          className="relative flex min-h-[96vh] flex-col justify-center px-5 pt-20 pb-8 sm:px-6"
         >
           <div
             aria-hidden="true"
@@ -275,7 +275,7 @@ export function HomePage() {
                 </button>
               </div>
 
-              <div className="mt-12 border-t border-white/10 pt-5 sm:mt-16">
+              <div className="mt-8 border-t border-white/10 pt-4 sm:mt-10">
                 <p className="maello-eyebrow-rule text-[10px] font-semibold tracking-[0.28em] text-[#ddb653]/90 uppercase">
                   Service Brochure · Click to Inspect in 3D
                 </p>
@@ -303,7 +303,7 @@ export function HomePage() {
         </section>
 
         {/* SCENE 02 — INTRODUCTION */}
-        <section id="scene-02" className="flex min-h-[145vh] items-center px-5 py-24 sm:px-6">
+        <section id="scene-02" className="flex min-h-[96vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
@@ -343,7 +343,7 @@ export function HomePage() {
         </section>
 
         {/* SCENE 03 — SERVICES */}
-        <section id="scene-03" className="flex min-h-[155vh] items-center px-5 py-24 sm:px-6">
+        <section id="scene-03" className="flex min-h-[104vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto w-full max-w-7xl">
             <div
               data-panel-reveal
@@ -406,7 +406,7 @@ export function HomePage() {
         </section>
 
         {/* SCENE 04 — PERFORMANCE MARKETING (Compact Tabbed Panel) */}
-        <section id="scene-04" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
+        <section id="scene-04" className="flex min-h-[100vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
@@ -483,7 +483,7 @@ export function HomePage() {
         </section>
 
         {/* SCENE 05 — CONTENT & UGC (Compact Tabbed Switcher) */}
-        <section id="scene-05" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
+        <section id="scene-05" className="flex min-h-[100vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
@@ -560,7 +560,7 @@ export function HomePage() {
         </section>
 
         {/* SCENE 06 — WEB, EVENTS & DESIGN (Compact Tabbed Switcher) */}
-        <section id="scene-06" className="flex min-h-[145vh] items-center px-5 py-24 sm:px-6">
+        <section id="scene-06" className="flex min-h-[96vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
@@ -617,7 +617,7 @@ export function HomePage() {
         </section>
 
         {/* SCENE 07 — HOW WE WORK */}
-        <section id="scene-07" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
+        <section id="scene-07" className="flex min-h-[98vh] items-center px-5 py-10 sm:px-6">
           <div className="mx-auto w-full max-w-3xl">
             <div
               data-panel-reveal
@@ -675,7 +675,7 @@ export function HomePage() {
         {/* SCENE 08 — CLIENT REVIEWS & CONTACT FINALE */}
         <section
           id="scene-08"
-          className="flex min-h-[155vh] flex-col justify-end px-5 pb-24 pt-48 sm:px-6 md:pb-14"
+          className="flex min-h-[96vh] flex-col justify-center px-5 pt-10 pb-24 sm:px-6 md:pb-12"
         >
           <ReviewsSection onModalStateChange={setReviewModalOpen} />
 
