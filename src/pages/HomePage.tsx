@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowUpRight, AtSign, Film, Mail, MessageCircle, Phone } from 'lucide-react';
 import { SCENE_CHAPTERS } from '../animations/scrollAnimations';
 import { BriefDrawer } from '../components/BriefDrawer';
-import { CinemaHud } from '../components/CinemaHud';
 import { KineticHeading } from '../components/KineticHeading';
 import { MagneticCursor } from '../components/MagneticCursor';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
@@ -38,7 +37,7 @@ function updateCardSheen(e: MouseEvent<HTMLElement>): void {
 }
 
 /**
- * Continuous 8-scene scroll-driven 3D multiverse motion film for Maello.
+ * Clean, calm, editorial 8-scene scroll-driven 3D multiverse film for Maello.
  */
 export function HomePage() {
   useLenis();
@@ -49,7 +48,13 @@ export function HomePage() {
   const [focusedServiceIdx, setFocusedServiceIdx] = useState<number>(-1);
   const [selectedMedia, setSelectedMedia] = useState<GalleryMediaItem | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [briefPreselectedService, setBriefPreselectedService] = useState<string | null>(null);
+
+  // Compact panel tabs for generous 3D negative space across Scenes 04, 05, 06
+  const [perfTab, setPerfTab] = useState<'do' | 'track'>('do');
+  const [contentTab, setContentTab] = useState<0 | 1>(0);
+  const [buildTab, setBuildTab] = useState<0 | 1 | 2>(0);
 
   const handleReleaseServiceFocus = useCallback(() => {
     setFocusedServiceStore(-1);
@@ -96,11 +101,11 @@ export function HomePage() {
       gsap.utils.toArray<HTMLElement>('[data-panel-reveal]').forEach((panel) => {
         gsap.fromTo(
           panel,
-          { y: 28, opacity: 0.25 },
+          { y: 24, opacity: 0.3 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.9,
+            duration: 0.85,
             ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
@@ -119,6 +124,8 @@ export function HomePage() {
   const coreService = SERVICES[0];
   const contentServices = SERVICES.slice(1, 3);
   const buildServices = SERVICES.slice(3, 6);
+  const activeContentService = contentServices[contentTab];
+  const activeBuildService = buildServices[buildTab];
   const focusedService = focusedServiceIdx >= 0 ? SERVICES[focusedServiceIdx] : null;
 
   return (
@@ -140,8 +147,6 @@ export function HomePage() {
         onOpenBrief={() => handleOpenBrief()}
       />
 
-      <CinemaHud activeScene={activeScene} />
-
       <ServiceDetailDrawer
         service={focusedService}
         onClose={handleReleaseServiceFocus}
@@ -159,8 +164,8 @@ export function HomePage() {
         onClose={() => setBriefOpen(false)}
       />
 
-      {/* Persistent Mobile Quick-Action Bar (WhatsApp + Start a Brief) */}
-      {!briefOpen && !focusedService && !selectedMedia && (
+      {/* Persistent Mobile Quick-Action Bar */}
+      {!briefOpen && !focusedService && !selectedMedia && !reviewModalOpen && (
         <div className="fixed inset-x-4 bottom-4 z-30 flex items-center gap-2 rounded-full border border-[#ddb653]/35 bg-[#080a08]/92 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.78)] backdrop-blur-xl md:hidden">
           <button
             type="button"
@@ -182,7 +187,7 @@ export function HomePage() {
         </div>
       )}
 
-      {/* Right-edge Cinematic Chapter Rail */}
+      {/* Minimal Right-edge Chapter Dots */}
       <aside
         aria-label="Scene navigation"
         className="fixed top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-3.5 lg:flex"
@@ -213,8 +218,8 @@ export function HomePage() {
               <span
                 className={`block rounded-full transition-all duration-300 ${
                   isCurrent
-                    ? 'h-3 w-3 border border-[#f5e3a4] bg-[#ddb653] shadow-[0_0_16px_rgba(221,182,83,0.9)]'
-                    : 'h-2 w-2 bg-white/25 group-hover:scale-125 group-hover:bg-[#17a967]'
+                    ? 'h-2.5 w-2.5 bg-[#ddb653] shadow-[0_0_12px_rgba(221,182,83,0.85)]'
+                    : 'h-1.5 w-1.5 bg-white/25 group-hover:scale-125 group-hover:bg-[#17a967]'
                 }`}
               />
             </button>
@@ -224,15 +229,14 @@ export function HomePage() {
 
       {/* Scrollable 8-Scene Narrative Container */}
       <main ref={storyRef} className="pointer-events-none relative z-10">
-        {/* SCENE 01 — HERO (Multiverse Nexus + Editorial Contrast Scrim + Brochure Index) */}
+        {/* SCENE 01 — HERO */}
         <section
           id="scene-01"
           className="relative flex min-h-[145vh] flex-col justify-start px-5 pt-24 sm:px-6 sm:pt-32"
         >
-          {/* Editorial left-side dark scrim ensuring razor-crisp headline contrast over cosmos */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_34%,rgba(8,10,8,0.82)_0%,rgba(8,10,8,0.34)_44%,transparent_72%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_34%,rgba(8,10,8,0.82)_0%,rgba(8,10,8,0.32)_44%,transparent_72%)]"
           />
 
           <div className="pointer-events-auto relative mx-auto w-full max-w-7xl">
@@ -255,7 +259,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => smoothScrollTo('#scene-02')}
                   data-cursor="EXPLORE"
-                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17a967] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_0_32px_rgba(23,169,103,0.32)] transition-all hover:scale-105 hover:bg-[#1ec478] hover:shadow-[0_0_40px_rgba(23,169,103,0.5)]"
+                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2.5 rounded-full bg-[#17a967] px-7 py-3 text-sm font-bold text-[#080a08] shadow-[0_0_28px_rgba(23,169,103,0.28)] transition-all hover:scale-105 hover:bg-[#1ec478]"
                 >
                   Begin 3D Journey
                   <ArrowDown className="h-4 w-4" />
@@ -271,7 +275,6 @@ export function HomePage() {
                 </button>
               </div>
 
-              {/* Page-1 Brochure Service Index Strip — click any discipline to jump & inspect in 3D */}
               <div className="mt-12 border-t border-white/10 pt-5 sm:mt-16">
                 <p className="maello-eyebrow-rule text-[10px] font-semibold tracking-[0.28em] text-[#ddb653]/90 uppercase">
                   Service Brochure · Click to Inspect in 3D
@@ -299,37 +302,37 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 02 — INTRODUCTION (Particles assemble into 3D constellation on left) */}
+        {/* SCENE 02 — INTRODUCTION */}
         <section id="scene-02" className="flex min-h-[145vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-11 lg:col-span-6 lg:col-start-7"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 02 · Who We Are
               </p>
               <KineticHeading
-                className="mt-5 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[
                   { text: 'One agency.' },
                   { text: '', accentText: 'Everything' },
                   { text: 'your brand needs.' },
                 ]}
               />
-              <p className="mt-5 text-sm leading-relaxed text-[#cfd6cf] sm:text-base">
+              <p className="mt-5 text-sm leading-relaxed text-[#cfd6cf]">
                 Maello is a full-stack digital marketing agency. We plan, create and run your
                 marketing end to end, so you work with one team instead of five freelancers. Clear
                 process, honest reporting, work that looks and performs beyond the ordinary.
               </p>
-              <div className="mt-7 flex flex-wrap gap-2 text-xs font-medium text-[#ddb653]">
+              <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium text-[#ddb653]">
                 {SERVICES.map((s, idx) => (
                   <button
                     key={s.number}
                     type="button"
                     onClick={() => handleJumpToService(idx)}
                     data-cursor="INSPECT"
-                    className="cursor-pointer rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3.5 py-1.5 transition-colors hover:border-[#ddb653] hover:bg-[#113b29]/80"
+                    className="cursor-pointer rounded-full border border-[#ddb653]/30 bg-[#113b29]/45 px-3 py-1 transition-colors hover:border-[#ddb653] hover:bg-[#113b29]/80"
                   >
                     {s.number} · {s.title}
                   </button>
@@ -339,12 +342,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 03 — SERVICES (6 realistic clickable 3D agency models on right) */}
+        {/* SCENE 03 — SERVICES */}
         <section id="scene-03" className="flex min-h-[155vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto w-full max-w-7xl">
             <div
               data-panel-reveal
-              className={`maello-glass-panel pointer-events-auto max-w-xl rounded-3xl p-6 transition-opacity duration-300 sm:p-9 ${
+              className={`maello-glass-panel pointer-events-auto max-w-lg rounded-3xl p-6 transition-opacity duration-300 sm:p-8 ${
                 focusedService ? 'opacity-20 lg:pointer-events-none' : 'opacity-100'
               }`}
             >
@@ -352,21 +355,20 @@ export function HomePage() {
                 03 · Six Disciplines in Motion
               </p>
               <KineticHeading
-                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-4xl"
                 lines={[{ text: 'Full-stack craft,', accentText: 'built to convert.' }]}
               />
-              <p className="mt-3 text-xs leading-relaxed text-[#a8b2a8] sm:text-sm">
-                Select any service card or floating 3D model to zoom in, spin it 360°, and explore
-                its deliverables.
+              <p className="mt-2.5 text-xs leading-relaxed text-[#a8b2a8]">
+                Click any discipline or 3D model to inspect it up close and drag 360°.
               </p>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                 {SERVICES.map((service, idx) => {
                   const accentBorder =
                     service.variant === 'emerald'
-                      ? 'border-[#17a967]/70 bg-[#17a967]/14'
+                      ? 'border-[#17a967]/65 bg-[#17a967]/14'
                       : service.variant === 'forest'
-                        ? 'border-[#17a967]/40 bg-[#113b29]/45'
+                        ? 'border-[#17a967]/35 bg-[#113b29]/45'
                         : 'border-white/10 bg-[#111512]/80';
 
                   return (
@@ -379,18 +381,20 @@ export function HomePage() {
                       onMouseLeave={() => setHoveredService(-1)}
                       onTouchStart={() => setHoveredService(idx)}
                       data-cursor="INSPECT"
-                      className={`maello-interactive-card cursor-pointer rounded-2xl border p-4 text-left hover:border-[#ddb653] ${accentBorder}`}
+                      className={`maello-interactive-card cursor-pointer rounded-2xl border p-3.5 text-left hover:border-[#ddb653] ${accentBorder}`}
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-serif-display text-lg font-bold text-[#ddb653]">
+                          <span className="font-serif-display text-base font-bold text-[#ddb653]">
                             {service.number}
                           </span>
-                          <h3 className="text-sm font-bold text-[#f5f5f0]">{service.title}</h3>
+                          <h3 className="text-xs font-bold text-[#f5f5f0] sm:text-sm">
+                            {service.title}
+                          </h3>
                         </div>
                         <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#ddb653]" />
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#b8bfb8]">
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#b8bfb8]">
                         {service.shortDesc}
                       </p>
                     </button>
@@ -401,82 +405,89 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 04 — PERFORMANCE MARKETING (3D Volumetric Conduit Network + Glass Labels) */}
+        {/* SCENE 04 — PERFORMANCE MARKETING (Compact Tabbed Panel) */}
         <section id="scene-04" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-6"
+              className="maello-glass-emerald pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-full bg-[#ddb653] px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
+                <span className="rounded-full bg-[#ddb653] px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#0b0c0b] uppercase">
                   Core Service 01
                 </span>
-                <span className="text-[11px] font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
+                <span className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
                   04 · Attribution Network
                 </span>
               </div>
 
               <KineticHeading
-                className="mt-5 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
+                className="mt-4 text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-[#f5f5f0] sm:text-5xl"
                 lines={[{ text: 'Performance', accentText: 'Marketing' }]}
               />
               <p className="mt-3 text-sm leading-relaxed text-[#d7e2db]">{coreService.longDesc}</p>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-[#080b09]/80 p-5">
-                  <h3 className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
-                    What We Do
-                  </h3>
-                  <ul className="mt-4 space-y-2.5 text-xs text-[#f5f5f0]/90">
-                    {coreService.deliverables.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
-                        <span className="text-[#17a967]">◆</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-2xl border border-white/10 bg-[#080b09]/80 p-5">
-                  <h3 className="text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
-                    What We Track
-                  </h3>
-                  <ul className="mt-4 space-y-2.5 text-xs text-[#f5f5f0]/90">
-                    {PERFORMANCE_METRICS.map((metric) => (
-                      <li key={metric} className="flex items-start gap-2.5">
-                        <span className="text-[#ddb653]">◆</span>
-                        <span>{metric}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              {/* Clean Segmented Switcher to keep panel compact & open up the 3D Network */}
+              <div className="mt-6 inline-flex rounded-full border border-white/15 bg-[#080b09]/80 p-1">
+                <button
+                  type="button"
+                  onClick={() => setPerfTab('do')}
+                  className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    perfTab === 'do'
+                      ? 'bg-[#ddb653] text-[#080a08]'
+                      : 'text-[#a8b2a8] hover:text-[#f5f5f0]'
+                  }`}
+                >
+                  What We Do
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPerfTab('track')}
+                  className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    perfTab === 'track'
+                      ? 'bg-[#ddb653] text-[#080a08]'
+                      : 'text-[#a8b2a8] hover:text-[#f5f5f0]'
+                  }`}
+                >
+                  What We Track
+                </button>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <ul className="mt-5 space-y-2.5 rounded-2xl border border-white/10 bg-[#080b09]/70 p-5 text-xs text-[#f5f5f0]/90">
+                {(perfTab === 'do' ? coreService.deliverables : PERFORMANCE_METRICS).map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className={perfTab === 'do' ? 'text-[#17a967]' : 'text-[#ddb653]'}>
+                      ◆
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {PERFORMANCE_STEPS.map((step) => (
-                  <div key={step.num} className="border-t border-[#ddb653]/70 pt-3">
-                    <span className="font-serif-display text-lg font-bold text-[#ddb653]">
+                  <div key={step.num} className="border-t border-[#ddb653]/60 pt-2.5">
+                    <span className="font-serif-display text-base font-bold text-[#ddb653]">
                       {step.num}
                     </span>
-                    <p className="mt-1 text-xs font-medium text-[#f5f5f0]">{step.label}</p>
+                    <p className="mt-0.5 text-[11px] font-medium text-[#f5f5f0]">{step.label}</p>
                   </div>
                 ))}
               </div>
 
-              <p className="mt-6 rounded-xl bg-gradient-to-r from-[#ebd07a] to-[#d6aa3e] px-4 py-3 text-xs font-bold text-[#0b0c0b]">
+              <p className="mt-5 rounded-xl bg-gradient-to-r from-[#ebd07a] to-[#d6aa3e] px-4 py-2.5 text-xs font-bold text-[#0b0c0b]">
                 {coreService.idealFor}
               </p>
             </div>
           </div>
         </section>
 
-        {/* SCENE 05 — CONTENT & UGC (Video-Ready 3D Media Gallery on left) */}
+        {/* SCENE 05 — CONTENT & UGC (Compact Tabbed Switcher) */}
         <section id="scene-05" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-6 lg:col-start-7"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5 lg:col-start-8"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 05 · Content and Creators
@@ -486,36 +497,48 @@ export function HomePage() {
                 lines={[{ text: 'Content that gets', accentText: 'noticed.' }]}
               />
 
-              <div className="mt-6 space-y-5">
-                {contentServices.map((item) => (
-                  <div
+              <div className="mt-6 inline-flex rounded-full border border-white/15 bg-[#0c100d] p-1">
+                {contentServices.map((item, idx) => (
+                  <button
                     key={item.number}
-                    className="rounded-2xl border border-white/10 bg-[#0d110e]/85 p-5"
+                    type="button"
+                    onClick={() => setContentTab(idx as 0 | 1)}
+                    className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                      contentTab === idx
+                        ? 'bg-[#ddb653] text-[#080a08]'
+                        : 'text-[#a8b2a8] hover:text-[#f5f5f0]'
+                    }`}
                   >
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-serif-display text-xl font-bold text-[#ddb653]">
-                        {item.number}
-                      </span>
-                      <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">{item.longDesc}</p>
-                    <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                      {item.deliverables.map((del) => (
-                        <div key={del} className="flex items-start gap-2 text-xs text-[#f5f5f0]/90">
-                          <span className="text-[#17a967]">◆</span>
-                          <span>{del}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                    {item.number} · {idx === 0 ? 'Social Media' : 'UGC Videos'}
+                  </button>
                 ))}
               </div>
 
+              <div className="mt-5 rounded-2xl border border-white/10 bg-[#0d110e]/80 p-5">
+                <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
+                  {activeContentService.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">
+                  {activeContentService.longDesc}
+                </p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {activeContentService.deliverables.map((del) => (
+                    <div key={del} className="flex items-start gap-2 text-xs text-[#f5f5f0]/90">
+                      <span className="text-[#17a967]">◆</span>
+                      <span>{del}</span>
+                    </div>
+                  ))}
+                </div>
+                {activeContentService.idealFor && (
+                  <p className="mt-4 border-t border-white/10 pt-3 text-[11px] font-medium text-[#ddb653]">
+                    {activeContentService.idealFor}
+                  </p>
+                )}
+              </div>
+
               <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="mb-2.5 text-[11px] font-semibold tracking-[0.2em] text-[#ddb653] uppercase">
-                  Inspect 3D Gallery Formats
+                <p className="mb-2 text-[10px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
+                  Expand 3D Gallery Formats
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {GALLERY_ITEMS.slice(0, 4).map((media) => (
@@ -524,7 +547,7 @@ export function HomePage() {
                       type="button"
                       onClick={() => setSelectedMedia(media)}
                       data-cursor="INSPECT"
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#121714] px-3.5 py-1.5 text-xs text-[#cfd6cf] transition-colors hover:border-[#ddb653] hover:text-[#ddb653]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#121714] px-3 py-1 text-xs text-[#cfd6cf] transition-colors hover:border-[#ddb653] hover:text-[#ddb653]"
                     >
                       <Film className="h-3 w-3 text-[#17a967]" />
                       {media.label}
@@ -536,12 +559,12 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 06 — WEB, EVENTS & DESIGN (Etched Dark-Chrome Architectural Pavilion) */}
+        {/* SCENE 06 — WEB, EVENTS & DESIGN (Compact Tabbed Switcher) */}
         <section id="scene-06" className="flex min-h-[145vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-12">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10 lg:col-span-6"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-9 lg:col-span-5"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 06 · Build and Create
@@ -551,42 +574,54 @@ export function HomePage() {
                 lines={[{ text: 'Built to look', accentText: 'unforgettable.' }]}
               />
 
-              <div className="mt-6 space-y-4">
-                {buildServices.map((item) => (
-                  <div
+              <div className="mt-6 flex flex-wrap gap-1.5 rounded-2xl border border-white/15 bg-[#0c100d] p-1.5">
+                {buildServices.map((item, idx) => (
+                  <button
                     key={item.number}
-                    className="rounded-2xl border border-white/10 bg-[#0d110e]/85 p-5"
+                    type="button"
+                    onClick={() => setBuildTab(idx as 0 | 1 | 2)}
+                    className={`flex-1 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      buildTab === idx
+                        ? 'bg-[#ddb653] text-[#080a08]'
+                        : 'text-[#a8b2a8] hover:text-[#f5f5f0]'
+                    }`}
                   >
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-serif-display text-xl font-bold text-[#ddb653]">
-                        {item.number}
-                      </span>
-                      <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p className="mt-1.5 text-xs text-[#b8bfb8]">{item.longDesc}</p>
-                    <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
-                      {item.deliverables.map((del) => (
-                        <div key={del} className="flex items-start gap-2 text-xs text-[#f5f5f0]/90">
-                          <span className="text-[#17a967]">◆</span>
-                          <span>{del}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                    {item.number} · {idx === 0 ? 'Web' : idx === 1 ? 'Events' : 'Design'}
+                  </button>
                 ))}
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-white/10 bg-[#0d110e]/80 p-5">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-serif-display text-xl font-bold text-[#ddb653]">
+                    {activeBuildService.number}
+                  </span>
+                  <h3 className="font-serif-display text-xl font-bold text-[#f5f5f0]">
+                    {activeBuildService.title}
+                  </h3>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#b8bfb8]">
+                  {activeBuildService.longDesc}
+                </p>
+                <div className="mt-4 space-y-2.5">
+                  {activeBuildService.deliverables.map((del) => (
+                    <div key={del} className="flex items-start gap-2 text-xs text-[#f5f5f0]/90">
+                      <span className="text-[#17a967]">◆</span>
+                      <span>{del}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SCENE 07 — HOW WE WORK (5 Sequential Stargate Portals synced live to steps) */}
+        {/* SCENE 07 — HOW WE WORK */}
         <section id="scene-07" className="flex min-h-[150vh] items-center px-5 py-24 sm:px-6">
           <div className="mx-auto w-full max-w-3xl">
             <div
               data-panel-reveal
-              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-11"
+              className="maello-glass-panel pointer-events-auto rounded-3xl p-7 sm:p-10"
             >
               <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 07 · How We Work
@@ -596,7 +631,7 @@ export function HomePage() {
                 lines={[{ text: 'Simple process.', accentText: 'Clear results.' }]}
               />
 
-              <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
+              <div className="mt-7 divide-y divide-white/10 border-y border-white/10">
                 {WORK_PROCESS.map((step, idx) => {
                   const isActiveStage = activeScene === 6 && activeProcessStep === idx;
                   return (
@@ -637,18 +672,17 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SCENE 08 — REVIEWS & CONTACT (Reconstructed Cosmic Multiverse framed above Reviews & Gold Foil CTA) */}
+        {/* SCENE 08 — CLIENT REVIEWS & CONTACT FINALE */}
         <section
           id="scene-08"
           className="flex min-h-[155vh] flex-col justify-end px-5 pb-24 pt-48 sm:px-6 md:pb-14"
         >
-          <ReviewsSection />
+          <ReviewsSection onModalStateChange={setReviewModalOpen} />
 
           <div
             data-panel-reveal
             className="maello-gold-foil pointer-events-auto relative mx-auto w-full max-w-5xl overflow-hidden rounded-3xl p-7 text-[#0b0c0b] sm:p-12"
           >
-            {/* Embossed concentric brochure watermark rings in upper-right */}
             <svg
               aria-hidden="true"
               viewBox="0 0 320 320"

@@ -184,7 +184,7 @@ function ServicesSculptures({ onSelectService }: ServicesSculpturesProps) {
 
       if (auraMat) {
         auraMat.uniforms.uTime.value = t;
-        const targetAura = isFocused ? 0.78 : isHovered ? 0.55 : someoneElseFocused ? 0.08 : 0.22;
+        const targetAura = isFocused ? 0.48 : isHovered ? 0.34 : someoneElseFocused ? 0.05 : 0.12;
         auraMat.uniforms.uIntensity.value = THREE.MathUtils.damp(
           auraMat.uniforms.uIntensity.value as number,
           targetAura,

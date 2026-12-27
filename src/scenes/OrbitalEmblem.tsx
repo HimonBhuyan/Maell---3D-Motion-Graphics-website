@@ -557,37 +557,37 @@ export function OrbitalEmblem() {
         </group>
       ))}
 
-      {/* Razor-Sleek Cosmic Dimensional Astrolabe Rings */}
+      {/* Subtle whisper-thin dimensional astrolabe hairline rings (keeps cosmic gas & worlds primary) */}
       <mesh ref={ring1Ref} rotation={[Math.PI * 0.36, 0.25, 0]}>
-        <torusGeometry args={[1.62, 0.007, 16, 160]} />
+        <torusGeometry args={[1.66, 0.0045, 16, 160]} />
         <meshStandardMaterial
           color="#ddb653"
           metalness={0.95}
-          roughness={0.14}
-          emissive="#ddb653"
-          emissiveIntensity={0.42}
+          roughness={0.18}
+          transparent
+          opacity={0.34}
         />
       </mesh>
 
       <mesh ref={ring2Ref} rotation={[-Math.PI * 0.28, Math.PI * 0.22, 0]}>
-        <torusGeometry args={[2.18, 0.008, 16, 160]} />
+        <torusGeometry args={[2.24, 0.0038, 16, 160]} />
         <meshStandardMaterial
           color="#17a967"
           metalness={0.9}
-          roughness={0.18}
-          emissive="#17a967"
-          emissiveIntensity={0.35}
+          roughness={0.22}
+          transparent
+          opacity={0.22}
         />
       </mesh>
 
       <mesh ref={ring3Ref} rotation={[Math.PI * 0.45, -0.32, 0]}>
-        <torusGeometry args={[2.76, 0.006, 16, 180]} />
+        <torusGeometry args={[2.82, 0.0035, 16, 180]} />
         <meshStandardMaterial
           color="#ddb653"
           metalness={0.92}
           roughness={0.2}
           transparent
-          opacity={0.42}
+          opacity={0.2}
         />
       </mesh>
     </group>
