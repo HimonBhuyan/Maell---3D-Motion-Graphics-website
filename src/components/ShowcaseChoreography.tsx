@@ -36,6 +36,7 @@ export function HorizontalServicesDeck({
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const mobileCardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
@@ -45,6 +46,47 @@ export function HorizontalServicesDeck({
     if (!runway || !viewport || !track || reducedMotion) return;
 
     const mm = gsap.matchMedia();
+
+    // Mobile/Tablet (< 1024px): True 3D perspective lift & bank per service card as you scroll!
+    mm.add('(max-width: 1023px)', () => {
+      const cleanups: Array<() => void> = [];
+      mobileCardRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        const tween = gsap.fromTo(
+          el,
+          {
+            y: 34,
+            rotateX: 16,
+            rotateY: idx % 2 === 0 ? -7 : 7,
+            scale: 0.94,
+            opacity: 0.35,
+            transformPerspective: 1050,
+          },
+          {
+            y: 0,
+            rotateX: 0,
+            rotateY: 0,
+            scale: 1,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 94%',
+              end: 'top 52%',
+              scrub: 0.45,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+        cleanups.push(() => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+          el.style.transform = '';
+          el.style.opacity = '';
+        });
+      });
+      return () => cleanups.forEach((fn) => fn());
+    });
 
     mm.add('(min-width: 1024px)', () => {
       const proxy = { p: 0 };
@@ -109,15 +151,17 @@ export function HorizontalServicesDeck({
   const renderCard = (service: ServiceItem, idx: number, isDesktop: boolean) => (
     <div
       key={service.number}
-      ref={
-        isDesktop
-          ? (el) => {
-              cardRefs.current[idx] = el;
-            }
-          : undefined
-      }
+      ref={(el) => {
+        if (isDesktop) {
+          cardRefs.current[idx] = el;
+        } else {
+          mobileCardRefs.current[idx] = el;
+        }
+      }}
       className={
-        isDesktop ? 'h-full w-[380px] shrink-0 will-change-transform xl:w-[410px]' : 'h-full'
+        isDesktop
+          ? 'h-full w-[380px] shrink-0 will-change-transform xl:w-[410px]'
+          : 'h-full will-change-transform'
       }
     >
       <Tilt3DCard maxTilt={4.5} className="h-full">
@@ -221,6 +265,9 @@ export function CurvedReelsCarousel({
   const runwayRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [mobileIndex, setMobileIndex] = useState(0);
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
   const manualOffsetRef = useRef(0);
   const scrollFloatRef = useRef(0);
 
@@ -389,22 +436,94 @@ export function CurvedReelsCarousel({
         </div>
       </div>
 
-      {/* Mobile / Tablet Clean 2-Column Grid */}
+      {/* Mobile / Tablet Interactive Touch-Swipeable 3D Curved Coverflow Reels Stage */}
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.24em] text-[#ddb653] uppercase">
-            Editorial Social &amp; Reel Formats · Click to Inspect
-          </p>
-          <span className="text-xs text-[#9ca39c]">9:16 Reels · 4:5 Carousels</span>
+          <div>
+            <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.22em] text-[#ddb653] uppercase">
+              Editorial Social &amp; Reel Formats
+            </p>
+            <p className="mt-1 text-xs text-[#9ca39c]">Swipe or tap to explore · 9:16 Reels</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#ddb653]">
+              0{mobileIndex + 1} / 0{items.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileIndex((prev) => (prev - 1 + items.length) % items.length)}
+              aria-label="Previous format"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[#f5f5f0] active:border-[#ddb653] active:text-[#ddb653]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileIndex((prev) => (prev + 1) % items.length)}
+              aria-label="Next format"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[#f5f5f0] active:border-[#ddb653] active:text-[#ddb653]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          {items.map((media) => (
-            <Tilt3DCard key={media.id} maxTilt={5}>
+        {/* True 3D Perspective Cylindrical Stage on Mobile with Native Touch Swipe */}
+        <div
+          className="relative mt-6 flex h-[360px] w-full items-center justify-center overflow-hidden select-none"
+          style={{ perspective: '1050px', transformStyle: 'preserve-3d', touchAction: 'pan-y' }}
+          onTouchStart={(e) => {
+            touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            touchStartYRef.current = e.touches[0]?.clientY ?? null;
+          }}
+          onTouchEnd={(e) => {
+            const startX = touchStartXRef.current;
+            const startY = touchStartYRef.current;
+            touchStartXRef.current = null;
+            touchStartYRef.current = null;
+            if (startX === null || startY === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? startX;
+            const endY = e.changedTouches[0]?.clientY ?? startY;
+            const dx = endX - startX;
+            const dy = endY - startY;
+            if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+              setMobileIndex((prev) =>
+                dx < 0 ? (prev + 1) % items.length : (prev - 1 + items.length) % items.length
+              );
+            }
+          }}
+        >
+          {items.map((media, idx) => {
+            let d = idx - mobileIndex;
+            if (d > items.length / 2) d -= items.length;
+            if (d < -items.length / 2) d += items.length;
+            const absD = Math.abs(d);
+            const isHidden = absD > 2;
+            const tx = d * 162;
+            const tz = -absD * 105;
+            const ry = Math.max(-46, Math.min(46, -d * 26));
+            const sc = Math.max(0.74, 1 - absD * 0.12);
+            const op = isHidden ? 0 : Math.max(0.28, 1 - absD * 0.36);
+
+            return (
               <button
+                key={media.id}
                 type="button"
-                onClick={() => onSelectMedia(media)}
-                className="maello-photo-card maello-interactive-card group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] text-left shadow-[0_20px_48px_rgba(0,0,0,0.42)]"
+                onClick={() => {
+                  if (idx === mobileIndex) {
+                    onSelectMedia(media);
+                  } else {
+                    setMobileIndex(idx);
+                  }
+                }}
+                className="maello-photo-card group absolute aspect-[3/4] w-[228px] cursor-pointer overflow-hidden rounded-3xl border border-white/15 bg-[#0b0f0c] text-left shadow-[0_24px_56px_rgba(0,0,0,0.58)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                style={{
+                  transform: `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg) scale(${sc})`,
+                  opacity: op,
+                  zIndex: Math.max(1, 20 - absD * 5),
+                  pointerEvents: isHidden ? 'none' : 'auto',
+                  borderColor: idx === mobileIndex ? 'rgba(221,182,83,0.62)' : undefined,
+                }}
               >
                 <div className="absolute inset-0 overflow-hidden rounded-3xl">
                   <GalleryMotionScene id={media.id} />
@@ -413,31 +532,44 @@ export function CurvedReelsCarousel({
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070a08]/95 via-[#070a08]/20 to-[#070a08]/30"
                   />
                 </div>
-                <div className="maello-photo-overlay absolute inset-x-4 top-4 flex items-center justify-between">
-                  <span className="rounded-full border border-white/15 bg-[#080a08]/70 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f4da8b] backdrop-blur-md">
+                <div className="maello-photo-overlay absolute inset-x-3.5 top-3.5 flex items-center justify-between">
+                  <span className="rounded-full border border-white/15 bg-[#080a08]/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#f4da8b] backdrop-blur-md">
                     0{media.index + 1}
                   </span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#080a08]/70 text-[#ddb653] backdrop-blur-md">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#ddb653]/50 bg-[#080a08]/75 text-[#ddb653] backdrop-blur-md">
                     {media.index % 2 === 0 ? (
-                      <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+                      <Play className="ml-0.5 h-3 w-3 fill-current" />
                     ) : (
-                      <Film className="h-3.5 w-3.5" />
+                      <Film className="h-3 w-3" />
                     )}
                   </span>
                 </div>
                 <div className="maello-photo-overlay absolute inset-x-4 bottom-4">
-                  <p className="text-[10px] font-semibold tracking-[0.18em] text-[#f4da8b] uppercase">
+                  <p className="text-[9px] font-semibold tracking-[0.18em] text-[#f4da8b] uppercase">
                     {media.sub}
                   </p>
-                  <p className="font-serif-display mt-1 text-xl font-bold text-[#f5f5f0]">
+                  <p className="font-serif-display mt-1 text-lg font-bold text-[#f5f5f0]">
                     {media.label}
                   </p>
-                  <p className="mt-1.5 text-[10px] font-medium text-[#cfd6cf]">
-                    {media.formatSpec}
-                  </p>
+                  <p className="mt-1 text-[10px] font-medium text-[#cfd6cf]">{media.formatSpec}</p>
                 </div>
               </button>
-            </Tilt3DCard>
+            );
+          })}
+        </div>
+
+        {/* Dot Navigation Indicator */}
+        <div className="mt-3 flex items-center justify-center gap-1.5">
+          {items.map((media, idx) => (
+            <button
+              key={media.id}
+              type="button"
+              aria-label={`View ${media.label}`}
+              onClick={() => setMobileIndex(idx)}
+              className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                idx === mobileIndex ? 'w-6 bg-[#ddb653]' : 'w-1.5 bg-white/25'
+              }`}
+            />
           ))}
         </div>
       </div>

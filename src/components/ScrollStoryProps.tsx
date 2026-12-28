@@ -444,25 +444,143 @@ export function ProcessPencilStage({
       }
     };
 
-    update();
+    const mm = gsap.matchMedia();
 
-    const tween = gsap.to(proxy, {
-      p: 1,
-      ease: 'none',
-      onUpdate: update,
-      scrollTrigger: {
-        trigger: stage,
-        start: 'top 84%',
-        end: 'top 24%',
-        scrub: 0.7,
-        invalidateOnRefresh: true,
-      },
+    // Desktop (>= 1024px): Pencil sweeps full ribbon and flips all 5 cards sequentially in 3D
+    mm.add('(min-width: 1024px)', () => {
+      update();
+      const tween = gsap.to(proxy, {
+        p: 1,
+        ease: 'none',
+        onUpdate: update,
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top 84%',
+          end: 'top 24%',
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+        },
+      });
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      };
+    });
+
+    // Mobile/Tablet (< 1024px): 3D Pencil draws top ribbon AND each stacked card flips upright in 3D as it enters view
+    mm.add('(max-width: 1023px)', () => {
+      const mobileCleanups: Array<() => void> = [];
+
+      const updateRibbonOnly = () => {
+        const p = proxy.p;
+        const delta = Math.abs(p - prevP);
+        prevP = p;
+
+        path.style.strokeDashoffset = `${length * (1 - p)}`;
+
+        const pt = path.getPointAtLength(length * p);
+        const xPct = (pt.x / 1000) * 100;
+        const yPx = (pt.y / 54) * 48;
+        const wiggle = Math.sin(p * Math.PI * 16) * 4.5;
+        const liftOut = p > 0.94 ? (p - 0.94) / 0.06 : 0;
+        const deg = -30 + wiggle + liftOut * 14;
+        const opacity = Math.min(1, p * 9) * (1 - liftOut * 0.45);
+        const scale = 1.0 - liftOut * 0.1;
+
+        nibMarker.style.left = `${xPct.toFixed(2)}%`;
+        nibMarker.style.top = `${(yPx - liftOut * 16).toFixed(1)}px`;
+
+        spark.style.left = `${xPct.toFixed(2)}%`;
+        spark.style.top = `${yPx.toFixed(1)}px`;
+        spark.style.opacity = `${(Math.min(1, p * 10) * (1 - liftOut)).toFixed(3)}`;
+
+        svgPencil.style.left = `${xPct.toFixed(2)}%`;
+        svgPencil.style.transform = `translate(-2px, ${(yPx - 24 - liftOut * 16).toFixed(1)}px) rotate(${deg.toFixed(1)}deg) scale(${scale.toFixed(2)})`;
+        svgPencil.style.opacity = `${opacity.toFixed(3)}`;
+
+        const isWriting = p > 0.01 && p < 0.985;
+        pencilAnchors.set(anchorKey, {
+          id: anchorKey,
+          nibEl: nibMarker,
+          angleRad: (deg * Math.PI) / 180,
+          rollRad: p * Math.PI * 10,
+          scale,
+          sparkIntensity: isWriting ? Math.min(1, 0.4 + delta * 40) : 0,
+          opacity,
+          active: p > 0.01 && p < 0.995,
+        });
+
+        if (isWriting && delta > 0.002) {
+          triggerPencilWhisperFoley(delta);
+        }
+      };
+
+      updateRibbonOnly();
+      const ribbonTween = gsap.to(proxy, {
+        p: 1,
+        ease: 'none',
+        onUpdate: updateRibbonOnly,
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top 90%',
+          end: 'top 32%',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+        },
+      });
+      mobileCleanups.push(() => {
+        ribbonTween.scrollTrigger?.kill();
+        ribbonTween.kill();
+      });
+
+      cardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const dot = dotRefs.current[i];
+        const cardProxy = { t: 0 };
+        const syncCard = () => {
+          const eased = 1 - Math.pow(1 - cardProxy.t, 3);
+          const rx = (1 - eased) * 44;
+          const ty = (1 - eased) * 28;
+          const sc = 0.92 + eased * 0.08;
+          card.style.transform =
+            eased >= 0.998
+              ? 'none'
+              : `perspective(1000px) translate3d(0, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+          card.style.opacity = `${(0.28 + eased * 0.72).toFixed(3)}`;
+          card.style.borderColor =
+            cardProxy.t > 0.15 && cardProxy.t < 0.95 ? 'rgba(221, 182, 83, 0.72)' : '';
+          if (dot) {
+            dot.style.transform = `scale(${(0.55 + eased * 0.6).toFixed(2)})`;
+            dot.style.opacity = `${(0.3 + eased * 0.7).toFixed(2)}`;
+          }
+        };
+        syncCard();
+        const ct = gsap.to(cardProxy, {
+          t: 1,
+          ease: 'none',
+          onUpdate: syncCard,
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 94%',
+            end: 'top 56%',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+          },
+        });
+        mobileCleanups.push(() => {
+          ct.scrollTrigger?.kill();
+          ct.kill();
+        });
+      });
+
+      return () => {
+        mobileCleanups.forEach((fn) => fn());
+      };
     });
 
     return () => {
       pencilAnchors.delete(anchorKey);
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      mm.revert();
     };
   }, [reducedMotion, steps.length, uid]);
 
@@ -953,14 +1071,13 @@ export function CartPullTrack({
       onUpdate: update,
       scrollTrigger: {
         trigger: runway,
-        start: 'top 94%',
+        start: 'top 95%',
         end: () => {
           if (stickyShowcase) return 'bottom 95%';
-          if (isNarrowViewport() && scrollEnd !== 'bottom 96%') return 'top 28%';
+          if (isNarrowViewport() && scrollEnd !== 'bottom 96%') return 'top 18%';
           return scrollEnd;
         },
-        scrub: 0.52,
-        fastScrollEnd: true,
+        scrub: 0.45,
         invalidateOnRefresh: true,
       },
     });
@@ -1075,7 +1192,7 @@ export function CartPullTrack({
           <div
             ref={cartRef}
             aria-hidden="true"
-            className="pointer-events-none absolute z-30 h-[92px] w-[176px] will-change-transform sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
+            className="pointer-events-none absolute z-30 h-[116px] w-[220px] will-change-transform sm:h-[154px] sm:w-[296px] md:h-[176px] md:w-[342px]"
             style={{
               top: '80px',
               left: direction === 'left-to-right' ? '-220px' : 'calc(100% + 220px)',
@@ -1223,7 +1340,7 @@ export function CharacterMediaStage({
       if (!dragging || e.pointerId !== activePointerId) return;
       dragging = false;
       activePointerId = null;
-      if (movedDist < 7) {
+      if (movedDist < 10) {
         triggerCharacterCelebrate(key);
       }
     };
@@ -1241,18 +1358,46 @@ export function CharacterMediaStage({
     window.addEventListener('pointerup', onWindowPointerUp);
     window.addEventListener('pointercancel', onWindowPointerCancel);
 
-    const tween = gsap.to(proxy, {
-      p: 1,
-      ease: 'none',
-      onUpdate: sync,
-      scrollTrigger: {
-        trigger: fromTop ? document.documentElement : root,
-        start: fromTop ? 'top top' : 'top 84%',
-        end: fromTop ? '+=440' : 'top 22%',
-        scrub: 0.5,
-        fastScrollEnd: true,
-        invalidateOnRefresh: true,
-      },
+    const mm = gsap.matchMedia();
+
+    // Desktop (>= 1024px): above-the-fold Hero card morphs immediately from top scroll
+    mm.add('(min-width: 1024px)', () => {
+      const tween = gsap.to(proxy, {
+        p: 1,
+        ease: 'none',
+        onUpdate: sync,
+        scrollTrigger: {
+          trigger: fromTop ? document.documentElement : root,
+          start: fromTop ? 'top top' : 'top 84%',
+          end: fromTop ? '+=440' : 'top 22%',
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
+      });
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      };
+    });
+
+    // Mobile/Tablet (< 1024px): Hero cards sit below text, so ALWAYS trigger directly on the card itself!
+    mm.add('(max-width: 1023px)', () => {
+      const tween = gsap.to(proxy, {
+        p: 1,
+        ease: 'none',
+        onUpdate: sync,
+        scrollTrigger: {
+          trigger: root,
+          start: 'top 90%',
+          end: 'top 14%',
+          scrub: 0.45,
+          invalidateOnRefresh: true,
+        },
+      });
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      };
     });
 
     return () => {
@@ -1263,8 +1408,7 @@ export function CharacterMediaStage({
       window.removeEventListener('pointerup', onWindowPointerUp);
       window.removeEventListener('pointercancel', onWindowPointerCancel);
       characterAnchors.delete(key);
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      mm.revert();
     };
   }, [fromTop, mode, reducedMotion, uid]);
 
@@ -1428,7 +1572,7 @@ export function CompanionCharacterDock({
       if (!dragging || e.pointerId !== activePointerId) return;
       dragging = false;
       activePointerId = null;
-      if (movedDist < 7) {
+      if (movedDist < 10) {
         triggerCompanionCelebrate();
       }
     };
@@ -1464,7 +1608,6 @@ export function CompanionCharacterDock({
           start: 'top 98%',
           end: 'top 24%',
           scrub: 0.4,
-          fastScrollEnd: true,
           invalidateOnRefresh: true,
         },
       });
@@ -1480,7 +1623,6 @@ export function CompanionCharacterDock({
           start: 'bottom 45%',
           end: 'bottom 5%',
           scrub: 0.35,
-          fastScrollEnd: true,
           invalidateOnRefresh: true,
         },
       });

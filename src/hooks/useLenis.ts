@@ -43,16 +43,24 @@ export function smoothScrollTo(target: string | number): void {
 export function useLenis(): void {
   useEffect(() => {
     scrollMotionState.lastScrollY = window.scrollY;
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
+    const onNativeScroll = () => {
+      ScrollTrigger.update();
+    };
+    const onOrientation = () => {
+      window.setTimeout(() => ScrollTrigger.refresh(), 220);
+    };
 
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (mq?.matches) {
-      const onNativeScroll = () => {
+      const onReducedScroll = () => {
         scrollMotionState.velocity = 0;
         scrollMotionState.smoothVelocity = 0;
         ScrollTrigger.update();
       };
-      window.addEventListener('scroll', onNativeScroll, { passive: true });
-      return () => window.removeEventListener('scroll', onNativeScroll);
+      window.addEventListener('scroll', onReducedScroll, { passive: true });
+      return () => window.removeEventListener('scroll', onReducedScroll);
     }
 
     const lenis = new Lenis({
@@ -67,6 +75,16 @@ export function useLenis(): void {
       scrollMotionState.velocity = instance.velocity;
       ScrollTrigger.update();
     });
+
+    // Ensure native touch scrolling (when syncTouch is false) always drives GSAP ScrollTrigger live
+    window.addEventListener('scroll', onNativeScroll, { passive: true });
+    window.addEventListener('orientationchange', onOrientation);
+
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+    }
 
     const update = (time: number) => {
       lenis.raf(time * 1000);
@@ -90,6 +108,8 @@ export function useLenis(): void {
 
     return () => {
       gsap.ticker.remove(update);
+      window.removeEventListener('scroll', onNativeScroll);
+      window.removeEventListener('orientationchange', onOrientation);
       lenis.destroy();
       if (activeLenis === lenis) {
         activeLenis = null;
