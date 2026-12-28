@@ -101,12 +101,12 @@ export function HeroAgencyBoard({ reducedMotion = false }: { reducedMotion?: boo
       <div className="flex flex-col gap-4 sm:col-span-5">
         <Tilt3DCard maxTilt={6} className="flex-1">
           <div className="maello-photo-card group relative h-full overflow-hidden rounded-3xl border border-white/12 bg-[#0b0f0c] shadow-[0_22px_54px_rgba(0,0,0,0.45)]">
-            <div className="relative h-full min-h-[290px] w-full overflow-hidden sm:min-h-[220px]">
+            <div className="relative h-full min-h-[220px] w-full overflow-hidden">
               <CharacterMediaStage
                 mode="reels"
                 fromTop
                 reducedMotion={reducedMotion}
-                stageClassName="inset-x-0 top-2 bottom-16"
+                stageClassName="inset-x-0 top-8 bottom-16"
                 fallback={<HeroReelMotion />}
               />
               <div
@@ -211,11 +211,11 @@ export function PerformanceBoard2D({ reducedMotion = false }: { reducedMotion?: 
 
   return (
     <div className="maello-glass-panel flex flex-col justify-between overflow-hidden rounded-3xl">
-      <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/10]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden">
         <CharacterMediaStage
           mode="performance"
           reducedMotion={reducedMotion}
-          stageClassName="inset-x-0 top-4 bottom-14"
+          stageClassName="inset-x-0 top-6 bottom-14"
           fallback={<PerformanceTelemetryMotion />}
         />
         <div
@@ -322,11 +322,11 @@ export function AgencyPillarsGrid({ reducedMotion = false }: { reducedMotion?: b
   return (
     <div className="space-y-4">
       <div className="maello-photo-card group relative overflow-hidden rounded-3xl border border-white/12 bg-[#08100c]">
-        <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9]">
+        <div className="relative aspect-[16/9] w-full overflow-hidden">
           <CompanionCharacterDock
             slot="about"
             reducedMotion={reducedMotion}
-            stageClassName="inset-x-0 top-3 bottom-12"
+            stageClassName="inset-x-0 top-4 bottom-12"
             fallback={<AgencyPipelineMotion />}
           />
           <div

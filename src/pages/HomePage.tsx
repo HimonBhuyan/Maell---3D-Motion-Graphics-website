@@ -273,7 +273,7 @@ export function HomePage() {
 
           <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="maello-eyebrow-rule text-[10px] font-semibold tracking-[0.18em] text-[#ddb653] uppercase sm:text-[11px] sm:tracking-[0.28em]">
+              <p className="maello-eyebrow-rule text-[11px] font-semibold tracking-[0.28em] text-[#ddb653] uppercase">
                 Social Media & Digital Marketing Agency
               </p>
 

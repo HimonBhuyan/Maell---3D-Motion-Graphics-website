@@ -1111,89 +1111,42 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         canvas,
         alpha: true,
         antialias: true,
-        powerPreference: 'default',
+        powerPreference: 'high-performance',
       });
     } catch {
-      try {
-        renderer = new THREE.WebGLRenderer({
-          canvas,
-          alpha: true,
-          antialias: false,
-          powerPreference: 'default',
-        });
-      } catch {
-        setWebGLStageActive(false);
-        return;
-      }
+      setWebGLStageActive(false);
+      return;
     }
 
-    let lastW = 0;
-    let lastH = 0;
-    let lastDpr = 0;
-    let contextLost = false;
-
-    const syncCanvasSize = () => {
-      const cRect = canvas.getBoundingClientRect();
-      const cw = Math.max(1, Math.round(cRect.width || window.innerWidth));
-      const ch = Math.max(1, Math.round(cRect.height || window.innerHeight));
-      const maxDpr = cw < 768 ? 1.5 : 1.75;
-      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-      if (cw !== lastW || ch !== lastH || Math.abs(dpr - lastDpr) > 0.01) {
-        lastW = cw;
-        lastH = ch;
-        lastDpr = dpr;
-        renderer.setPixelRatio(dpr);
-        renderer.setSize(cw, ch, false);
-      }
-      return { cRect, vw: cw, vh: ch };
+    const resize = () => {
+      const maxDpr = window.innerWidth < 768 ? 1.35 : 1.75;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
     };
-
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.24;
+    renderer.toneMappingExposure = 1.22;
     renderer.setClearColor(0x000000, 0);
-    syncCanvasSize();
+    resize();
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(roomEnv, 0.04);
+    roomEnv.dispose();
+    pmrem.dispose();
 
     const scene = new THREE.Scene();
+    scene.environment = envTarget.texture;
 
-    // Safely build PMREM studio reflections (falls back gracefully on mobile GPUs without float RT)
-    let envTarget: THREE.WebGLRenderTarget | null = null;
-    try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const roomEnv = new RoomEnvironment();
-      envTarget = pmrem.fromScene(roomEnv, 0.04);
-      scene.environment = envTarget.texture;
-      roomEnv.dispose();
-      pmrem.dispose();
-    } catch {
-      envTarget = null;
-    }
-
-    const hemiLight = new THREE.HemisphereLight('#fff4d4', '#103b25', 1.15);
-    scene.add(hemiLight);
-
-    const keyLight = new THREE.DirectionalLight('#fff2cc', 2.65);
+    const keyLight = new THREE.DirectionalLight('#fff2cc', 2.55);
     keyLight.position.set(4, 7, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#2de691', 1.85);
+    const rimLight = new THREE.DirectionalLight('#2de691', 1.7);
     rimLight.position.set(-5, 3, -4);
     scene.add(rimLight);
 
-    const fillLight = new THREE.AmbientLight('#f5ebd2', 0.72);
+    const fillLight = new THREE.AmbientLight('#f5ebd2', 0.65);
     scene.add(fillLight);
-
-    const onContextLost = (e: Event) => {
-      e.preventDefault();
-      contextLost = true;
-    };
-    const onContextRestored = () => {
-      contextLost = false;
-      lastW = 0;
-      lastH = 0;
-      syncCanvasSize();
-    };
-    canvas.addEventListener('webglcontextlost', onContextLost, false);
-    canvas.addEventListener('webglcontextrestored', onContextRestored, false);
 
     const mats = createSharedMaterials();
 
@@ -1234,28 +1187,19 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
     const standaloneMorphSprings = new Map<string, number>();
     const standaloneYawSprings = new Map<string, number>();
 
-    let springMobileHeroMorph = 0;
-    let springMobileAboutMorph = 0;
-
     let rafId = 0;
     let lastHadDraw = true;
     const clock = new THREE.Clock();
 
     const renderFrame = () => {
       rafId = window.requestAnimationFrame(renderFrame);
-      if (contextLost) return;
-
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.getElapsedTime();
       const perfNow = performance.now();
       mats.fresnelAura.uniforms.uTime.value = t;
 
-      // Continuously keep WebGL buffer, DPR & coordinates locked to live canvas bounds
-      // (fixes mobile Chrome/Safari URL-bar shifts & Chrome DevTools Mobile Mode toggling!)
-      const { cRect, vw, vh } = syncCanvasSize();
-      const ox = cRect.left;
-      const oy = cRect.top;
-
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
       const blinkWave = Math.sin(t * 1.9);
       const eyeScaleY = blinkWave > 0.985 ? 0.15 : 1;
 
@@ -1275,150 +1219,81 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       springCompanionYaw += (compTargetYaw - springCompanionYaw) * spinAlpha;
 
       // Desktop (>= 1024px): Continuous cross-screen 3D flight Hero -> About
-      // Mobile/Tablet (< 1024px): Render Hero & About docks independently with live per-card scroll morph!
+      // Mobile/Tablet (< 1024px): Cleanly dock directly into whichever Hero/About stage is visible!
       const heroDock = companionFlightState.heroDockEl;
       const aboutDock = companionFlightState.aboutDockEl;
-      const companionSlots: Array<{
-        mode: CharacterStageMode;
-        left: number;
-        top: number;
-        width: number;
-        height: number;
-        morph: number;
-        bank: number;
-        exitScale: number;
-        pad: number;
-      }> = [];
+      let companionRect: { left: number; top: number; width: number; height: number } | null = null;
+      let companionMorph = springFlight;
+      let companionBank = 0;
 
-      if (vw < 1024) {
-        if (heroDock) {
-          const hR = heroDock.getBoundingClientRect();
-          const hL = hR.left - ox;
-          const hT = hR.top - oy;
-          if (hR.width > 40 && hR.height > 40 && hT + hR.height > -20 && hT < vh + 20) {
-            const centerNorm = (hT + hR.height * 0.5) / Math.max(1, vh);
-            const targetM = Math.max(0, Math.min(1, (0.68 - centerNorm) / 0.58));
-            springMobileHeroMorph += (targetM - springMobileHeroMorph) * smoothAlpha;
-            companionSlots.push({
-              mode: 'hero',
-              left: hL,
-              top: hT,
-              width: hR.width,
-              height: hR.height,
-              morph: springMobileHeroMorph,
-              bank: 0,
-              exitScale: 1,
-              pad: 24,
-            });
-          }
-        }
-        if (aboutDock) {
-          const aR = aboutDock.getBoundingClientRect();
-          const aL = aR.left - ox;
-          const aT = aR.top - oy;
-          if (aR.width > 40 && aR.height > 40 && aT + aR.height > -20 && aT < vh + 20) {
-            const centerNorm = (aT + aR.height * 0.5) / Math.max(1, vh);
-            const targetM = Math.max(0, Math.min(1, (0.78 - centerNorm) / 0.58));
-            springMobileAboutMorph += (targetM - springMobileAboutMorph) * smoothAlpha;
-            companionSlots.push({
-              mode: 'pipeline',
-              left: aL,
-              top: aT,
-              width: aR.width,
-              height: aR.height,
-              morph: springMobileAboutMorph,
-              bank: 0,
-              exitScale: 1,
-              pad: 22,
-            });
-          }
-        }
-      } else if (heroDock && aboutDock && companionFlightState.exitOpacity > 0.03) {
+      if (heroDock && aboutDock && companionFlightState.exitOpacity > 0.03) {
         const hR = heroDock.getBoundingClientRect();
         const aR = aboutDock.getBoundingClientRect();
-        const f = springFlight;
-        const arcBumpX = Math.sin(f * Math.PI) * (-vw * 0.08);
-        const arcBumpY = -Math.sin(f * Math.PI) * 34;
 
-        const cLeft = hR.left - ox + (aR.left - hR.left) * f + arcBumpX;
-        const cTop = hR.top - oy + (aR.top - hR.top) * f + arcBumpY;
-        const cW = hR.width + (aR.width - hR.width) * f;
-        const cH = hR.height + (aR.height - hR.height) * f;
-        if (
-          cW > 50 &&
-          cH > 50 &&
-          cLeft + cW > -60 &&
-          cLeft < vw + 60 &&
-          cTop + cH > -60 &&
-          cTop < vh + 60
-        ) {
-          companionSlots.push({
-            mode: 'hero',
-            left: cLeft,
-            top: cTop,
-            width: cW,
-            height: cH,
-            morph: springFlight,
-            bank: Math.sin(f * Math.PI) * 0.24 - springFlightVel * 0.14,
-            exitScale: 0.72 + 0.28 * companionFlightState.exitOpacity,
-            pad: 64,
-          });
+        if (vw < 1024) {
+          const heroInView = hR.bottom > 20 && hR.top < vh - 20;
+          const aboutInView = aR.bottom > 20 && aR.top < vh - 20;
+          if (aboutInView && (!heroInView || springFlight > 0.55)) {
+            companionRect = { left: aR.left, top: aR.top, width: aR.width, height: aR.height };
+            companionMorph = Math.max(0.55, springFlight);
+          } else if (heroInView) {
+            companionRect = { left: hR.left, top: hR.top, width: hR.width, height: hR.height };
+            companionMorph = Math.min(0.95, springFlight * 1.4);
+          }
+        } else {
+          const f = springFlight;
+          const arcBumpX = Math.sin(f * Math.PI) * (-vw * 0.08);
+          const arcBumpY = -Math.sin(f * Math.PI) * 34;
+
+          const cLeft = hR.left + (aR.left - hR.left) * f + arcBumpX;
+          const cTop = hR.top + (aR.top - hR.top) * f + arcBumpY;
+          const cW = hR.width + (aR.width - hR.width) * f;
+          const cH = hR.height + (aR.height - hR.height) * f;
+          if (
+            cW > 50 &&
+            cH > 50 &&
+            cLeft + cW > -60 &&
+            cLeft < vw + 60 &&
+            cTop + cH > -60 &&
+            cTop < vh + 60
+          ) {
+            companionRect = { left: cLeft, top: cTop, width: cW, height: cH };
+            companionBank = Math.sin(f * Math.PI) * 0.24 - springFlightVel * 0.14;
+          }
         }
       }
 
       // Gather standalone Character stages (Reels & Performance)
       const visibleChars: Array<{
         state: typeof characterAnchors extends Map<string, infer V> ? V : never;
-        left: number;
-        top: number;
-        right: number;
-        bottom: number;
-        width: number;
-        height: number;
+        rect: DOMRect;
       }> = [];
       characterAnchors.forEach((ch) => {
         if (!ch.active || !ch.domEl) return;
         const rect = ch.domEl.getBoundingClientRect();
-        if (rect.width < 40 || rect.height < 40) return;
-        const left = rect.left - ox;
-        const top = rect.top - oy;
-        const right = rect.right - ox;
-        const bottom = rect.bottom - oy;
-        if (right > 0 && left < vw && bottom > 0 && top < vh) {
-          visibleChars.push({
-            state: ch,
-            left,
-            top,
-            right,
-            bottom,
-            width: rect.width,
-            height: rect.height,
-          });
+        if (rect.width < 60 || rect.height < 60) return;
+        if (rect.right > 0 && rect.left < vw && rect.bottom > 0 && rect.top < vh) {
+          visibleChars.push({ state: ch, rect });
         }
       });
 
       // Gather visible 3D Carts
       const visibleCarts: Array<{
         state: typeof cartAnchors extends Map<string, infer V> ? V : never;
-        left: number;
-        top: number;
-        width: number;
-        height: number;
+        rect: DOMRect;
       }> = [];
       cartAnchors.forEach((c) => {
         if (!c.active || c.opacity <= 0.02 || !c.domEl) return;
         const rect = c.domEl.getBoundingClientRect();
         if (rect.width < 40 || rect.height < 20) return;
-        const left = rect.left - ox;
-        const top = rect.top - oy;
-        const pad = 110;
+        const pad = 90;
         if (
-          left + rect.width + pad > 0 &&
-          left - pad < vw &&
-          top + rect.height + pad > 0 &&
-          top - pad < vh
+          rect.right + pad > 0 &&
+          rect.left - pad < vw &&
+          rect.bottom + pad > 0 &&
+          rect.top - pad < vh
         ) {
-          visibleCarts.push({ state: c, left, top, width: rect.width, height: rect.height });
+          visibleCarts.push({ state: c, rect });
         }
       });
 
@@ -1431,15 +1306,15 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       pencilAnchors.forEach((p) => {
         if (!p.active || p.opacity <= 0.02 || !p.nibEl) return;
         const rect = p.nibEl.getBoundingClientRect();
-        const nibX = rect.left - ox + rect.width * 0.5;
-        const nibY = rect.top - oy + rect.height * 0.5;
+        const nibX = rect.left + rect.width * 0.5;
+        const nibY = rect.top + rect.height * 0.5;
         if (nibX > -240 && nibX < vw + 240 && nibY > -200 && nibY < vh + 200) {
           visiblePencils.push({ state: p, nibX, nibY });
         }
       });
 
       if (
-        companionSlots.length === 0 &&
+        !companionRect &&
         visibleChars.length === 0 &&
         visibleCarts.length === 0 &&
         visiblePencils.length === 0
@@ -1458,70 +1333,70 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
 
       let drewSomething = false;
 
-      // 1. RENDER 3D COMPANION CHARACTER(S) (DESKTOP CROSS-SCREEN FLIGHT / MOBILE LIVE PER-STAGE MORPH)
-      for (const slotItem of companionSlots) {
-        const rig = charRigs.get(slotItem.mode);
-        if (!rig) continue;
+      // 1. RENDER CONTINUOUS FLYING 3D COMPANION CHARACTER (HERO -> ABOUT)
+      if (companionRect) {
+        const rig = charRigs.get('hero');
+        if (rig) {
+          const pad = 64;
+          const boxLeft = companionRect.left - pad;
+          const boxTop = companionRect.top - pad;
+          const boxW = companionRect.width + pad * 2;
+          const boxH = companionRect.height + pad * 2;
 
-        const boxLeft = slotItem.left - slotItem.pad;
-        const boxTop = slotItem.top - slotItem.pad;
-        const boxW = slotItem.width + slotItem.pad * 2;
-        const boxH = slotItem.height + slotItem.pad * 2;
+          const scLeft = Math.max(0, Math.floor(boxLeft));
+          const scRight = Math.min(vw, Math.ceil(boxLeft + boxW));
+          const scTop = Math.max(0, Math.floor(boxTop));
+          const scBottom = Math.min(vh, Math.ceil(boxTop + boxH));
+          const scW = scRight - scLeft;
+          const scH = scBottom - scTop;
 
-        const scLeft = Math.max(0, Math.floor(boxLeft));
-        const scRight = Math.min(vw, Math.ceil(boxLeft + boxW));
-        const scTop = Math.max(0, Math.floor(boxTop));
-        const scBottom = Math.min(vh, Math.ceil(boxTop + boxH));
-        const scW = scRight - scLeft;
-        const scH = scBottom - scTop;
+          if (scW > 4 && scH > 4) {
+            rig.root.visible = true;
+            const compCelebrating = perfNow < companionFlightState.celebrateUntil;
+            updateCharacterMediaRig(
+              rig,
+              companionMorph,
+              springMouseX,
+              springMouseY,
+              t,
+              eyeScaleY,
+              'hero',
+              companionBank,
+              springCompanionYaw,
+              compCelebrating
+            );
 
-        if (scW > 4 && scH > 4) {
-          rig.root.visible = true;
-          const compCelebrating = perfNow < companionFlightState.celebrateUntil;
-          updateCharacterMediaRig(
-            rig,
-            slotItem.morph,
-            springMouseX,
-            springMouseY,
-            t,
-            eyeScaleY,
-            slotItem.mode,
-            slotItem.bank,
-            springCompanionYaw,
-            compCelebrating
-          );
+            const exitScale = 0.72 + 0.28 * companionFlightState.exitOpacity;
+            const baseScale = (companionRect.height / boxH) * 1.18 * exitScale;
+            rig.root.scale.setScalar(baseScale);
 
-          const baseScale =
-            (slotItem.height / boxH) * (vw < 768 ? 1.24 : 1.18) * slotItem.exitScale;
-          rig.root.scale.setScalar(baseScale);
+            const aspect = boxW / boxH;
+            camera.aspect = aspect;
+            camera.position.set(0, 0.1, aspect < 1 ? 6.4 : 5.1);
+            camera.lookAt(0, 0, 0);
+            camera.updateProjectionMatrix();
 
-          const aspect = boxW / boxH;
-          camera.aspect = aspect;
-          camera.position.set(0, 0.14, aspect < 0.9 ? 5.8 : aspect > 1.45 ? 5.05 : 5.2);
-          camera.lookAt(0, 0, 0);
-          camera.updateProjectionMatrix();
+            const vpBottom = vh - (boxTop + boxH);
+            const scBottomGL = vh - scBottom;
+            renderer.setViewport(boxLeft, vpBottom, boxW, boxH);
+            renderer.setScissor(scLeft, scBottomGL, scW, scH);
+            renderer.render(scene, camera);
 
-          const vpBottom = vh - (boxTop + boxH);
-          const scBottomGL = vh - scBottom;
-          renderer.setViewport(boxLeft, vpBottom, boxW, boxH);
-          renderer.setScissor(scLeft, scBottomGL, scW, scH);
-          renderer.render(scene, camera);
-
-          rig.root.visible = false;
-          drewSomething = true;
+            rig.root.visible = false;
+            drewSomething = true;
+          }
         }
       }
 
       // 2. RENDER STANDALONE 3D CHARACTER STAGES (REELS & PERFORMANCE) WITH 120HZ SPRING DAMPING
-      for (const item of visibleChars) {
-        const ch = item.state;
+      for (const { state: ch, rect } of visibleChars) {
         const rig = charRigs.get(ch.mode);
         if (!rig) continue;
 
-        const scLeft = Math.max(0, Math.floor(item.left));
-        const scRight = Math.min(vw, Math.ceil(item.right));
-        const scTop = Math.max(0, Math.floor(item.top));
-        const scBottom = Math.min(vh, Math.ceil(item.bottom));
+        const scLeft = Math.max(0, Math.floor(rect.left));
+        const scRight = Math.min(vw, Math.ceil(rect.right));
+        const scTop = Math.max(0, Math.floor(rect.top));
+        const scBottom = Math.min(vh, Math.ceil(rect.bottom));
         const scW = scRight - scLeft;
         const scH = scBottom - scTop;
         if (scW <= 4 || scH <= 4) continue;
@@ -1552,15 +1427,15 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
           chCelebrating
         );
 
-        const aspect = item.width / item.height;
+        const aspect = rect.width / rect.height;
         camera.aspect = aspect;
-        camera.position.set(0, 0.14, aspect < 0.9 ? 5.8 : aspect > 1.45 ? 5.05 : 5.2);
+        camera.position.set(0, 0.1, aspect < 1 ? 6.4 : 5.2);
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
 
-        const vpBottom = vh - item.bottom;
+        const vpBottom = vh - rect.bottom;
         const scBottomGL = vh - scBottom;
-        renderer.setViewport(item.left, vpBottom, item.width, item.height);
+        renderer.setViewport(rect.left, vpBottom, rect.width, rect.height);
         renderer.setScissor(scLeft, scBottomGL, scW, scH);
         renderer.render(scene, camera);
 
@@ -1569,18 +1444,16 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       }
 
       // 3. RENDER ICONIC 3D PBR MAELLO TOW-CARTS (STEERED BY 3D CHARACTER)
-      for (const item of visibleCarts) {
-        const c = item.state;
+      for (const { state: c, rect } of visibleCarts) {
         const rig = cartRigs.get(c.variant);
         if (!rig) continue;
 
-        const isMobile = vw < 640;
-        const padX = Math.round(item.width * (isMobile ? 0.36 : 0.28));
-        const padY = Math.round(item.height * (isMobile ? 0.48 : 0.36));
-        const boxLeft = item.left - padX;
-        const boxTop = item.top - padY;
-        const boxW = item.width + padX * 2;
-        const boxH = item.height + padY * 2;
+        const padX = Math.round(rect.width * 0.28);
+        const padY = Math.round(rect.height * 0.36);
+        const boxLeft = rect.left - padX;
+        const boxTop = rect.top - padY;
+        const boxW = rect.width + padX * 2;
+        const boxH = rect.height + padY * 2;
 
         const scLeft = Math.max(0, Math.floor(boxLeft));
         const scRight = Math.min(vw, Math.ceil(boxLeft + boxW));
@@ -1602,7 +1475,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         rig.driver.eyeR.scale.y = eyeScaleY;
         rig.driver.head.rotation.x = -c.cargoSwayRad * 0.9;
 
-        const scaleFactor = (item.height / boxH) * (isMobile ? 2.02 : 1.72);
+        const scaleFactor = (rect.height / boxH) * 1.72;
         rig.root.scale.setScalar(scaleFactor);
         rig.root.position.set(0, -0.04, 0);
 
@@ -1645,9 +1518,8 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
 
       // 4. RENDER 3D PBR ROLLING HEXAGONAL BRUSHED-GOLD MAELLO PENCILS
       for (const { state: p, nibX, nibY } of visiblePencils) {
-        const isMobile = vw < 640;
-        const boxW = isMobile ? 250 : 360;
-        const boxH = isMobile ? 190 : 260;
+        const boxW = 360;
+        const boxH = 260;
         const boxLeft = nibX - boxW * 0.5;
         const boxTop = nibY - boxH * 0.5;
 
@@ -1662,7 +1534,7 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
         pencilRig.root.visible = true;
         pencilRig.root.position.set(0, 0, 0);
         pencilRig.root.rotation.set(0.16, -0.22, -p.angleRad);
-        pencilRig.root.scale.setScalar((isMobile ? 0.52 : 0.68) * p.scale);
+        pencilRig.root.scale.setScalar(0.68 * p.scale);
         pencilRig.barrel.rotation.x = p.rollRad;
 
         const pSparkMat = pencilRig.sparks.material as THREE.PointsMaterial;
@@ -1703,21 +1575,15 @@ export function StoryStage3DOverlay({ reducedMotion = false }: { reducedMotion?:
       lastHadDraw = drewSomething;
     };
 
-    window.addEventListener('resize', syncCanvasSize);
-    window.addEventListener('orientationchange', syncCanvasSize);
-    window.visualViewport?.addEventListener('resize', syncCanvasSize);
+    window.addEventListener('resize', resize);
     rafId = window.requestAnimationFrame(renderFrame);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', syncCanvasSize);
-      window.removeEventListener('orientationchange', syncCanvasSize);
-      window.visualViewport?.removeEventListener('resize', syncCanvasSize);
-      canvas.removeEventListener('webglcontextlost', onContextLost);
-      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      window.removeEventListener('resize', resize);
       setWebGLStageActive(false);
 
-      envTarget?.dispose();
+      envTarget.dispose();
       mats.brushedTex.dispose();
       mats.softShadowTex.dispose();
       mats.fresnelAura.dispose();

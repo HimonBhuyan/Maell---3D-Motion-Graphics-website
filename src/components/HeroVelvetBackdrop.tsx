@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { ThemeId } from '../hooks/useTheme';
 
@@ -131,10 +131,6 @@ export function HeroVelvetBackdrop({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const themeRef = useRef<ThemeId>(theme);
-  const [useCssBackdrop] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches;
-  });
 
   useEffect(() => {
     themeRef.current = theme;
@@ -142,7 +138,7 @@ export function HeroVelvetBackdrop({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || reducedMotion || useCssBackdrop) return;
+    if (!canvas || reducedMotion) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -255,22 +251,9 @@ export function HeroVelvetBackdrop({
       mat.dispose();
       renderer.dispose();
     };
-  }, [reducedMotion, useCssBackdrop]);
+  }, [reducedMotion]);
 
   if (reducedMotion) return null;
-
-  if (useCssBackdrop) {
-    const pal = THEME_PALETTES[theme];
-    return (
-      <div
-        aria-hidden="true"
-        className="maello-anim-breathe-slow pointer-events-none absolute inset-0 z-0"
-        style={{
-          background: `radial-gradient(ellipse 85% 60% at 72% 24%, ${pal.mid}, transparent 70%), radial-gradient(ellipse 65% 50% at 24% 68%, ${pal.gold}22, transparent 72%), ${pal.base}`,
-        }}
-      />
-    );
-  }
 
   return (
     <canvas
